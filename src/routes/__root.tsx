@@ -1,8 +1,19 @@
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+	createRootRouteWithContext,
+	HeadContent,
+	Outlet,
+	Scripts,
+} from "@tanstack/react-router";
+import { AppFrame } from "#/components/AppFrame";
+import type { SessionUser } from "#/domain/accounts.server";
+import { getCurrentUserFn } from "#/domain/auth.functions";
 
 import appCss from "../styles.css?url";
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{
+	user: SessionUser | null;
+}>()({
+	beforeLoad: async () => ({ user: await getCurrentUserFn() }),
 	head: () => ({
 		meta: [
 			{
@@ -13,7 +24,7 @@ export const Route = createRootRoute({
 				content: "width=device-width, initial-scale=1",
 			},
 			{
-				title: "TanStack Start Starter",
+				title: "Catraca",
 			},
 		],
 		links: [
@@ -23,12 +34,22 @@ export const Route = createRootRoute({
 			},
 		],
 	}),
+	component: RootComponent,
 	shellComponent: RootDocument,
 });
 
+function RootComponent() {
+	const { user } = Route.useRouteContext();
+	return (
+		<AppFrame user={user}>
+			<Outlet />
+		</AppFrame>
+	);
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
-		<html lang="en">
+		<html lang="pt-BR">
 			<head>
 				<HeadContent />
 			</head>
