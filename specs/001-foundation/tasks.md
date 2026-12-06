@@ -23,6 +23,8 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 
 - Work on branch `001-foundation`, created from `main`. Commit after each phase, staging explicit
   paths, with messages in PT-BR. Do not edit anything under `specs/` except ticking tasks here.
+- Public signatures are fixed in [contracts/interfaces.md](contracts/interfaces.md), section "Domain
+  signatures"; tests and code follow them exactly.
 - All commands run inside WSL, from the repository root. The path contains a space: quote it.
 - Use the current TanStack Start APIs listed in [research.md](research.md). When unsure, read the
   skills shipped in `node_modules/@tanstack/*/skills/` or query context7; do not rely on memory.
@@ -33,12 +35,12 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 
 **Purpose**: a TanStack Start app that builds and answers, inside a container.
 
-- [ ] T001 Scaffold the app with the command of research.md R1 into a temporary folder and move its files to the repository root (keep existing `.gitattributes`, `.claude/`, `.specify/`, `docs/`, `specs/`, `ENUNCIADO.md`); set `"name": "catraca"` in `package.json` and add the script `"start": "node .output/server/index.mjs"`
+- [ ] T001 Scaffold the app with the command of research.md R1 into a temporary folder and move its files to the repository root (keep existing `.gitattributes`, `.claude/`, `.specify/`, `docs/`, `specs/`, `ENUNCIADO.md`); set `"name": "catraca"` in `package.json` and add the script `"start": "node .output/server/index.mjs"`. Do not bring the scaffold's `README.md`; merge its `.gitignore` entries into the repository's instead of replacing files that already exist
 - [ ] T002 Add dependencies to `package.json`: `drizzle-orm`, `pg`, `zod` (runtime) and `drizzle-kit`, `@types/pg`, `tsx`, `vitest` (dev); generate `package-lock.json` with Node 24 (for example `docker run --rm -v "$PWD":/app -w /app node:24-slim npm install`) so the lockfile matches the image
 - [ ] T003 [P] Create `.dockerignore` (node_modules, .output, .git, specs, docs, .claude, .specify) and extend `.gitignore` (node_modules, .output, .env)
 - [ ] T004 Create `Dockerfile` per research.md R3: `node:24-slim`, `npm ci`, copy source, `vite build`, default command `node .output/server/index.mjs`, `ENV PORT=3000 HOST=0.0.0.0`
 - [ ] T005 Create the server route `src/routes/api/health.ts` returning `200 {"status":"ok"}` (database check is added in T011)
-- [ ] T006 Build the image and run it once (`docker build -t catraca-app . && docker run --rm -p 3000:3000 catraca-app`), confirm `/` and `/api/health` answer 200, and record in this file, under "Notes from implementation", any difference from research.md (route file naming, validator method name, generated files)
+- [ ] T006 Build the image and run it once (`docker build -t catraca-app . && docker run --rm -p 3000:3000 catraca-app`), confirm `/` and `/api/health` answer 200, and record in this file, under "Notes from implementation", any difference from research.md (validator method name, generated files) and, always, the exact route file naming convention to use for a pathless layout route and its child at `/organizador`
 
 **Checkpoint**: the built app answers from a container. If T006 fails twice, stop and report.
 
@@ -84,7 +86,7 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 ### Tests for User Story 2 (write first, see them fail)
 
 - [ ] T018 [P] [US2] `tests/accounts.test.ts`. Test: new, because distinct contract (sign-up). One test for a valid sign-up (row is participant, e-mail stored lowercased, `password_hash` differs from the password and verifies); one `it.each` for rejected input (malformed e-mail, empty name, 7-character password); one test for a duplicate e-mail differing only by case. Expected values are literals
-- [ ] T019 [P] [US2] `tests/auth.test.ts`. Test: new, because distinct contract (login and session lifecycle). One workflow test: login returns a token, the token resolves to the user, logout makes it resolve to `null`; one test that an expired session resolves to `null`; one `it.each` that a wrong password and an unknown e-mail give the same failure result
+- [ ] T019 [P] [US2] `tests/auth.test.ts`. Test: new, because distinct contract (login and session lifecycle). One workflow test: `login` succeeds, `createSession` returns a token, `getUserBySessionToken` resolves it to the user, `deleteSession` makes it resolve to `null`; one test that an expired session resolves to `null`; one `it.each` that a wrong password and an unknown e-mail give the same failure result
 - [ ] T020 [P] [US2] `tests/seed.test.ts`. Test: new, because distinct setup (seed run twice). Run the seed function twice, then assert exactly 2 organizers, 1 participant and 1 partner key, and that organizer A logs in with the seeded password
 
 ### Implementation for User Story 2
@@ -92,12 +94,12 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 - [ ] T021 [P] [US2] `src/domain/passwords.server.ts`: `hashPassword` and `verifyPassword` per research.md R6. Test: none, because locked by `tests/accounts.test.ts::valid sign-up` and `tests/auth.test.ts::login workflow`
 - [ ] T022 [US2] `src/domain/accounts.server.ts`: `signUp({ name, email, password })` with Zod validation (FR-007), e-mail normalization per data-model.md `users.email`, always role `participant` (FR-006), typed result for `email_taken` and `invalid_input`; `findUserByEmail`
 - [ ] T023 [US2] `src/domain/auth.server.ts`: `login(email, password)` (runs one hash even when the e-mail is unknown), `createSession`, `getUserBySessionToken`, `deleteSession` per data-model.md `sessions.token_hash` and `sessions.expires_at`; cookie helpers `getSessionUser()`, `startSession(userId)`, `endSession()` using `getCookie`, `setCookie`, `deleteCookie` (research.md R5). The token-level functions take no request, so tests call them directly
-- [ ] T024 [US2] `scripts/seed.ts`: exported `seed(db)` with upserts by `users.email` and `partner_keys.key` using the accounts of contracts/interfaces.md, plus a CLI entry; change the `setup` service in `compose.yaml` to run migrate then seed
+- [ ] T024 [US2] `scripts/seed.ts`: exported `seed(db)` with upserts by `users.email` and `partner_keys.key` using the accounts of contracts/interfaces.md, plus a CLI entry; change the `setup` service command in `compose.yaml` to `sh -c "npx tsx scripts/migrate.ts && npx tsx scripts/seed.ts"`
 - [ ] T025 [US2] `src/domain/auth.functions.ts`: server functions `signUpFn`, `loginFn`, `logoutFn`, `getCurrentUserFn` (POST for the first three, Zod validators, redirect after success, sanitized `redirect` target per research.md R7)
 - [ ] T026 [US2] `src/routes/__root.tsx`: call `getCurrentUserFn` in `beforeLoad` and put `user` in the router context (typed with `createRootRouteWithContext`); create `src/components/AppFrame.tsx` with the navigation per role and the texts of contracts/interfaces.md
 - [ ] T027 [P] [US2] `src/routes/cadastro.tsx`: sign-up form, shows `E-mail já cadastrado` and field errors, lands logged in on `/`
 - [ ] T028 [P] [US2] `src/routes/entrar.tsx`: login form, shows `E-mail ou senha inválidos`, honors `?redirect=`; `src/routes/index.tsx`: home inside the frame, greeting the logged-in user by name
-- [ ] T029 [US2] Run `./scripts/gates.sh` (the three test files pass), then `./scripts/up.sh` and walk quickstart.md step 2 in a browser or with Playwright
+- [ ] T029 [US2] Run `./scripts/gates.sh` (the three test files pass), then `./scripts/up.sh` and check with curl that `/`, `/cadastro` and `/entrar` answer 200 and contain their form texts, then `./scripts/down.sh`. The interactive walk of quickstart.md step 2 belongs to the independent evaluator. Test: none, because the forms are verified by contract items C04 to C09
 
 **Checkpoint**: accounts work end to end and the seed is loaded by the bring-up.
 
@@ -112,7 +114,7 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 - [ ] T030 [US3] Extend `tests/auth.test.ts` with the role guard. Test: new, because distinct contract (authorization by role). One `it.each` over (no user, participant, organizer) asserting the pure guard `assertRole(user, 'organizer')` rejects the first two with distinct reasons (`unauthenticated`, `forbidden`) and accepts the third
 - [ ] T031 [US3] In `src/domain/auth.server.ts` add `assertRole`, `requireOrganizer()` and `requireParticipant()`; in `src/domain/auth.functions.ts` add `organizerMiddleware` and `participantMiddleware` (function middleware that put `user` in the context or throw)
 - [ ] T032 [US3] `src/routes/_organizer.tsx`: layout route whose `beforeLoad` redirects a visitor to `/entrar?redirect=<path>` and a participant to `/`; renders the wrapper with `data-testid="organizer-area"`
-- [ ] T033 [US3] `src/routes/_organizer/organizador.index.tsx` (or the file name confirmed in T006): organizer-area home at `/organizador` whose data comes from a server function using `organizerMiddleware` and shows the organizer's name
+- [ ] T033 [US3] `src/routes/_organizer/organizador.index.tsx` (use the naming convention recorded in the notes by T006): organizer-area home at `/organizador` whose data comes from a server function using `organizerMiddleware` and shows the organizer's name
 - [ ] T034 [US3] Verify with the stack up: `curl -s -L http://localhost:3000/organizador | grep -c 'data-testid="organizer-area"'` prints `0` as visitor; with the session cookie of a participant the HTML and the serialized router state contain no organizer content; with organizer A the page shows the name. Test: none, because the SSR boundary is verified by contract items C10, C11 and C12
 
 **Checkpoint**: the organizer area is closed on the server.
@@ -138,7 +140,7 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [ ] T040 Run quickstart.md end to end from a fresh clone of the branch in a temporary folder (remove the `catraca` volume first), three bring-up and tear-down cycles (SC-003); fix what fails
-- [ ] T041 Run `./scripts/gates.sh` one last time, push the branch and report: files changed, lint, typecheck, tests, and anything in contract.md the implementer believes will not pass. Do not write an evaluation report and do not open the merge: evaluation belongs to the independent evaluator
+- [ ] T041 Run `./scripts/gates.sh` one last time and report: files changed and the output of lint, typecheck and tests. Do not push, do not write an evaluation report and do not merge: the coordinator pushes and evaluation belongs to the independent evaluator
 
 ---
 

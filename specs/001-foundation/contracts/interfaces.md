@@ -44,6 +44,47 @@ content" is checkable in the returned HTML.
 | `newId(prefix)` | `src/domain/ids.ts` | Opaque prefixed string ID |
 | router context `user` | `src/routes/__root.tsx` | Current user or `null`, available in every `beforeLoad` and component |
 
+### Domain signatures (fixed; tests assert these shapes)
+
+```ts
+type UserRole = 'participant' | 'organizer'
+type SessionUser = { id: string; name: string; email: string; role: UserRole }
+type Database = typeof db                                   // src/db/client.server.ts
+
+// src/domain/passwords.server.ts
+hashPassword(password: string): Promise<string>            // "scrypt$<saltHex>$<hashHex>"
+verifyPassword(password: string, stored: string): Promise<boolean>
+
+// src/domain/accounts.server.ts
+signUp(input: { name: string; email: string; password: string }): Promise<
+  | { ok: true; user: SessionUser }
+  | { ok: false; error: 'invalid_input' | 'email_taken' }   // checked in this order
+>
+findUserByEmail(email: string): Promise<(SessionUser & { passwordHash: string }) | null>
+
+// src/domain/auth.server.ts
+login(email: string, password: string): Promise<
+  | { ok: true; user: SessionUser }
+  | { ok: false; error: 'invalid_credentials' }             // same for wrong password and unknown e-mail
+>
+createSession(userId: string): Promise<string>             // returns the raw token; only its hash is stored
+getUserBySessionToken(token: string): Promise<SessionUser | null>   // null when missing or expired
+deleteSession(token: string): Promise<void>
+assertRole(user: SessionUser | null, role: UserRole):
+  | { ok: true; user: SessionUser }
+  | { ok: false; reason: 'unauthenticated' | 'forbidden' }  // pure, never throws
+getSessionUser(): Promise<SessionUser | null>              // reads the cookie
+startSession(userId: string): Promise<void>                // createSession + set cookie
+endSession(): Promise<void>                                // deleteSession + delete cookie
+requireOrganizer(): Promise<SessionUser>                   // throws redirect per research.md R7
+requireParticipant(): Promise<SessionUser>
+
+// scripts/seed.ts
+seed(database: Database): Promise<void>                    // idempotent
+```
+
+These functions take the shared `db` internally, except `seed`, which receives it.
+
 Rule for consumers: every server function and server route that returns or changes organizer or
 participant data attaches the matching middleware. The route guard protects only the page.
 
