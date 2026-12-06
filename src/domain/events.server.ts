@@ -1,8 +1,9 @@
 import { notFound } from "@tanstack/react-router";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { type Database, db } from "../db/client.server";
 import { events } from "../db/schema";
 import type { SessionUser } from "./accounts.server";
+import { newId } from "./ids";
 
 export type EventStatus = "draft" | "published" | "cancelled";
 export type OrganizerEvent = {
@@ -28,9 +29,7 @@ export type EventField =
 	| "location"
 	| "capacity"
 	| "price";
-export type Transaction = Parameters<
-	Parameters<Database["transaction"]>[0]
->[0];
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export type FieldError = "required" | "not_future" | "invalid";
 
 export function toOrganizerEvent(
@@ -66,4 +65,96 @@ export async function requireEventOwner(
 	const event = await getOwnedEvent(user.id, eventId);
 	if (!event) throw notFound();
 	return event;
+}
+
+const INT_MAX = 2_147_483_647;
+const START_FORMAT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const PRICE_FORMAT = /^(\d+)(?:[.,](\d{1,2}))?$/;
+
+type ParsedEvent = {
+	name: string;
+	startsAt: Date;
+	location: string;
+	capacity: number;
+	priceCents: number;
+};
+type FieldErrors = Partial<Record<EventField, FieldError>>;
+
+export function parseEventInput(
+	input: EventInput,
+	now: Date = new Date(),
+):
+	| { ok: true; value: ParsedEvent }
+	| { ok: false; error: "invalid_input"; fields: FieldErrors } {
+	const fields: FieldErrors = {};
+	const name = input.name.trim();
+	const location = input.location.trim();
+	const startsAtText = input.startsAt.trim();
+	const capacityText = input.capacity.trim();
+	const priceText = input.price.trim();
+
+	if (!name) fields.name = "required";
+	if (!location) fields.location = "required";
+
+	// The form sends Brasilia time; Brazil has no daylight saving time (research R5).
+	let startsAt = new Date(Number.NaN);
+	if (!startsAtText) fields.startsAt = "required";
+	else {
+		if (START_FORMAT.test(startsAtText))
+			startsAt = new Date(`${startsAtText}:00-03:00`);
+		if (Number.isNaN(startsAt.getTime())) fields.startsAt = "invalid";
+		else if (startsAt.getTime() <= now.getTime())
+			fields.startsAt = "not_future";
+	}
+
+	let capacity = 0;
+	if (!capacityText) fields.capacity = "required";
+	else {
+		capacity = /^\d+$/.test(capacityText) ? Number(capacityText) : 0;
+		if (capacity < 1 || capacity > INT_MAX) fields.capacity = "invalid";
+	}
+
+	let priceCents = 0;
+	if (!priceText) fields.price = "required";
+	else {
+		const match = PRICE_FORMAT.exec(priceText);
+		if (match)
+			priceCents =
+				Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+		if (priceCents < 1 || priceCents > INT_MAX) fields.price = "invalid";
+	}
+
+	if (Object.keys(fields).length > 0)
+		return { ok: false, error: "invalid_input", fields };
+	return {
+		ok: true,
+		value: { name, startsAt, location, capacity, priceCents },
+	};
+}
+
+export async function createEvent(
+	organizerId: string,
+	input: EventInput,
+): Promise<
+	| { ok: true; event: OrganizerEvent }
+	| { ok: false; error: "invalid_input"; fields: FieldErrors }
+> {
+	const parsed = parseEventInput(input);
+	if (!parsed.ok) return parsed;
+	const [row] = await db
+		.insert(events)
+		.values({ id: newId("evt"), organizerId, ...parsed.value })
+		.returning();
+	return { ok: true, event: toOrganizerEvent(row) };
+}
+
+export async function listOrganizerEvents(
+	organizerId: string,
+): Promise<OrganizerEvent[]> {
+	const rows = await db
+		.select()
+		.from(events)
+		.where(eq(events.organizerId, organizerId))
+		.orderBy(asc(events.startsAt));
+	return rows.map(toOrganizerEvent);
 }
