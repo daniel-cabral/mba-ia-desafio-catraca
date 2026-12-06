@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.5",
+    "@tanstack/intent": "^0.5.7",
     "@types/node": "^22.10.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.0",
@@ -42,6 +43,11 @@
     "onlyBuiltDependencies": [
       "esbuild",
       "lightningcss"
+    ]
+  },
+  "intent": {
+    "skills": [
+      "*"
     ]
   }
 }
