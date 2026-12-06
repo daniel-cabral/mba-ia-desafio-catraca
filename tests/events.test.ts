@@ -8,6 +8,8 @@ import {
 	type EventInput,
 	listOrganizerEvents,
 	parseEventInput,
+	publishEvent,
+	updateEvent,
 } from "../src/domain/events.server";
 
 const now = new Date("2026-06-01T12:00:00.000Z");
@@ -19,6 +21,13 @@ const valid: EventInput = {
 	capacity: "100",
 	price: "49,90",
 };
+
+async function makeOrganizer(email: string): Promise<string> {
+	const result = await signUp({ name: "Org", email, password: "12345678" });
+	if (!result.ok) throw new Error("sign-up failed");
+	await db.update(users).set({ role: "organizer" }).where(eq(users.id, result.user.id));
+	return result.user.id;
+}
 
 describe("parseEventInput", () => {
 	it.each([
@@ -93,13 +102,6 @@ describe("parseEventInput", () => {
 });
 
 describe("createEvent", () => {
-	async function makeOrganizer(email: string): Promise<string> {
-		const result = await signUp({ name: "Org", email, password: "12345678" });
-		if (!result.ok) throw new Error("sign-up failed");
-		await db.update(users).set({ role: "organizer" }).where(eq(users.id, result.user.id));
-		return result.user.id;
-	}
-
 	it("creates a draft owned by the organizer, lists it, and writes nothing on invalid input", async () => {
 		const organizerId = await makeOrganizer("a@example.com");
 
@@ -121,5 +123,75 @@ describe("createEvent", () => {
 			fields: { name: "required" },
 		});
 		expect(await db.select().from(events)).toHaveLength(1);
+	});
+});
+
+describe("publishEvent and updateEvent", () => {
+	async function readEvent(eventId: string) {
+		const [row] = await db.select().from(events).where(eq(events.id, eventId));
+		return row;
+	}
+
+	it("edits keep the status, a rejected edit changes nothing, and publish is idempotent", async () => {
+		const organizerId = await makeOrganizer("a@example.com");
+		const created = await createEvent(organizerId, valid);
+		if (!created.ok) throw new Error("create failed");
+		const eventId = created.event.id;
+
+		const moved = await updateEvent(organizerId, eventId, {
+			...valid,
+			location: "Praça Nova",
+		});
+		expect(moved).toMatchObject({
+			ok: true,
+			event: { location: "Praça Nova", status: "draft" },
+		});
+
+		const before = await readEvent(eventId);
+		const past = await updateEvent(organizerId, eventId, {
+			...valid,
+			startsAt: "2020-01-01T10:00",
+		});
+		expect(past).toEqual({
+			ok: false,
+			error: "invalid_input",
+			fields: { startsAt: "not_future" },
+		});
+		expect(await readEvent(eventId)).toEqual(before);
+
+		expect(await publishEvent(organizerId, eventId)).toMatchObject({
+			ok: true,
+			event: { status: "published" },
+		});
+		expect(await publishEvent(organizerId, eventId)).toMatchObject({
+			ok: true,
+			event: { status: "published" },
+		});
+
+		const repriced = await updateEvent(organizerId, eventId, {
+			...valid,
+			location: "Praça Nova",
+			price: "60",
+		});
+		expect(repriced).toMatchObject({
+			ok: true,
+			event: { priceCents: 6000, status: "published" },
+		});
+	});
+
+	it("refuses to edit or publish a cancelled event and leaves the row unchanged", async () => {
+		const organizerId = await makeOrganizer("a@example.com");
+		const created = await createEvent(organizerId, valid);
+		if (!created.ok) throw new Error("create failed");
+		const eventId = created.event.id;
+		await db.update(events).set({ status: "cancelled" }).where(eq(events.id, eventId));
+		const before = await readEvent(eventId);
+
+		const edited = await updateEvent(organizerId, eventId, { ...valid, name: "Outro" });
+		const published = await publishEvent(organizerId, eventId);
+
+		expect(edited).toEqual({ ok: false, error: "event_cancelled" });
+		expect(published).toEqual({ ok: false, error: "event_cancelled" });
+		expect(await readEvent(eventId)).toEqual(before);
 	});
 });

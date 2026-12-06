@@ -158,3 +158,61 @@ export async function listOrganizerEvents(
 		.orderBy(asc(events.startsAt));
 	return rows.map(toOrganizerEvent);
 }
+
+export async function publishEvent(
+	organizerId: string,
+	eventId: string,
+): Promise<
+	| { ok: true; event: OrganizerEvent }
+	| { ok: false; error: "not_found" | "event_cancelled" }
+> {
+	const event = await getOwnedEvent(organizerId, eventId);
+	if (!event) return { ok: false, error: "not_found" };
+	if (event.status === "cancelled")
+		return { ok: false, error: "event_cancelled" };
+	if (event.status === "published") return { ok: true, event };
+	const [row] = await db
+		.update(events)
+		.set({ status: "published" })
+		.where(and(eq(events.id, eventId), eq(events.status, "draft")))
+		.returning();
+	if (row) return { ok: true, event: toOrganizerEvent(row) };
+	// Lost a race against another write: report the state it left behind.
+	const current = await getOwnedEvent(organizerId, eventId);
+	if (!current) return { ok: false, error: "not_found" };
+	if (current.status === "cancelled")
+		return { ok: false, error: "event_cancelled" };
+	return { ok: true, event: current };
+}
+
+export async function updateEvent(
+	organizerId: string,
+	eventId: string,
+	input: EventInput,
+): Promise<
+	| { ok: true; event: OrganizerEvent }
+	| { ok: false; error: "not_found" | "event_cancelled" }
+	| { ok: false; error: "invalid_input"; fields: FieldErrors }
+	| { ok: false; error: "capacity_below_occupied"; occupied: number }
+> {
+	return db.transaction(async (tx) => {
+		// The event row is the seat mutex (research R4): lock it before anything else.
+		const [locked] = await tx
+			.select()
+			.from(events)
+			.where(and(eq(events.id, eventId), eq(events.organizerId, organizerId)))
+			.for("update");
+		if (!locked) return { ok: false, error: "not_found" } as const;
+		if (locked.status === "cancelled")
+			return { ok: false, error: "event_cancelled" } as const;
+		const parsed = parseEventInput(input);
+		if (!parsed.ok) return parsed;
+		// Occupied-seat check goes here (T018), after validation and before the write.
+		const [row] = await tx
+			.update(events)
+			.set(parsed.value)
+			.where(eq(events.id, eventId))
+			.returning();
+		return { ok: true, event: toOrganizerEvent(row) } as const;
+	});
+}
