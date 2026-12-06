@@ -106,6 +106,9 @@ Rationale: 8 to 12 hours of total effort leaves no room for gold plating.
   evaluation report. It MUST match reality at every commit on `main`.
 - `AGENTS.md` at the repository root is the entry point for agents: commands to bring up, tear
   down and run gates, project rules and the artifact map. `CLAUDE.md` points to `AGENTS.md`.
+- Every plan produced by `/speckit-plan` is stress-tested with a grilling session right after it is
+  written, without asking for confirmation first. Decisions that come out of it are written back to
+  the plan before `/speckit-tasks`.
 - Commits stage explicit paths only. Every PR passes the gates before merge.
 
 ## Governance
@@ -119,4 +122,4 @@ Rationale: 8 to 12 hours of total effort leaves no room for gold plating.
 - `ENUNCIADO.md` outranks this constitution on product behavior; this constitution governs how
   the product is built and verified.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06
+**Version**: 1.1.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06

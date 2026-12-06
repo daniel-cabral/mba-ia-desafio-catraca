@@ -52,8 +52,8 @@ the brief.
 ### F01 Foundation: harness, schema, seed, accounts
 
 Provides:
-- Docker Compose stack (app, worker, Postgres) and the three harness scripts.
-- Base database schema and migrations: users, events, tickets (all statuses and `checkedIn`
+- Docker Compose stack (app, Postgres, one-shot migrate and seed) and the three harness scripts.
+- Base database schema and migrations: users, sessions, events, tickets (all statuses and `checkedIn`
   included), partner keys.
 - Idempotent seed: organizer A, organizer B, one participant, one partner key.
 - Participant sign-up, login and logout for both roles, server-side session, role guards
@@ -105,10 +105,10 @@ Provides:
 - Single purchase path `purchaseTicket` (used by storefront and partner API), atomic seat
   accounting, `availableSeats`, unique ticket codes, price stored on the ticket.
 - Ticket status transition module (the only place that changes ticket status).
-- Simulated gateway and the worker that applies its responses.
+- Simulated gateway and the worker container that applies its responses.
 - "Meus ingressos" page.
 
-Consumes: F01 (participant session, schema, worker container), F02 (published events).
+Consumes: F01 (participant session, schema, Compose stack and image), F02 (published events).
 
 Acceptance criteria:
 - **AC-F03-1** The storefront, without login, lists only published and non-cancelled events (R02).
