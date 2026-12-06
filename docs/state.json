@@ -1,0 +1,68 @@
+{
+  "features": [
+    {
+      "id": "F01",
+      "name": "Foundation: harness, schema, seed, accounts",
+      "wave": 1,
+      "status": "in_progress",
+      "specDir": "specs/001-foundation",
+      "latestReport": null
+    },
+    {
+      "id": "F02",
+      "name": "Organizer events",
+      "wave": 2,
+      "status": "pending",
+      "specDir": null,
+      "latestReport": null
+    },
+    {
+      "id": "F03",
+      "name": "Storefront, purchase and gateway",
+      "wave": 3,
+      "status": "pending",
+      "specDir": null,
+      "latestReport": null
+    },
+    {
+      "id": "F04",
+      "name": "Partner API",
+      "wave": 4,
+      "status": "pending",
+      "specDir": null,
+      "latestReport": null
+    },
+    {
+      "id": "F05",
+      "name": "Check-in",
+      "wave": 4,
+      "status": "pending",
+      "specDir": null,
+      "latestReport": null
+    },
+    {
+      "id": "F06",
+      "name": "Cancellation",
+      "wave": 4,
+      "status": "pending",
+      "specDir": null,
+      "latestReport": null
+    },
+    {
+      "id": "F07",
+      "name": "Dashboard",
+      "wave": 4,
+      "status": "pending",
+      "specDir": null,
+      "latestReport": null
+    },
+    {
+      "id": "F08",
+      "name": "Integration and delivery",
+      "wave": 5,
+      "status": "pending",
+      "specDir": null,
+      "latestReport": null
+    }
+  ]
+}
