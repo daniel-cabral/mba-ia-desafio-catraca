@@ -100,8 +100,15 @@ export function parseEventInput(
 	let startsAt = new Date(Number.NaN);
 	if (!startsAtText) fields.startsAt = "required";
 	else {
-		if (START_FORMAT.test(startsAtText))
-			startsAt = new Date(`${startsAtText}:00-03:00`);
+		// Date rolls impossible days over (Feb 31 becomes Mar 3), so compare the round trip.
+		if (START_FORMAT.test(startsAtText)) {
+			const wall = new Date(`${startsAtText}:00Z`);
+			if (
+				!Number.isNaN(wall.getTime()) &&
+				wall.toISOString().slice(0, 16) === startsAtText
+			)
+				startsAt = new Date(`${startsAtText}:00-03:00`);
+		}
 		if (Number.isNaN(startsAt.getTime())) fields.startsAt = "invalid";
 		else if (startsAt.getTime() <= now.getTime())
 			fields.startsAt = "not_future";

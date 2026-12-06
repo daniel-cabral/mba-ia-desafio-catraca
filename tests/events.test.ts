@@ -40,11 +40,16 @@ describe("parseEventInput", () => {
 		["capacity 0", { capacity: "0" }, { capacity: "invalid" }],
 		["capacity 1.5", { capacity: "1.5" }, { capacity: "invalid" }],
 		["capacity abc", { capacity: "abc" }, { capacity: "invalid" }],
+		["capacity above int max", { capacity: "2147483648" }, { capacity: "invalid" }],
 		["price 0", { price: "0" }, { price: "invalid" }],
 		["price -5", { price: "-5" }, { price: "invalid" }],
 		["price 1.000,00", { price: "1.000,00" }, { price: "invalid" }],
 		["price 10,999", { price: "10,999" }, { price: "invalid" }],
+		["price above int max", { price: "21474837" }, { price: "invalid" }],
 		["empty start", { startsAt: "" }, { startsAt: "required" }],
+		["malformed start", { startsAt: "abc" }, { startsAt: "invalid" }],
+		["brazilian date format", { startsAt: "10/05/2030 20:00" }, { startsAt: "invalid" }],
+		["impossible date", { startsAt: "2030-02-31T20:00" }, { startsAt: "invalid" }],
 		["past start", { startsAt: "2020-01-01T10:00" }, { startsAt: "not_future" }],
 		["start equal to now", { startsAt: "2026-06-01T09:00" }, { startsAt: "not_future" }],
 	] as const)("rejects %s", (_label, override, fields) => {
@@ -118,6 +123,14 @@ describe("createEvent", () => {
 			(created as { event: unknown }).event,
 		]);
 
+		await createEvent(organizerId, { ...valid, name: "Último", startsAt: "2030-06-01T20:00" });
+		await createEvent(organizerId, { ...valid, name: "Primeiro", startsAt: "2030-04-01T20:00" });
+		expect((await listOrganizerEvents(organizerId)).map((event) => event.name)).toEqual([
+			"Primeiro",
+			"Show de Jazz",
+			"Último",
+		]);
+
 		const invalid = await createEvent(organizerId, { ...valid, name: "" });
 
 		expect(invalid).toEqual({
@@ -125,7 +138,7 @@ describe("createEvent", () => {
 			error: "invalid_input",
 			fields: { name: "required" },
 		});
-		expect(await db.select().from(events)).toHaveLength(1);
+		expect(await db.select().from(events)).toHaveLength(3);
 	});
 });
 
