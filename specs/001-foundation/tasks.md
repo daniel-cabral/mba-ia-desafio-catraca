@@ -30,6 +30,9 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
   skills shipped in `node_modules/@tanstack/*/skills/` or query context7; do not rely on memory.
 - Interface text in PT-BR, code and comments in English.
 - Heavy processes (image build, bring-up, gates) run one at a time.
+- Running the product for a check is allowed only through `./scripts/up.sh` (detached Compose) or a
+  detached, named `docker run -d`; never a foreground server or dev server. Every task that starts
+  the stack or a container tears it down before finishing (`./scripts/down.sh` or `docker rm -f`).
 
 ## Phase 1: Setup (Shared Infrastructure)
 
@@ -40,7 +43,7 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 - [ ] T003 [P] Create `.dockerignore` (node_modules, .output, .git, specs, docs, .claude, .specify) and extend `.gitignore` (node_modules, .output, .env)
 - [ ] T004 Create `Dockerfile` per research.md R3: `node:24-slim`, `npm ci`, copy source, `vite build`, default command `node .output/server/index.mjs`, `ENV PORT=3000 HOST=0.0.0.0`
 - [ ] T005 Create the server route `src/routes/api/health.ts` returning `200 {"status":"ok"}` (database check is added in T011)
-- [ ] T006 Build the image and run it once (`docker build -t catraca-app . && docker run --rm -p 3000:3000 catraca-app`), confirm `/` and `/api/health` answer 200, and record in this file, under "Notes from implementation", any difference from research.md (validator method name, generated files) and, always, the exact route file naming convention to use for a pathless layout route and its child at `/organizador`
+- [ ] T006 Build the image and run it once, detached and by name (`docker build -t catraca-app . && docker run -d --name catraca-t006 -p 3000:3000 catraca-app`), confirm with curl that `/` and `/api/health` answer 200, remove the container (`docker rm -f catraca-t006`), and record in this file, under "Notes from implementation", any difference from research.md (validator method name, generated files) and, always, the exact route file naming convention to use for a pathless layout route and its child at `/organizador`
 
 **Checkpoint**: the built app answers from a container. If T006 fails twice, stop and report.
 
@@ -54,10 +57,10 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 - [ ] T008 Create `drizzle.config.ts`, generate the first SQL migration into `drizzle/` with `drizzle-kit generate` and commit it; verify the generated SQL contains the check constraints and unique indexes of T007
 - [ ] T009 [P] Create `src/db/client.server.ts` exporting `db` (Drizzle on a shared `pg` pool, `DATABASE_URL` read lazily inside a getter, never at module scope)
 - [ ] T010 [P] Create `src/domain/ids.ts` exporting `newId(prefix)` (prefix + `_` + random URL-safe suffix)
-- [ ] T011 Create `scripts/migrate.ts` (Drizzle migrator over `drizzle/`, exits non-zero on failure) and make `src/routes/api/health.ts` run `select 1` through `db` before answering
-- [ ] T012 Create `vitest.config.ts` and `tests/setup.ts`: migrate the test database once per run and truncate all tables before each test. Test: none, because this is harness and the real tests exercise it
+- [ ] T011 Create `scripts/migrate.ts` exporting `migrate(database)` per contracts/interfaces.md (Drizzle migrator over `drizzle/`), with a CLI entry that runs only on direct execution and exits non-zero on failure, and make `src/routes/api/health.ts` run `select 1` through `db` before answering
+- [ ] T012 Create `vitest.config.ts` and `tests/setup.ts`: call `migrate(db)` from `scripts/migrate.ts` once per run and truncate all tables before each test. Test: none, because this is harness and the real tests exercise it
 - [ ] T013 Create `compose.gates.yaml` (project name `catraca-gates`: throwaway Postgres without volume, and a `gates` service from the app image running `npx biome check . && npx tsc --noEmit && npx vitest run`) and `scripts/gates.sh` (`set -euo pipefail`; build; `docker compose -f compose.gates.yaml run --rm gates`; always `down -v` in a trap; exit with the gates status)
-- [ ] T014 Run `./scripts/gates.sh` with zero tests configured to pass (`passWithNoTests`) and confirm lint and typecheck run and exit 0; fix scaffold lint findings
+- [ ] T014 Run `./scripts/gates.sh` with zero tests configured to pass (`passWithNoTests`) and confirm lint and typecheck run and exit 0; fix scaffold lint findings and make Biome ignore the generated `src/routeTree.gen.ts` in `biome.json`
 
 **Checkpoint**: schema migrates on a throwaway database and the gates command works.
 
@@ -86,7 +89,7 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 ### Tests for User Story 2 (write first, see them fail)
 
 - [ ] T018 [P] [US2] `tests/accounts.test.ts`. Test: new, because distinct contract (sign-up). One test for a valid sign-up (row is participant, e-mail stored lowercased, `password_hash` differs from the password and verifies); one `it.each` for rejected input (malformed e-mail, empty name, 7-character password); one test for a duplicate e-mail differing only by case. Expected values are literals
-- [ ] T019 [P] [US2] `tests/auth.test.ts`. Test: new, because distinct contract (login and session lifecycle). One workflow test: `login` succeeds, `createSession` returns a token, `getUserBySessionToken` resolves it to the user, `deleteSession` makes it resolve to `null`; one test that an expired session resolves to `null`; one `it.each` that a wrong password and an unknown e-mail give the same failure result
+- [ ] T019 [P] [US2] `tests/auth.test.ts`. Test: new, because distinct contract (login and session lifecycle). One workflow test: `login` succeeds, `createSession` returns a token, `getUserBySessionToken` resolves it to the user, `deleteSession` makes it resolve to `null`; one test that an expired session resolves to `null` (expire it by updating `sessions.expires_at` directly in the database); one `it.each` that a wrong password and an unknown e-mail give the same failure result
 - [ ] T020 [P] [US2] `tests/seed.test.ts`. Test: new, because distinct setup (seed run twice). Run the seed function twice, then assert exactly 2 organizers, 1 participant and 1 partner key, and that organizer A logs in with the seeded password
 
 ### Implementation for User Story 2

@@ -75,7 +75,7 @@ run of the TanStack CLI, `npm view` for versions, and the Nitro runtime source. 
 
 - **Decision**: three layers, all on the server.
   1. `getCurrentUser` server function, called from the root route `beforeLoad`, puts
-     `{ id, name, role } | null` in the router context.
+     `SessionUser | null` (see contracts/interfaces.md) in the router context.
   2. Pathless layout route `src/routes/_organizer.tsx` whose `beforeLoad` redirects visitors to
      `/entrar?redirect=<path>` and participants to `/`. Every organizer page lives under
      `src/routes/_organizer/`.

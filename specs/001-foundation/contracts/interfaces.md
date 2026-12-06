@@ -79,11 +79,21 @@ endSession(): Promise<void>                                // deleteSession + de
 requireOrganizer(): Promise<SessionUser>                   // throws redirect per research.md R7
 requireParticipant(): Promise<SessionUser>
 
+// src/domain/auth.functions.ts
+getCurrentUserFn(): Promise<SessionUser | null>            // server function, GET
+organizerMiddleware, participantMiddleware                 // add `{ user: SessionUser }` to the server function context
+// router context: { user: SessionUser | null }
+
+// scripts/migrate.ts
+migrate(database: Database): Promise<void>                 // Drizzle migrator over ./drizzle; used by tests/setup.ts
+
 // scripts/seed.ts
 seed(database: Database): Promise<void>                    // idempotent
 ```
 
-These functions take the shared `db` internally, except `seed`, which receives it.
+These functions take the shared `db` internally, except `migrate` and `seed`, which receive it.
+`scripts/migrate.ts` and `scripts/seed.ts` also have a CLI entry that runs only when the file is
+executed directly, never on import.
 
 Rule for consumers: every server function and server route that returns or changes organizer or
 participant data attaches the matching middleware. The route guard protects only the page.
