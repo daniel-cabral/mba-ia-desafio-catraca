@@ -40,8 +40,8 @@ test covers events). Every task touching tests carries a declaration line.
 
 **Purpose**: branch and route probe.
 
-- [ ] T001 Branch `002-organizer-events` already exists (created by the coordinator); confirm `./scripts/gates.sh` exits 0 before any change
-- [ ] T002 Probe: add the empty route files `src/routes/_organizer/organizador.eventos.index.tsx`, `organizador.eventos.novo.tsx` and `organizador.eventos.$eventId.tsx` (each rendering a heading only; the `$eventId` one with a loader that throws `notFound()` and a `notFoundComponent`), regenerate `src/routeTree.gen.ts` with `vite build`, bring the stack up and confirm with `curl -s -o /dev/null -w "%{http_code}"` as organizer A (session cookie inserted in `sessions` via `psql`, as in F01 T034) that `/organizador/eventos` answers `200` and `/organizador/eventos/evt_x` answers `404`; `./scripts/down.sh`. Record the exact route ids in "Notes from implementation". If the 404 does not come out, stop and report (plan decision 5)
+- [x] T001 Branch `002-organizer-events` already exists (created by the coordinator); confirm `./scripts/gates.sh` exits 0 before any change
+- [x] T002 Probe: add the empty route files `src/routes/_organizer/organizador.eventos.index.tsx`, `organizador.eventos.novo.tsx` and `organizador.eventos.$eventId.tsx` (each rendering a heading only; the `$eventId` one with a loader that throws `notFound()` and a `notFoundComponent`), regenerate `src/routeTree.gen.ts` with `vite build`, bring the stack up and confirm with `curl -s -o /dev/null -w "%{http_code}"` as organizer A (session cookie inserted in `sessions` via `psql`, as in F01 T034) that `/organizador/eventos` answers `200` and `/organizador/eventos/evt_x` answers `404`; `./scripts/down.sh`. Record the exact route ids in "Notes from implementation". If the 404 does not come out, stop and report (plan decision 5)
 
 **Checkpoint**: the three addresses exist and a thrown `notFound()` gives HTTP 404.
 
@@ -158,3 +158,5 @@ checkpoint that can be verified alone. After T022 the feature goes to the indepe
 
 (The implementer records here route ids, API differences and anything that deviates from the design
 documents.)
+
+- T001-T002: `./scripts/gates.sh` green on the branch before any change (3 files, 21 tests). Route ids in `src/routeTree.gen.ts`: `/_organizer/organizador/eventos/` (full path `/organizador/eventos/`), `/_organizer/organizador/eventos/novo`, `/_organizer/organizador/eventos/$eventId`. File names: `organizador.eventos.index.tsx`, `organizador.eventos.novo.tsx`, `organizador.eventos.$eventId.tsx`. The `$eventId` route has a loader that throws `notFound()` plus a `notFoundComponent` (heading `Evento não encontrado`). Probe with the stack up, organizer A cookie `catraca_session` inserted in `sessions` via `psql` (token hashed with sha256): `/organizador/eventos` answered `200`, `/organizador/eventos/novo` `200`, `/organizador/eventos/evt_x` `404` with the not-found text in the body. `down.sh` ran, no `catraca` container left. The local Windows `npx vite build` fails (`node_modules` only has the linux rolldown binding), so `routeTree.gen.ts` was regenerated with `docker run --rm -v <repo>:/app -w /app node:24-slim npx vite build` (same Node major as the Dockerfile).
