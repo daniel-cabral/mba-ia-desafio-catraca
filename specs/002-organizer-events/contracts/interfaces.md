@@ -65,6 +65,8 @@ type EventInput = {            // raw form values, as typed
   capacity: string; price: string /* reais, "49,90" */
 }
 type EventField = 'name' | 'startsAt' | 'location' | 'capacity' | 'price'
+// Exported from events.server.ts (no edit to src/db/client.server.ts):
+type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
 type FieldError = 'required' | 'not_future' | 'invalid'
 
 // src/domain/events.server.ts
@@ -100,12 +102,19 @@ type EventFormProps = {
 EventForm(props: EventFormProps): JSX.Element
 // Client files import only types from events.server.ts (`import type`), never values.
 
+// src/lib/format.ts (client-safe, pure)
+formatDateTime(date: Date): string        // 'dd/mm/aaaa hh:mm', Brasília
+formatPrice(cents: number): string        // 'R$ 49,90'
+statusLabel(status: EventStatus): string  // 'Rascunho' | 'Publicado' | 'Cancelado'
+toDateTimeLocal(date: Date): string       // 'YYYY-MM-DDTHH:mm', Brasília (edit form prefill)
+
 // src/domain/events.functions.ts (all attach organizerMiddleware)
-listMyEventsFn()                      // GET
-getMyEventFn({ eventId })             // GET, throws notFound() via requireEventOwner
-createEventFn(EventInput)             // POST, redirects to the management page on success
-updateEventFn({ eventId, ...EventInput })   // POST, returns the domain result; not_found → notFound()
-publishEventFn({ eventId })           // POST, same
+listMyEventsFn(): Promise<OrganizerEvent[]>                                         // GET
+getMyEventFn({ eventId }): Promise<OrganizerEvent>                                  // GET, throws notFound() via requireEventOwner
+createEventFn(EventInput): Promise<{ ok: false; error: 'invalid_input'; fields }>   // POST; success throws redirect to /organizador/eventos/<id>
+updateEventFn({ eventId, ...EventInput }): Promise<updateEvent result without 'not_found'>   // POST; not_found → thrown notFound()
+publishEventFn({ eventId }): Promise<publishEvent result without 'not_found'>       // POST; not_found → thrown notFound()
+// Dates cross the server-function boundary as Date (TanStack serializer); if they arrive as string, convert with new Date() in the route and record it in the notes.
 ```
 
 ### Rules for consumers
