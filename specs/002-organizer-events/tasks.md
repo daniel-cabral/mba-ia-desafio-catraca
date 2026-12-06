@@ -108,8 +108,8 @@ test covers events). Every task touching tests carries a declaration line.
 
 **Independent Test**: quickstart.md step 2.
 
-- [ ] T017 [US3] `tests/events.test.ts`, describe `capacity versus occupied seats`. Test: new, because distinct setup (tickets in all five statuses). Insert directly six tickets for one event of A (partner channel with `participant_id` null, per the check `tickets_channel_participant_check`, statuses pending, pending, confirmed, declined, cancelled, refunded); one `it.each` over capacity with literal outcomes: `2` → `{ ok: false, error: 'capacity_below_occupied', occupied: 3 }` and the row keeps its capacity; `3` and `20` → ok with that capacity. Concurrency is not tested here (plan decision 6)
-- [ ] T018 [US3] In `src/domain/events.server.ts` add `occupiedSeats(tx, eventId)` counting `pending` and `confirmed` only (data-model.md "Occupied seats") and call it inside the `updateEvent` transaction after the row lock and after validation, returning `capacity_below_occupied` with the count when the new `events.capacity` is lower
+- [x] T017 [US3] `tests/events.test.ts`, describe `capacity versus occupied seats`. Test: new, because distinct setup (tickets in all five statuses). Insert directly six tickets for one event of A (partner channel with `participant_id` null, per the check `tickets_channel_participant_check`, statuses pending, pending, confirmed, declined, cancelled, refunded); one `it.each` over capacity with literal outcomes: `2` → `{ ok: false, error: 'capacity_below_occupied', occupied: 3 }` and the row keeps its capacity; `3` and `20` → ok with that capacity. Concurrency is not tested here (plan decision 6)
+- [x] T018 [US3] In `src/domain/events.server.ts` add `occupiedSeats(tx, eventId)` counting `pending` and `confirmed` only (data-model.md "Occupied seats") and call it inside the `updateEvent` transaction after the row lock and after validation, returning `capacity_below_occupied` with the count when the new `events.capacity` is lower
 
 **Checkpoint**: T017 passes.
 

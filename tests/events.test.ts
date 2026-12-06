@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "../src/db/client.server";
-import { events, users } from "../src/db/schema";
+import { events, tickets, users } from "../src/db/schema";
 import { signUp } from "../src/domain/accounts.server";
 import {
 	createEvent,
@@ -193,5 +193,47 @@ describe("publishEvent and updateEvent", () => {
 		expect(edited).toEqual({ ok: false, error: "event_cancelled" });
 		expect(published).toEqual({ ok: false, error: "event_cancelled" });
 		expect(await readEvent(eventId)).toEqual(before);
+	});
+});
+
+describe("capacity versus occupied seats", () => {
+	it.each([
+		[2, { ok: false, error: "capacity_below_occupied", occupied: 3 }],
+		[3, { ok: true }],
+		[20, { ok: true }],
+	] as const)("edit to capacity %i", async (capacity, expected) => {
+		const organizerId = await makeOrganizer("a@example.com");
+		const created = await createEvent(organizerId, valid);
+		if (!created.ok) throw new Error("create failed");
+		const eventId = created.event.id;
+		const statuses = [
+			"pending",
+			"pending",
+			"confirmed",
+			"declined",
+			"cancelled",
+			"refunded",
+		] as const;
+		await db.insert(tickets).values(
+			statuses.map((status, index) => ({
+				id: `tkt_${index}`,
+				eventId,
+				code: `CODE-${index}`,
+				channel: "partner" as const,
+				participantId: null,
+				buyerEmail: "buyer@example.com",
+				priceCents: 4990,
+				status,
+			})),
+		);
+
+		const result = await updateEvent(organizerId, eventId, {
+			...valid,
+			capacity: String(capacity),
+		});
+
+		expect(result).toMatchObject(expected);
+		const [row] = await db.select().from(events).where(eq(events.id, eventId));
+		expect(row.capacity).toBe(expected.ok ? capacity : 100);
 	});
 });

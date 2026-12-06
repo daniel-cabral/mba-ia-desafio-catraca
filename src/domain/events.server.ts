@@ -1,7 +1,7 @@
 import { notFound } from "@tanstack/react-router";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { type Database, db } from "../db/client.server";
-import { events } from "../db/schema";
+import { events, tickets } from "../db/schema";
 import type { SessionUser } from "./accounts.server";
 import { newId } from "./ids";
 
@@ -185,6 +185,22 @@ export async function publishEvent(
 	return { ok: true, event: current };
 }
 
+export async function occupiedSeats(
+	tx: Database | Transaction,
+	eventId: string,
+): Promise<number> {
+	const [row] = await tx
+		.select({ occupied: count() })
+		.from(tickets)
+		.where(
+			and(
+				eq(tickets.eventId, eventId),
+				inArray(tickets.status, ["pending", "confirmed"]),
+			),
+		);
+	return row.occupied;
+}
+
 export async function updateEvent(
 	organizerId: string,
 	eventId: string,
@@ -207,7 +223,9 @@ export async function updateEvent(
 			return { ok: false, error: "event_cancelled" } as const;
 		const parsed = parseEventInput(input);
 		if (!parsed.ok) return parsed;
-		// Occupied-seat check goes here (T018), after validation and before the write.
+		const occupied = await occupiedSeats(tx, eventId);
+		if (parsed.value.capacity < occupied)
+			return { ok: false, error: "capacity_below_occupied", occupied } as const;
 		const [row] = await tx
 			.update(events)
 			.set(parsed.value)
