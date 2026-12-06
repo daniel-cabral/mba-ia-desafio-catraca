@@ -1,3 +1,4 @@
+import { isNotFound } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "../src/db/client.server";
@@ -6,9 +7,11 @@ import { signUp } from "../src/domain/accounts.server";
 import {
 	createEvent,
 	type EventInput,
+	getOwnedEvent,
 	listOrganizerEvents,
 	parseEventInput,
 	publishEvent,
+	requireEventOwner,
 	updateEvent,
 } from "../src/domain/events.server";
 
@@ -235,5 +238,34 @@ describe("capacity versus occupied seats", () => {
 		expect(result).toMatchObject(expected);
 		const [row] = await db.select().from(events).where(eq(events.id, eventId));
 		expect(row.capacity).toBe(expected.ok ? capacity : 100);
+	});
+});
+
+describe("ownership", () => {
+	it("organizer B neither sees nor changes organizer A's event, and a missing event looks the same", async () => {
+		const organizerA = await makeOrganizer("a@example.com");
+		const organizerB = await makeOrganizer("b@example.com");
+		const createdA = await createEvent(organizerA, valid);
+		const createdB = await createEvent(organizerB, { ...valid, name: "Festa de B" });
+		if (!createdA.ok || !createdB.ok) throw new Error("create failed");
+		const idOfA = createdA.event.id;
+		const [rowBefore] = await db.select().from(events).where(eq(events.id, idOfA));
+
+		const listed = await listOrganizerEvents(organizerB);
+
+		expect(listed.map((event) => event.id)).toEqual([createdB.event.id]);
+		expect(await getOwnedEvent(organizerB, idOfA)).toBeNull();
+		expect(await getOwnedEvent(organizerB, "evt_missing")).toBeNull();
+		expect(await updateEvent(organizerB, idOfA, { ...valid, name: "Invadido" })).toEqual({
+			ok: false,
+			error: "not_found",
+		});
+		expect(await publishEvent(organizerB, idOfA)).toEqual({ ok: false, error: "not_found" });
+		const [rowAfter] = await db.select().from(events).where(eq(events.id, idOfA));
+		expect(rowAfter).toEqual(rowBefore);
+
+		const userB = { id: organizerB, name: "Org", email: "b@example.com", role: "organizer" as const };
+		const thrown = await requireEventOwner(userB, idOfA).catch((error: unknown) => error);
+		expect(isNotFound(thrown)).toBe(true);
 	});
 });
