@@ -23,7 +23,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: npx tsx scripts/migrate.ts
+    command: sh -c "npx tsx scripts/migrate.ts && npx tsx scripts/seed.ts"
     restart: "no"
 
   app:
