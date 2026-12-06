@@ -1,0 +1,50 @@
+name: catraca
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    volumes:
+      - catraca-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  setup:
+    build: .
+    image: catraca-app
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "npx tsx scripts/migrate.ts && npx tsx scripts/seed.ts"
+    restart: "no"
+
+  app:
+    build: .
+    image: catraca-app
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+    ports:
+      - "3000:3000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  catraca-data:
