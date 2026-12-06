@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { organizerMiddleware } from "#/domain/auth.functions";
 
@@ -17,6 +17,7 @@ function OrganizerHome() {
 		<main>
 			<h1>Organizador</h1>
 			<p>Olá, {name}</p>
+			<Link to="/organizador/eventos">Meus eventos</Link>
 		</main>
 	);
 }
