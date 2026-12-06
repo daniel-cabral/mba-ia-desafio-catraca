@@ -4,6 +4,7 @@ import { db } from "../src/db/client.server";
 import { sessions } from "../src/db/schema";
 import { signUp } from "../src/domain/accounts.server";
 import {
+	assertRole,
 	createSession,
 	deleteSession,
 	getUserBySessionToken,
@@ -58,5 +59,28 @@ describe("login and sessions", () => {
 			ok: false,
 			error: "invalid_credentials",
 		});
+	});
+});
+
+describe("role guard", () => {
+	const participant = {
+		id: "p",
+		name: "Pia",
+		email: "p@example.com",
+		role: "participant",
+	} as const;
+	const organizer = {
+		id: "o",
+		name: "Ola",
+		email: "o@example.com",
+		role: "organizer",
+	} as const;
+
+	it.each([
+		["no user", null, { ok: false, reason: "unauthenticated" }],
+		["a participant", participant, { ok: false, reason: "forbidden" }],
+		["an organizer", organizer, { ok: true, user: organizer }],
+	] as const)("organizer role with %s", (_label, user, expected) => {
+		expect(assertRole(user, "organizer")).toEqual(expected);
 	});
 });

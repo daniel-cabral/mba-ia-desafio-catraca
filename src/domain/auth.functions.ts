@@ -1,8 +1,15 @@
 import { redirect } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
+import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { signUp } from "./accounts.server";
-import { endSession, getSessionUser, login, startSession } from "./auth.server";
+import {
+	endSession,
+	getSessionUser,
+	login,
+	requireOrganizer,
+	requireParticipant,
+	startSession,
+} from "./auth.server";
 
 // Only same-origin absolute paths are accepted as a post-login target (research.md R7).
 export function sanitizeRedirect(url: unknown): string {
@@ -51,3 +58,17 @@ export const logoutFn = createServerFn({ method: "POST" }).handler(async () => {
 	await endSession();
 	throw redirect({ href: "/" });
 });
+
+// Route guards only protect the UI: every server function of a role-bound
+// feature must attach one of these (research.md R7).
+export const organizerMiddleware = createMiddleware({
+	type: "function",
+}).server(async ({ next }) =>
+	next({ context: { user: await requireOrganizer() } }),
+);
+
+export const participantMiddleware = createMiddleware({
+	type: "function",
+}).server(async ({ next }) =>
+	next({ context: { user: await requireParticipant() } }),
+);

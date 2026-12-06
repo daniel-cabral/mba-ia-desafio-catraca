@@ -7,7 +7,11 @@ import {
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "../db/client.server";
 import { sessions, users } from "../db/schema";
-import { findUserByEmail, type SessionUser } from "./accounts.server";
+import {
+	findUserByEmail,
+	type SessionUser,
+	type UserRole,
+} from "./accounts.server";
 import { hashPassword, verifyPassword } from "./passwords.server";
 
 const SESSION_COOKIE = "catraca_session";
@@ -91,3 +95,23 @@ export async function endSession(): Promise<void> {
 	if (token) await deleteSession(token);
 	deleteCookie(SESSION_COOKIE, { path: "/" });
 }
+
+export function assertRole(
+	user: SessionUser | null,
+	role: UserRole,
+):
+	| { ok: true; user: SessionUser }
+	| { ok: false; reason: "unauthenticated" | "forbidden" } {
+	if (!user) return { ok: false, reason: "unauthenticated" };
+	if (user.role !== role) return { ok: false, reason: "forbidden" };
+	return { ok: true, user };
+}
+
+async function requireRole(role: UserRole): Promise<SessionUser> {
+	const result = assertRole(await getSessionUser(), role);
+	if (!result.ok) throw new Error(result.reason);
+	return result.user;
+}
+
+export const requireOrganizer = () => requireRole("organizer");
+export const requireParticipant = () => requireRole("participant");
