@@ -4,9 +4,9 @@
       "id": "F01",
       "name": "Foundation: harness, schema, seed, accounts",
       "wave": 1,
-      "status": "in_progress",
+      "status": "completed",
       "specDir": "specs/001-foundation",
-      "latestReport": null
+      "latestReport": "specs/001-foundation/evaluations/2026-12-06-2.md"
     },
     {
       "id": "F02",
