@@ -1,0 +1,167 @@
+---
+description: "Task list for F01 Foundation"
+---
+
+# Tasks: F01 Foundation (harness, data, seed, accounts)
+
+**Input**: Design documents from `/specs/001-foundation/`
+
+**Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/interfaces.md](contracts/interfaces.md), [quickstart.md](quickstart.md), [contract.md](contract.md)
+
+**Tests**: included. The constitution requires gates with automated tests, and the plan asks for
+tests first on the domain code. Every test task carries a declaration line (`Test: new, because` /
+`Test: none, because`); there are no existing tests to extend yet.
+
+**Organization**: tasks are grouped by user story of the spec.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files, no dependency on an incomplete task)
+- **[Story]**: user story of spec.md (US1 to US4)
+
+## Rules for the implementer
+
+- Work on branch `001-foundation`, created from `main`. Commit after each phase, staging explicit
+  paths, with messages in PT-BR. Do not edit anything under `specs/` except ticking tasks here.
+- All commands run inside WSL, from the repository root. The path contains a space: quote it.
+- Use the current TanStack Start APIs listed in [research.md](research.md). When unsure, read the
+  skills shipped in `node_modules/@tanstack/*/skills/` or query context7; do not rely on memory.
+- Interface text in PT-BR, code and comments in English.
+- Heavy processes (image build, bring-up, gates) run one at a time.
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: a TanStack Start app that builds and answers, inside a container.
+
+- [ ] T001 Scaffold the app with the command of research.md R1 into a temporary folder and move its files to the repository root (keep existing `.gitattributes`, `.claude/`, `.specify/`, `docs/`, `specs/`, `ENUNCIADO.md`); set `"name": "catraca"` in `package.json` and add the script `"start": "node .output/server/index.mjs"`
+- [ ] T002 Add dependencies to `package.json`: `drizzle-orm`, `pg`, `zod` (runtime) and `drizzle-kit`, `@types/pg`, `tsx`, `vitest` (dev); generate `package-lock.json` with Node 24 (for example `docker run --rm -v "$PWD":/app -w /app node:24-slim npm install`) so the lockfile matches the image
+- [ ] T003 [P] Create `.dockerignore` (node_modules, .output, .git, specs, docs, .claude, .specify) and extend `.gitignore` (node_modules, .output, .env)
+- [ ] T004 Create `Dockerfile` per research.md R3: `node:24-slim`, `npm ci`, copy source, `vite build`, default command `node .output/server/index.mjs`, `ENV PORT=3000 HOST=0.0.0.0`
+- [ ] T005 Create the server route `src/routes/api/health.ts` returning `200 {"status":"ok"}` (database check is added in T011)
+- [ ] T006 Build the image and run it once (`docker build -t catraca-app . && docker run --rm -p 3000:3000 catraca-app`), confirm `/` and `/api/health` answer 200, and record in this file, under "Notes from implementation", any difference from research.md (route file naming, validator method name, generated files)
+
+**Checkpoint**: the built app answers from a container. If T006 fails twice, stop and report.
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: database, schema, migrations and the test and gates infrastructure every story uses.
+
+- [ ] T007 Create `src/db/schema.ts` with the enums and tables of data-model.md, citing it as the source of every constraint: `users.email` (unique, lowercased), `users.role`, `sessions.token_hash`, `sessions.user_id` (cascade), `sessions.expires_at`, `partner_keys.key` (unique), `events.organizer_id`, `events.capacity` (check), `events.price_cents` (check), `events.status` (default `draft`), `tickets.event_id`, `tickets.code` (unique), `tickets.channel`, `tickets.participant_id` (channel check), `tickets.price_cents` (check), `tickets.status` (default `pending`), `tickets.checked_in_at`, plus the indexes listed there
+- [ ] T008 Create `drizzle.config.ts`, generate the first SQL migration into `drizzle/` with `drizzle-kit generate` and commit it; verify the generated SQL contains the check constraints and unique indexes of T007
+- [ ] T009 [P] Create `src/db/client.server.ts` exporting `db` (Drizzle on a shared `pg` pool, `DATABASE_URL` read lazily inside a getter, never at module scope)
+- [ ] T010 [P] Create `src/domain/ids.ts` exporting `newId(prefix)` (prefix + `_` + random URL-safe suffix)
+- [ ] T011 Create `scripts/migrate.ts` (Drizzle migrator over `drizzle/`, exits non-zero on failure) and make `src/routes/api/health.ts` run `select 1` through `db` before answering
+- [ ] T012 Create `vitest.config.ts` and `tests/setup.ts`: migrate the test database once per run and truncate all tables before each test. Test: none, because this is harness and the real tests exercise it
+- [ ] T013 Create `compose.gates.yaml` (project name `catraca-gates`: throwaway Postgres without volume, and a `gates` service from the app image running `npx biome check . && npx tsc --noEmit && npx vitest run`) and `scripts/gates.sh` (`set -euo pipefail`; build; `docker compose -f compose.gates.yaml run --rm gates`; always `down -v` in a trap; exit with the gates status)
+- [ ] T014 Run `./scripts/gates.sh` with zero tests configured to pass (`passWithNoTests`) and confirm lint and typecheck run and exit 0; fix scaffold lint findings
+
+**Checkpoint**: schema migrates on a throwaway database and the gates command works.
+
+---
+
+## Phase 3: User Story 1 - Bring the product up and down with one command (Priority: P1) 🎯 MVP
+
+**Goal**: `./scripts/up.sh` and `./scripts/down.sh` per research.md R9.
+
+**Independent Test**: quickstart.md steps 1 and 5 (without the account checks).
+
+- [ ] T015 [US1] Create `compose.yaml` with `name: catraca`: `db` (`postgres:17-alpine`, named volume, healthcheck `pg_isready`, no host port, user, password and database `catraca`), `setup` (app image, runs `npx tsx scripts/migrate.ts`, depends on `db` healthy, `restart: "no"`), `app` (app image, `DATABASE_URL`, port `3000:3000`, depends on `setup` completed successfully, healthcheck requesting `http://localhost:3000/api/health` with `node -e`)
+- [ ] T016 [US1] Create `scripts/up.sh` (`set -euo pipefail`; `cd` to the repository root; `docker compose up -d --build --wait`; print the product address) and `scripts/down.sh` (`docker compose down --remove-orphans`, volume kept); mark both executable in git (`git update-index --chmod=+x`), same for `scripts/gates.sh`
+- [ ] T017 [US1] Verify by hand: `up.sh` twice in a row, `down.sh` twice in a row, `up.sh` with port 3000 taken (must exit non-zero), zero containers and no answer on port 3000 after `down.sh`. Test: none, because these are cross-process effects of shell scripts verified by contract items C01, C02, C15, C16 and C19
+
+**Checkpoint**: the product comes up and down with one command each.
+
+---
+
+## Phase 4: User Story 2 - Participant account and login for every role (Priority: P2)
+
+**Goal**: sign-up, login, logout, sessions and the seed.
+
+**Independent Test**: quickstart.md step 2.
+
+### Tests for User Story 2 (write first, see them fail)
+
+- [ ] T018 [P] [US2] `tests/accounts.test.ts`. Test: new, because distinct contract (sign-up). One test for a valid sign-up (row is participant, e-mail stored lowercased, `password_hash` differs from the password and verifies); one `it.each` for rejected input (malformed e-mail, empty name, 7-character password); one test for a duplicate e-mail differing only by case. Expected values are literals
+- [ ] T019 [P] [US2] `tests/auth.test.ts`. Test: new, because distinct contract (login and session lifecycle). One workflow test: login returns a token, the token resolves to the user, logout makes it resolve to `null`; one test that an expired session resolves to `null`; one `it.each` that a wrong password and an unknown e-mail give the same failure result
+- [ ] T020 [P] [US2] `tests/seed.test.ts`. Test: new, because distinct setup (seed run twice). Run the seed function twice, then assert exactly 2 organizers, 1 participant and 1 partner key, and that organizer A logs in with the seeded password
+
+### Implementation for User Story 2
+
+- [ ] T021 [P] [US2] `src/domain/passwords.server.ts`: `hashPassword` and `verifyPassword` per research.md R6. Test: none, because locked by `tests/accounts.test.ts::valid sign-up` and `tests/auth.test.ts::login workflow`
+- [ ] T022 [US2] `src/domain/accounts.server.ts`: `signUp({ name, email, password })` with Zod validation (FR-007), e-mail normalization per data-model.md `users.email`, always role `participant` (FR-006), typed result for `email_taken` and `invalid_input`; `findUserByEmail`
+- [ ] T023 [US2] `src/domain/auth.server.ts`: `login(email, password)` (runs one hash even when the e-mail is unknown), `createSession`, `getUserBySessionToken`, `deleteSession` per data-model.md `sessions.token_hash` and `sessions.expires_at`; cookie helpers `getSessionUser()`, `startSession(userId)`, `endSession()` using `getCookie`, `setCookie`, `deleteCookie` (research.md R5). The token-level functions take no request, so tests call them directly
+- [ ] T024 [US2] `scripts/seed.ts`: exported `seed(db)` with upserts by `users.email` and `partner_keys.key` using the accounts of contracts/interfaces.md, plus a CLI entry; change the `setup` service in `compose.yaml` to run migrate then seed
+- [ ] T025 [US2] `src/domain/auth.functions.ts`: server functions `signUpFn`, `loginFn`, `logoutFn`, `getCurrentUserFn` (POST for the first three, Zod validators, redirect after success, sanitized `redirect` target per research.md R7)
+- [ ] T026 [US2] `src/routes/__root.tsx`: call `getCurrentUserFn` in `beforeLoad` and put `user` in the router context (typed with `createRootRouteWithContext`); create `src/components/AppFrame.tsx` with the navigation per role and the texts of contracts/interfaces.md
+- [ ] T027 [P] [US2] `src/routes/cadastro.tsx`: sign-up form, shows `E-mail já cadastrado` and field errors, lands logged in on `/`
+- [ ] T028 [P] [US2] `src/routes/entrar.tsx`: login form, shows `E-mail ou senha inválidos`, honors `?redirect=`; `src/routes/index.tsx`: home inside the frame, greeting the logged-in user by name
+- [ ] T029 [US2] Run `./scripts/gates.sh` (the three test files pass), then `./scripts/up.sh` and walk quickstart.md step 2 in a browser or with Playwright
+
+**Checkpoint**: accounts work end to end and the seed is loaded by the bring-up.
+
+---
+
+## Phase 5: User Story 3 - Organizer area closed to everyone else (Priority: P3)
+
+**Goal**: server-side role guards (R13) and the organizer-area home.
+
+**Independent Test**: quickstart.md step 3.
+
+- [ ] T030 [US3] Extend `tests/auth.test.ts` with the role guard. Test: new, because distinct contract (authorization by role). One `it.each` over (no user, participant, organizer) asserting the pure guard `assertRole(user, 'organizer')` rejects the first two with distinct reasons (`unauthenticated`, `forbidden`) and accepts the third
+- [ ] T031 [US3] In `src/domain/auth.server.ts` add `assertRole`, `requireOrganizer()` and `requireParticipant()`; in `src/domain/auth.functions.ts` add `organizerMiddleware` and `participantMiddleware` (function middleware that put `user` in the context or throw)
+- [ ] T032 [US3] `src/routes/_organizer.tsx`: layout route whose `beforeLoad` redirects a visitor to `/entrar?redirect=<path>` and a participant to `/`; renders the wrapper with `data-testid="organizer-area"`
+- [ ] T033 [US3] `src/routes/_organizer/organizador.index.tsx` (or the file name confirmed in T006): organizer-area home at `/organizador` whose data comes from a server function using `organizerMiddleware` and shows the organizer's name
+- [ ] T034 [US3] Verify with the stack up: `curl -s -L http://localhost:3000/organizador | grep -c 'data-testid="organizer-area"'` prints `0` as visitor; with the session cookie of a participant the HTML and the serialized router state contain no organizer content; with organizer A the page shows the name. Test: none, because the SSR boundary is verified by contract items C10, C11 and C12
+
+**Checkpoint**: the organizer area is closed on the server.
+
+---
+
+## Phase 6: User Story 4 - Gates and entry point for agents (Priority: P4)
+
+**Goal**: agent entry files, state file and README.
+
+**Independent Test**: quickstart.md steps 4 and 6.
+
+- [ ] T035 [P] [US4] `AGENTS.md` at the root: the three commands; project rules (summary of the constitution, the process decisions 8 to 12 of plan.md, the consumer rule of contracts/interfaces.md, "use current TanStack Start APIs"); artifact map (`ENUNCIADO.md`, `docs/prd.md`, `docs/state.json`, `specs/<NNN>-<name>/` with spec, plan, tasks, contract and `evaluations/`, `.specify/memory/constitution.md`)
+- [ ] T036 [P] [US4] `CLAUDE.md` at the root pointing to `AGENTS.md` (one line plus `@AGENTS.md`)
+- [ ] T037 [P] [US4] `docs/state.json`: features F01 to F08 with `id`, `name`, `wave`, `status` (`in_progress` for F01, `pending` for the others), `specDir` and `latestReport` (`null`)
+- [ ] T038 [P] [US4] `README.md`: Como rodar (prerequisites and the three commands), Endereços (`$WEB` and `$API` = `http://localhost:3000`), Credenciais (accounts and partner key of contracts/interfaces.md), Mapa dos artefatos; sections Decisões and wave 4 PR links left as headings to be completed in F08
+- [ ] T039 [US4] Confirm the gates fail when a test fails: break one assertion, run `./scripts/gates.sh` (non-zero), restore the file
+
+**Checkpoint**: an agent with no context can operate the repository from `AGENTS.md`.
+
+---
+
+## Phase 7: Polish & Cross-Cutting Concerns
+
+- [ ] T040 Run quickstart.md end to end from a fresh clone of the branch in a temporary folder (remove the `catraca` volume first), three bring-up and tear-down cycles (SC-003); fix what fails
+- [ ] T041 Run `./scripts/gates.sh` one last time, push the branch and report: files changed, lint, typecheck, tests, and anything in contract.md the implementer believes will not pass. Do not write an evaluation report and do not open the merge: evaluation belongs to the independent evaluator
+
+---
+
+## Dependencies & Execution Order
+
+- Phase 1 → Phase 2 → US1 → US2 → US3 → US4 → Polish.
+- US1 needs only the foundational phase. US2 needs US1 (the seed is wired into the bring-up). US3
+  needs US2 (sessions). US4 documents what the others built; T035 to T038 can be drafted any time
+  after Phase 2.
+- Inside US2: T018 to T020 before T021 to T024; T025 after T022 and T023; T026 after T025; T027 and
+  T028 after T026.
+
+## Parallel Opportunities
+
+- T009 and T010; T018, T019 and T020; T027 and T028; T035 to T038.
+- One implementer is enough for F01; the [P] marks only say which tasks do not block each other.
+
+## Implementation Strategy
+
+MVP is Phase 1 to US1: a product that comes up, answers and comes down. Each later phase ends with
+a checkpoint that can be verified alone. After T041 the feature goes to the independent evaluator
+with [contract.md](contract.md); failed items come back as new tasks appended to this file.
+
+## Notes from implementation
+
+(The implementer records here the differences found between research.md and the installed versions.)
