@@ -31,7 +31,24 @@ not-found page, so "no event data" is checkable in the returned HTML.
 | Event saved | `Alterações salvas` |
 | Missing or foreign event | `Evento não encontrado` |
 
-Dates are shown in Brasília time (`dd/mm/aaaa hh:mm`); prices as `R$ 49,90`.
+Dates are shown in Brasília time as `dd/mm/aaaa hh:mm` (four-digit year, no comma). Prices as
+`R$ 49,90`; the space after `R$` may be a non-breaking space (output of `Intl.NumberFormat`).
+
+### Field error to text
+
+| Field | `FieldError` | Text |
+|---|---|---|
+| `name` | `required` | `Informe o nome do evento` |
+| `location` | `required` | `Informe o local` |
+| `startsAt` | `required` or `invalid` | `Informe a data e hora de início` |
+| `startsAt` | `not_future` | `A data de início precisa estar no futuro` |
+| `capacity` | `required` or `invalid` | `A lotação deve ser um número inteiro maior ou igual a 1` |
+| `price` | `required` or `invalid` | `O preço deve ser um valor em reais maior que zero` |
+
+`parseEventInput` assigns: empty or spaces-only value of any field → `required`; `startsAt` that does
+not parse as `YYYY-MM-DDTHH:mm` → `invalid`; `startsAt` not strictly later than `now` → `not_future`;
+non-empty `capacity` that is not a whole number >= 1 → `invalid`; non-empty `price` that does not
+match `\d+([.,]\d{1,2})?` or equals zero → `invalid`.
 
 ## Server-side building blocks
 
@@ -69,6 +86,19 @@ listOrganizerEvents(organizerId: string): Promise<OrganizerEvent[]>      // orde
 getOwnedEvent(organizerId: string, eventId: string): Promise<OrganizerEvent | null>
 requireEventOwner(user: SessionUser, eventId: string): Promise<OrganizerEvent>   // throws notFound()
 occupiedSeats(tx: Database | Transaction, eventId: string): Promise<number>      // pending + confirmed
+
+// src/components/EventForm.tsx (presentational; the route calls the server function)
+type EventFormProps = {
+  initial?: EventInput                                       // prefill (edit); empty fields when absent
+  submitLabel: string                                        // 'Criar evento' | 'Salvar alterações'
+  onSubmit: (input: EventInput) => void                      // raw values as typed
+  fields?: Partial<Record<EventField, FieldError>>           // last server answer; text per table above
+  message?: string                                           // form-level text, e.g. 'Alterações salvas',
+                                                             // capacity-below-occupied or cancelled message
+  pending?: boolean                                          // disables the submit button
+}
+EventForm(props: EventFormProps): JSX.Element
+// Client files import only types from events.server.ts (`import type`), never values.
 
 // src/domain/events.functions.ts (all attach organizerMiddleware)
 listMyEventsFn()                      // GET

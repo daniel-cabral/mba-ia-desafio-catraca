@@ -21,7 +21,7 @@ test covers events). Every task touching tests carries a declaration line.
 
 ## Rules for the implementer
 
-- Work on branch `002-organizer-events`, created from `main` after the spec set is committed there.
+- Work on branch `002-organizer-events` (already created from `main` by the coordinator).
   Commit after each phase, staging explicit paths, with messages in PT-BR. Do not edit anything under
   `specs/` except ticking tasks and adding notes here.
 - Public signatures and UI texts are fixed in [contracts/interfaces.md](contracts/interfaces.md);
@@ -40,7 +40,7 @@ test covers events). Every task touching tests carries a declaration line.
 
 **Purpose**: branch and route probe.
 
-- [ ] T001 Create branch `002-organizer-events` from `main` and confirm `./scripts/gates.sh` exits 0 before any change
+- [ ] T001 Branch `002-organizer-events` already exists (created by the coordinator); confirm `./scripts/gates.sh` exits 0 before any change
 - [ ] T002 Probe: add the empty route files `src/routes/_organizer/organizador.eventos.index.tsx`, `organizador.eventos.novo.tsx` and `organizador.eventos.$eventId.tsx` (each rendering a heading only; the `$eventId` one with a loader that throws `notFound()` and a `notFoundComponent`), regenerate `src/routeTree.gen.ts` with `vite build`, bring the stack up and confirm with `curl -s -o /dev/null -w "%{http_code}"` as organizer A (session cookie inserted in `sessions` via `psql`, as in F01 T034) that `/organizador/eventos` answers `200` and `/organizador/eventos/evt_x` answers `404`; `./scripts/down.sh`. Record the exact route ids in "Notes from implementation". If the 404 does not come out, stop and report (plan decision 5)
 
 **Checkpoint**: the three addresses exist and a thrown `notFound()` gives HTTP 404.
@@ -52,7 +52,7 @@ test covers events). Every task touching tests carries a declaration line.
 **Purpose**: the domain module shell and UI formatting every story uses.
 
 - [ ] T003 Create `src/domain/events.server.ts` with the types of contracts/interfaces.md (`EventStatus`, `OrganizerEvent`, `EventInput`, `EventField`, `FieldError`), a row-to-`OrganizerEvent` mapper, `getOwnedEvent(organizerId, eventId)` selecting by `events.id` and `events.organizer_id` together (data-model.md `events.organizer_id`, research.md R3) and `requireEventOwner(user, eventId)` that throws `notFound()` when it is `null`. Test: none, because locked by the ownership tests of T019
-- [ ] T004 [P] Create `src/lib/format.ts`: `formatDateTime(date)` with `Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })`, `formatPrice(cents)` with `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`, `statusLabel(status)` with `Rascunho`, `Publicado`, `Cancelado`, and `toDateTimeLocal(date)` returning `YYYY-MM-DDTHH:mm` in Brasília time for prefilling the edit form. Test: none, because display-only, checked by contract items C02 and C04
+- [ ] T004 [P] Create `src/lib/format.ts`: `formatDateTime(date)` returning `dd/mm/aaaa hh:mm` in Brasília time (build it from `Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts`, no comma), `formatPrice(cents)` with `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`, `statusLabel(status)` with `Rascunho`, `Publicado`, `Cancelado`, and `toDateTimeLocal(date)` returning `YYYY-MM-DDTHH:mm` in Brasília time for prefilling the edit form. Test: none, because display-only, checked by contract items C02 and C04
 
 **Checkpoint**: shared pieces in place.
 
@@ -66,7 +66,7 @@ test covers events). Every task touching tests carries a declaration line.
 
 ### Tests for User Story 1 (write first, see them fail)
 
-- [ ] T005 [US1] `tests/events.test.ts`, describe `parseEventInput`. Test: new, because distinct contract (pure R01 validation). One `it.each` of rejected inputs, each with a literal expected `fields` map: empty name, name `"   "`, empty location, capacity `0`, `1.5`, `abc`, price `0`, `-5`, `1.000,00`, `10,999`, empty start, start `2020-01-01T10:00`, start equal to `now` (pass a fixed `now` and the same minute); one test that an input with every field invalid reports all five keys at once; one `it.each` of accepted prices with literal cents (`50` → 5000, `12.5` → 1250, `49,9` → 4990, `49,90` → 4990) and that start `2030-05-10T20:00` parses to the literal instant `2030-05-10T23:00:00.000Z`
+- [ ] T005 [US1] `tests/events.test.ts`, describe `parseEventInput`. Test: new, because distinct contract (pure R01 validation). One `it.each` of rejected inputs, each with a literal expected `fields` map following "Field error to text" in contracts/interfaces.md: empty name, name `"   "`, empty location, capacity `0`, `1.5`, `abc`, price `0`, `-5`, `1.000,00`, `10,999`, empty start, start `2020-01-01T10:00`, start equal to `now` (pass a fixed `now` and the same minute); one test that an input with every field invalid reports all five keys at once; one `it.each` of accepted prices with literal cents (`50` → 5000, `12.5` → 1250, `49,9` → 4990, `49,90` → 4990) and that start `2030-05-10T20:00` parses to the literal instant `2030-05-10T23:00:00.000Z`
 - [ ] T006 [US1] `tests/events.test.ts`, describe `createEvent`. Test: new, because distinct setup (database write by an organizer). One workflow test with organizer A (created with `signUp` then `update users set role='organizer'`, or a direct insert): `createEvent` with valid input returns `status: 'draft'` and `organizerId` of A; `listOrganizerEvents(A)` returns it; an invalid input returns `invalid_input` and the `events` row count stays 1
 
 ### Implementation for User Story 1
@@ -74,7 +74,7 @@ test covers events). Every task touching tests carries a declaration line.
 - [ ] T007 [US1] In `src/domain/events.server.ts` add `parseEventInput(input, now = new Date())` per research.md R5 and R6 and data-model.md "Validation summary" (`events.name`, `events.starts_at`, `events.location`, `events.capacity`, `events.price_cents`); trims name and location; reports every invalid field together
 - [ ] T008 [US1] In `src/domain/events.server.ts` add `createEvent(organizerId, input)` (insert with `newId('evt')`, `status` never taken from input, data-model.md `events.status`) and `listOrganizerEvents(organizerId)` ordered by `starts_at` ascending
 - [ ] T009 [US1] Create `src/domain/events.functions.ts` with `listMyEventsFn` (GET) and `createEventFn` (POST, Zod shape of `EventInput` only, returns the domain failure or throws `redirect` to `/organizador/eventos/<id>`), both with `organizerMiddleware`
-- [ ] T010 [P] [US1] Create `src/components/EventForm.tsx`: fields `Nome`, `Data e hora de início` (`datetime-local`), `Local`, `Lotação`, `Preço (R$)` (text), optional initial values, submit label as prop, and the field messages of contracts/interfaces.md shown next to each field from the `fields` map (`not_future` on `startsAt` uses `A data de início precisa estar no futuro`)
+- [ ] T010 [P] [US1] Create `src/components/EventForm.tsx` with exactly the `EventFormProps` of contracts/interfaces.md: fields `Nome`, `Data e hora de início` (`datetime-local`), `Local`, `Lotação`, `Preço (R$)` (text), optional initial values, submit label as prop, and the text of "Field error to text" shown next to each field from the `fields` prop, `message` shown above the button, button disabled while `pending`. The routes own the server call and turn its result into `fields` and `message`
 - [ ] T011 [US1] Fill `src/routes/_organizer/organizador.eventos.index.tsx` (list via `listMyEventsFn`: name linking to the management page, start, location, capacity, price, state label; empty state `Você ainda não tem eventos.`; link `Novo evento`) and `organizador.eventos.novo.tsx` (`EventForm` with `Criar evento`, calls `createEventFn` through `useServerFn`); add the `Meus eventos` link to `src/routes/_organizer/organizador.index.tsx` without changing anything else there
 
 **Checkpoint**: T005 and T006 pass; an organizer can create and list events.
@@ -93,7 +93,7 @@ test covers events). Every task touching tests carries a declaration line.
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] In `src/domain/events.server.ts` add `publishEvent(organizerId, eventId)` and `updateEvent(organizerId, eventId, input)` with the result order of contracts/interfaces.md (`not_found`, then `event_cancelled`, then `invalid_input`); `updateEvent` runs in a transaction that loads the owned row with `select ... for update` (research.md R4) and never writes `events.status` (data-model.md "State transitions"). Leave a clearly placed step for the occupied-seat check added in T017
+- [ ] T013 [US2] In `src/domain/events.server.ts` add `publishEvent(organizerId, eventId)` and `updateEvent(organizerId, eventId, input)` with the result order of contracts/interfaces.md (`not_found`, then `event_cancelled`, then `invalid_input`); `updateEvent` runs in a transaction that loads the owned row with `select ... for update` (research.md R4) and never writes `events.status` (data-model.md "State transitions"). Leave a clearly placed step for the occupied-seat check added in T018
 - [ ] T014 [US2] In `src/domain/events.functions.ts` add `getMyEventFn` (GET, `{ eventId }`, uses `requireEventOwner`), `updateEventFn` and `publishEventFn` (POST, `organizerMiddleware`, `not_found` turned into a thrown `notFound()`, other failures returned)
 - [ ] T015 [P] [US2] Create `src/components/event-sections/CheckInSection.tsx`, `CancelSection.tsx` and `DashboardSection.tsx`, each exporting a component taking `{ event: OrganizerEvent }` and rendering nothing (research.md R8, plan decision 1)
 - [ ] T016 [US2] Fill `src/routes/_organizer/organizador.eventos.$eventId.tsx`: loader calls `getMyEventFn`; root element `data-testid="event-management"`; shows the event with `src/lib/format.ts`; `EventForm` prefilled, label `Salvar alterações`, shows `Alterações salvas`, field messages, `A lotação não pode ficar abaixo das vagas ocupadas (N)` and `Evento cancelado não pode ser alterado`; `Publicar` button only while `draft`; then renders the three sections in the order check-in, cancel, dashboard; `notFoundComponent` shows only `Evento não encontrado`. Reload the data after each mutation (router invalidate)
@@ -108,7 +108,7 @@ test covers events). Every task touching tests carries a declaration line.
 
 **Independent Test**: quickstart.md step 2.
 
-- [ ] T017 [US3] `tests/events.test.ts`, describe `capacity versus occupied seats`. Test: new, because distinct setup (tickets in all five statuses). Insert directly six tickets for one event of A (partner channel, statuses pending, pending, confirmed, declined, cancelled, refunded); one `it.each` over capacity with literal outcomes: `2` → `{ ok: false, error: 'capacity_below_occupied', occupied: 3 }` and the row keeps its capacity; `3` and `20` → ok with that capacity. Concurrency is not tested here (plan decision 6)
+- [ ] T017 [US3] `tests/events.test.ts`, describe `capacity versus occupied seats`. Test: new, because distinct setup (tickets in all five statuses). Insert directly six tickets for one event of A (partner channel with `participant_id` null, per the check `tickets_channel_participant_check`, statuses pending, pending, confirmed, declined, cancelled, refunded); one `it.each` over capacity with literal outcomes: `2` → `{ ok: false, error: 'capacity_below_occupied', occupied: 3 }` and the row keeps its capacity; `3` and `20` → ok with that capacity. Concurrency is not tested here (plan decision 6)
 - [ ] T018 [US3] In `src/domain/events.server.ts` add `occupiedSeats(tx, eventId)` counting `pending` and `confirmed` only (data-model.md "Occupied seats") and call it inside the `updateEvent` transaction after the row lock and after validation, returning `capacity_below_occupied` with the count when the new `events.capacity` is lower
 
 **Checkpoint**: T017 passes.
@@ -121,7 +121,7 @@ test covers events). Every task touching tests carries a declaration line.
 
 **Independent Test**: quickstart.md step 3.
 
-- [ ] T019 [US4] `tests/events.test.ts`, describe `ownership`. Test: new, because distinct actor (organizer B against A's event). One test: with one event of A and one of B, `listOrganizerEvents(B)` returns only B's; `getOwnedEvent(B, idOfA)` and `getOwnedEvent(B, 'evt_missing')` are both `null`; `updateEvent(B, idOfA, validInput)` and `publishEvent(B, idOfA)` both return `not_found` and A's row is unchanged (compare with the row read before); `requireEventOwner(userB, idOfA)` throws a not-found (`isNotFound`)
+- [ ] T019 [US4] `tests/events.test.ts`, describe `ownership` (this locks code from T003, T008 and T013, so it may pass on first run; that is expected). Test: new, because distinct actor (organizer B against A's event). One test: with one event of A and one of B, `listOrganizerEvents(B)` returns only B's; `getOwnedEvent(B, idOfA)` and `getOwnedEvent(B, 'evt_missing')` are both `null`; `updateEvent(B, idOfA, validInput)` and `publishEvent(B, idOfA)` both return `not_found` and A's row is unchanged (compare with the row read before); `requireEventOwner(userB, idOfA)` throws a not-found (`isNotFound`)
 - [ ] T020 [US4] With the stack up, as organizer B (cookie via `psql` as in T002), confirm `/organizador/eventos/<id of A's event>` answers `404` without A's event name in the body and `/organizador/eventos` does not list it; as visitor, `curl -s -L` of the same address contains no `data-testid="event-management"`; `./scripts/down.sh`. Test: none, because the SSR boundary is verified by contract items C18, C19 and C21
 
 **Checkpoint**: T019 passes; foreign and missing events are indistinguishable.
@@ -130,7 +130,7 @@ test covers events). Every task touching tests carries a declaration line.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T021 Run quickstart.md steps 1 and 3 in a browser against `./scripts/up.sh` (organizers A and B), then `./scripts/down.sh`; fix what fails
+- [ ] T021 Run quickstart.md steps 1 and 3 against `./scripts/up.sh` (organizers A and B), in a browser if one is available, otherwise with curl and session cookies inserted via `psql` (as in T002), recording which in the notes; then `./scripts/down.sh`. Done when every expected text and status of those steps was observed; fix what fails
 - [ ] T022 Run `./scripts/gates.sh` once and report: files changed and the output of lint, typecheck and tests. Do not push, do not write an evaluation report, do not merge, do not edit `docs/state.json`: the coordinator does those
 
 ---

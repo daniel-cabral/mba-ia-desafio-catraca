@@ -14,6 +14,7 @@ and one verdict with evidence per item below. Reports are never edited after bei
 - A browser automation tool for the interface items (evidence: screenshot or page text), able to
   capture network requests (status and request body) and to keep separate sessions.
 - `WEB=http://localhost:3000`. Seed accounts: see `README.md`. `PSQL="docker compose -p catraca exec -T db psql -U catraca -d catraca -At -c"`.
+- Prices: the space after `R$` may be a non-breaking space; compare with whitespace normalized.
 - "Tomorrow" below means a date and time at least one day ahead; "past" means at least one minute
   before now. Times are Brasília time.
 
