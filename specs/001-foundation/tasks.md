@@ -41,9 +41,9 @@ tests first on the domain code. Every test task carries a declaration line (`Tes
 - [x] T001 Scaffold the app with the command of research.md R1 into a temporary folder and move its files to the repository root (keep existing `.gitattributes`, `.claude/`, `.specify/`, `docs/`, `specs/`, `ENUNCIADO.md`); set `"name": "catraca"` in `package.json` and add the script `"start": "node .output/server/index.mjs"`. Do not bring the scaffold's `README.md`; merge its `.gitignore` entries into the repository's instead of replacing files that already exist
 - [x] T002 Add dependencies to `package.json`: `drizzle-orm`, `pg`, `zod` (runtime) and `drizzle-kit`, `@types/pg`, `tsx`, `vitest` (dev); generate `package-lock.json` with Node 24 (for example `docker run --rm -v "$PWD":/app -w /app node:24-slim npm install`) so the lockfile matches the image
 - [x] T003 [P] Create `.dockerignore` (node_modules, .output, .git, specs, docs, .claude, .specify) and extend `.gitignore` (node_modules, .output, .env)
-- [ ] T004 Create `Dockerfile` per research.md R3: `node:24-slim`, `npm ci`, copy source, `vite build`, default command `node .output/server/index.mjs`, `ENV PORT=3000 HOST=0.0.0.0`
-- [ ] T005 Create the server route `src/routes/api/health.ts` returning `200 {"status":"ok"}` (database check is added in T011)
-- [ ] T006 Build the image and run it once, detached and by name (`docker build -t catraca-app . && docker run -d --name catraca-t006 -p 3000:3000 catraca-app`), confirm with curl that `/` and `/api/health` answer 200, remove the container (`docker rm -f catraca-t006`), and record in this file, under "Notes from implementation", any difference from research.md (validator method name, generated files) and, always, the exact route file naming convention to use for a pathless layout route and its child at `/organizador`
+- [x] T004 Create `Dockerfile` per research.md R3: `node:24-slim`, `npm ci`, copy source, `vite build`, default command `node .output/server/index.mjs`, `ENV PORT=3000 HOST=0.0.0.0`
+- [x] T005 Create the server route `src/routes/api/health.ts` returning `200 {"status":"ok"}` (database check is added in T011)
+- [x] T006 Build the image and run it once, detached and by name (`docker build -t catraca-app . && docker run -d --name catraca-t006 -p 3000:3000 catraca-app`), confirm with curl that `/` and `/api/health` answer 200, remove the container (`docker rm -f catraca-t006`), and record in this file, under "Notes from implementation", any difference from research.md (validator method name, generated files) and, always, the exact route file naming convention to use for a pathless layout route and its child at `/organizador`
 
 **Checkpoint**: the built app answers from a container. If T006 fails twice, stop and report.
 
@@ -170,3 +170,9 @@ with [contract.md](contract.md); failed items come back as new tasks appended to
 ## Notes from implementation
 
 (The implementer records here the differences found between research.md and the installed versions.)
+
+- T004-T006: image builds with `npx vite build` and `node .output/server/index.mjs`; container answers `/` and `/api/health` with 200 (`{"status":"ok"}`). No difference from research.md R2/R3.
+- Server route API in this version: `createFileRoute('/api/health')({ server: { handlers: { GET: () => Response.json(...) } } })`.
+- Generated file: `src/routeTree.gen.ts` is produced by `vite build`. WSL has no Node, so it was copied out of the built image (`docker create` + `docker cp`) and committed. Regenerate it the same way when routes are added (or from any later build inside a container).
+- Route naming for a pathless layout and its child at `/organizador`: layout file `src/routes/_organizer.tsx` with `createFileRoute('/_organizer')`, child file `src/routes/_organizer/organizador.index.tsx` with `createFileRoute('/_organizer/organizador/')` (trailing slash in the id; generated `to` is `/organizador`). Verified in a throwaway container build.
+- Biome config uses tabs and double quotes; scaffold files (`index.tsx`, `__root.tsx`) are 2-space/single-quote and were left untouched. New files follow the biome config.
