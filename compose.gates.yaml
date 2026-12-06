@@ -21,4 +21,4 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: sh -c "npx biome check . && npx tsc --noEmit && npx vitest run"
+    command: sh -c "echo '==> Lint (biome check)' && npx biome check . && echo '==> Typecheck (tsc --noEmit)' && npx tsc --noEmit && echo '==> Tests (vitest run)' && npx vitest run && echo '==> Gates passed'"
