@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { redirect } from "@tanstack/react-router";
 import {
 	deleteCookie,
 	getCookie,
@@ -107,10 +108,20 @@ export function assertRole(
 	return { ok: true, user };
 }
 
+// Throws a redirect (research.md R7): visitors to /entrar, wrong role to /.
+export function enforceRole(
+	user: SessionUser | null,
+	role: UserRole,
+): SessionUser {
+	const result = assertRole(user, role);
+	if (result.ok) return result.user;
+	throw redirect({
+		href: result.reason === "unauthenticated" ? "/entrar" : "/",
+	});
+}
+
 async function requireRole(role: UserRole): Promise<SessionUser> {
-	const result = assertRole(await getSessionUser(), role);
-	if (!result.ok) throw new Error(result.reason);
-	return result.user;
+	return enforceRole(await getSessionUser(), role);
 }
 
 export const requireOrganizer = () => requireRole("organizer");

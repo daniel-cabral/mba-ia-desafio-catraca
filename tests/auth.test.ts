@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { isRedirect } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 import { db } from "../src/db/client.server";
 import { sessions } from "../src/db/schema";
@@ -7,9 +8,11 @@ import {
 	assertRole,
 	createSession,
 	deleteSession,
+	enforceRole,
 	getUserBySessionToken,
 	login,
 } from "../src/domain/auth.server";
+import { sanitizeRedirect } from "../src/domain/auth.functions";
 
 async function createAna() {
 	const result = await signUp({
@@ -82,5 +85,41 @@ describe("role guard", () => {
 		["an organizer", organizer, { ok: true, user: organizer }],
 	] as const)("organizer role with %s", (_label, user, expected) => {
 		expect(assertRole(user, "organizer")).toEqual(expected);
+	});
+});
+
+describe("role enforcement", () => {
+	const participant = {
+		id: "p",
+		name: "Pia",
+		email: "p@example.com",
+		role: "participant",
+	} as const;
+
+	it.each([
+		["no user", null, "/entrar"],
+		["a participant", participant, "/"],
+	] as const)("organizer role with %s throws a redirect", (_label, user, href) => {
+		let thrown: unknown;
+		try {
+			enforceRole(user, "organizer");
+		} catch (error) {
+			thrown = error;
+		}
+		expect(isRedirect(thrown)).toBe(true);
+		expect((thrown as { options: { href: string } }).options.href).toBe(href);
+	});
+});
+
+describe("sanitizeRedirect", () => {
+	it.each([
+		["/organizador", "/organizador"],
+		["//evil.com", "/"],
+		["/\\evil.com", "/"],
+		["https://evil.com", "/"],
+		[undefined, "/"],
+		["", "/"],
+	])("%j becomes %j", (input, expected) => {
+		expect(sanitizeRedirect(input)).toBe(expected);
 	});
 });
