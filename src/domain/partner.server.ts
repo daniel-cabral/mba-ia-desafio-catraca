@@ -16,3 +16,30 @@ export async function authenticatePartner(request: Request): Promise<boolean> {
 		.limit(1);
 	return rows.length > 0;
 }
+
+export async function handleListEvents(request: Request): Promise<Response> {
+	if (!(await authenticatePartner(request))) {
+		return jsonError(401, "unauthorized");
+	}
+	return Response.json([]);
+}
+
+export async function handlePurchase(
+	request: Request,
+	_eventId: string,
+): Promise<Response> {
+	if (!(await authenticatePartner(request))) {
+		return jsonError(401, "unauthorized");
+	}
+	return jsonError(501, "not_implemented");
+}
+
+export async function handleGetTicket(
+	request: Request,
+	_ticketId: string,
+): Promise<Response> {
+	if (!(await authenticatePartner(request))) {
+		return jsonError(401, "unauthorized");
+	}
+	return jsonError(501, "not_implemented");
+}
