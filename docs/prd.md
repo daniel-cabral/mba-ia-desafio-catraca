@@ -33,8 +33,8 @@ Harness commands: `./scripts/up.sh`, `./scripts/down.sh`, `./scripts/gates.sh`.
 Load test: `./scripts/load.sh`, run against the stack already up. It is not part of the gates, so
 the gates stay fast and deterministic; the gates keep the 30-purchase concurrency test.
 
-Simulated gateway delays are configurable by environment variable for tests; the default follows
-the brief.
+Simulated gateway delays always follow the brief; tests inject the clock instead of shortening
+the delays (F03 plan, grilling decision 2).
 
 ## 3. Features
 

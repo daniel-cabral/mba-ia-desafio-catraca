@@ -1,0 +1,191 @@
+---
+description: "Task list for F03 Storefront, purchase and gateway"
+---
+
+# Tasks: F03 Storefront, purchase and gateway
+
+**Input**: Design documents from `/specs/003-storefront-purchase-gateway/`
+
+**Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/interfaces.md](contracts/interfaces.md), [quickstart.md](quickstart.md), [contract.md](contract.md)
+
+**Tests**: included. The constitution requires automated tests in the gates and the concurrency proof
+(FR-019, AC-F03-5); the plan asks for tests first on domain code. New test files:
+`tests/gateway.test.ts`, `tests/tickets.test.ts`, `tests/purchases.test.ts` (no existing test covers
+these modules; `tests/events.test.ts` is not edited). Every task touching tests carries a declaration
+line.
+
+**Organization**: tasks are grouped by user story of the spec.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files, no dependency on an incomplete task)
+- **[Story]**: user story of spec.md (US1 to US5)
+
+## Rules for the implementer
+
+- Work on branch `003-storefront-purchase-gateway` (created from `main` by the coordinator). Commit
+  after each phase, staging explicit paths, with messages in PT-BR. Do not edit anything under
+  `specs/` except ticking tasks and adding notes here.
+- Public signatures, texts and test ids are fixed in [contracts/interfaces.md](contracts/interfaces.md);
+  tests and code follow them exactly. Decisions 1 to 7 of plan.md are settled; do not reopen them.
+- F01 and F02 conventions still apply (see "Notes from implementation" in
+  [F01 tasks.md](../001-foundation/tasks.md) and [F02 tasks.md](../002-organizer-events/tasks.md)):
+  server function validator `.validator(...)`, mutations through `useServerFn`, `*.server.ts` never
+  imported by route files (only `import type`), `src/routeTree.gen.ts` regenerated with
+  `docker run --rm -v <repo>:/app -w /app node:24-slim npx vite build` and committed, scoped test runs
+  on a throwaway `postgres:17-alpine` plus the `catraca-gates-app` image.
+- Use current TanStack Start APIs; when unsure read `node_modules/@tanstack/*/skills/` (not memory).
+- Interface text in PT-BR, code and comments in English. No new dependency.
+- Tests never wait real gateway seconds: inject `now` and `random` (plan decision 2). No environment
+  variable for delays.
+- Heavy processes (image build, bring-up, gates) run one at a time. The product runs only through
+  `./scripts/up.sh`; every task that brings it up ends with `./scripts/down.sh`.
+
+## Phase 1: Setup
+
+**Purpose**: green baseline and schema change.
+
+- [ ] T001 Confirm the branch `003-storefront-purchase-gateway` is checked out and `./scripts/gates.sh` exits 0 before any change; record file and test counts in the notes
+- [ ] T002 In `src/db/schema.ts` add the enum `gateway_outcome` and the columns and partial index of data-model.md (`tickets.gateway_outcome`, `tickets.gateway_due_at`, `tickets_gateway_due_idx`); generate `drizzle/0001_*.sql` and the meta snapshot with `drizzle-kit generate` (inside the `node:24-slim` container as above); confirm the SQL only adds (no drop, no change to existing columns). Test: none, because schema shape is locked by the `purchaseTicket` tests of T008 that write and read these columns
+
+**Checkpoint**: migration applies through `tests/setup.ts`; F02 tests still green.
+
+---
+
+## Phase 2: Foundational
+
+**Purpose**: shared types and label every story uses.
+
+- [ ] T003 Create `src/domain/purchases.server.ts` with the types of contracts/interfaces.md (`TicketStatus`, `GatewayOutcome`, `Buyer`, `PurchaseError`, `PurchasedTicket`, `EventOnSale`, `MyTicket`) exported for `import type` by routes. Test: none, because no behaviour (types only)
+- [ ] T004 [P] In `src/lib/format.ts` add `ticketStatusLabel(status)` returning `pendente`, `confirmado`, `recusado`, `cancelado`, `estornado` (contracts/interfaces.md), importing `TicketStatus` with `import type`. Test: none, because display-only, checked by contract item C17
+
+**Checkpoint**: types compile (`npx tsc --noEmit`).
+
+---
+
+## Phase 3: User Story 1 - Visitor browses the storefront (Priority: P1) 🎯 MVP
+
+**Goal**: anyone sees events on sale with available seats; zero seats show `Ingressos esgotados`.
+
+**Independent Test**: quickstart.md step 1; contract C01 to C03.
+
+### Tests for User Story 1 (write first, see them fail)
+
+- [ ] T005 [US1] `tests/purchases.test.ts`, describe `listEventsOnSale`. Test: new, because distinct contract (public read of events on sale, R02, R05). Module-level helpers: `makeUser(email, role)` (via `signUp`, then role update as in `tests/events.test.ts`) and `makeEvent(organizerId, { status, capacity, priceCents })` (direct insert into `events`, start one day ahead). One test: a draft, a published (capacity 3, tickets inserted directly with statuses `pending`, `confirmed`, `declined`, `cancelled`, `refunded`) and a cancelled event; the result is exactly one item, the published event, with literal `availableSeats: 1` and its `priceCents`; a second published event with no tickets has `availableSeats` equal to its capacity; order is by `startsAt` ascending
+
+### Implementation for User Story 1
+
+- [ ] T006 [US1] In `src/domain/purchases.server.ts` add `listEventsOnSale()`: one query over `events` with `status = 'published'` and a left join counting `pending` plus `confirmed` tickets (data-model.md "Derived values"), `availableSeats = capacity - occupied`, ordered by `starts_at`
+- [ ] T007 [US1] Create `src/domain/purchases.functions.ts` with `listEventsOnSaleFn` (GET, no middleware) and change `src/routes/index.tsx` into the storefront: loader calls `listEventsOnSaleFn`; each event in an element with `data-testid="storefront-event"` and `data-event-id`, showing name, `formatDateTime`, location, `formatPrice`, `Vagas disponíveis: N`; zero seats show `Ingressos esgotados` instead of any purchase option; visitor sees the link `Entre para comprar` to `/entrar?redirect=/`; organizer sees nothing to buy; empty state `Nenhum evento à venda no momento.`; keep the existing greeting. The participant purchase form comes in T013. Regenerate `src/routeTree.gen.ts` if it changes. Test: none, because the domain read is locked by T005 and the page by contract C02 and C03
+
+**Checkpoint**: T005 passes; logged out, `/` lists only published events.
+
+---
+
+## Phase 4: User Story 2 - Participant buys one ticket (Priority: P1)
+
+**Goal**: one purchase path that validates, locks the event, refuses sold out and creates a pending
+ticket with price, code and gateway answer.
+
+**Independent Test**: quickstart.md steps 2, 4 and 5; contract C04, C10, C12 to C14.
+
+### Tests for User Story 2 (write first, see them fail)
+
+- [ ] T008 [P] [US2] `tests/gateway.test.ts`. Test: new, because distinct contract (pure simulated gateway table). One `it.each` over finals `0001`, `0002`, `0003`, `0004`, `9999` with `random` fixed at `() => 0` and at `() => 0.999999`, asserting literal outcome and literal delay (fast cards 2000 and 4500, slow cards 30000 and 39500; e.g. `0001` → `approved`, `9999` → `declined`); one `it.each` for `isValidCardNumber`: `4000000000000001` true; `123`, `4000 0000 0000 0001`, 15 digits, 17 digits, `400000000000000a`, empty string false
+- [ ] T009 [US2] `tests/purchases.test.ts`, describe `purchaseTicket`. Test: new, because distinct setup (database write by a buyer on a published event). One workflow test on an event of capacity 2 priced 10000 with a participant buyer and `now` fixed: first purchase with `4000000000000001` returns `ok` with `status: 'pending'` and a code matching `/^[A-Z0-9]{8}$/`; the stored row has `channel 'storefront'`, `participant_id` and `buyer_email` of the participant, `price_cents 10000`, `gateway_outcome 'approved'`, `gateway_due_at` between `now + 2000 ms` and `now + 4500 ms`, and no 16-digit number anywhere in `row_to_json`; update the event price to 15000 directly, a second purchase (partner buyer `{ channel: 'partner', email }` with `4000000000000004`) stores `price_cents 15000`, `participant_id` null and `gateway_outcome 'declined'` with due in the 30000 to 39500 ms window while the first ticket keeps 10000; a third purchase returns `sold_out` and the ticket count stays 2. A separate `it.each` for the error order with literal results: card `123` on a missing event id → `invalid_request`; partner e-mail `not-an-email` → `invalid_request`; valid input on a missing id, a draft and a cancelled event → `event_not_available`; no ticket created in any case
+
+### Implementation for User Story 2
+
+- [ ] T010 [P] [US2] Create `src/domain/gateway.ts` with `isValidCardNumber` (`/^\d{16}$/`) and `simulateGateway(cardNumber, random = Math.random)` per research.md R3 and contracts/interfaces.md, with delays `2000 + Math.floor(random() * 2501)` and `30000 + Math.floor(random() * 9501)`
+- [ ] T011 [US2] In `src/domain/purchases.server.ts` add `purchaseTicket(input, now = new Date())` per research.md R1 and R2: validate (`isValidCardNumber`; partner e-mail with a simple `^[^\s@]+@[^\s@]+\.[^\s@]+$` check); in `db.transaction` lock `select ... from events where id = $1 for update`, refuse if missing or not `published`, compare `occupiedSeats(tx, eventId)` (from `events.server.ts`) with `capacity`, insert with `newId('tkt')`, an 8-character `A-Z0-9` code from `crypto.randomInt`, `price_cents` from the locked row (data-model.md `tickets.price_cents`), `channel`, `participant_id`, `buyer_email` (data-model.md `tickets.participant_id`, `tickets.buyer_email`), and `gateway_outcome` and `gateway_due_at = now + delayMs` from `simulateGateway` (data-model.md `tickets.gateway_outcome`, `tickets.gateway_due_at`); retry the whole transaction up to 3 times on a unique violation of `tickets.code` (Postgres `23505` on that constraint); never store the card number
+- [ ] T012 [US2] In `src/domain/purchases.functions.ts` add `purchaseTicketFn` (POST, `participantMiddleware`, validator `{ eventId: string, cardNumber: string }`): calls `purchaseTicket` with `buyer: { channel: 'storefront', participantId: context.user.id, email: context.user.email }`; on success throws `redirect` to `/meus-ingressos`; otherwise returns `{ ok: false, error }` (`SessionUser` already carries `email`)
+- [ ] T013 [US2] In `src/routes/index.tsx`, for a logged-in participant and an event with seats, add the field `Número do cartão` and the button `Comprar` calling `purchaseTicketFn` through `useServerFn`; on `invalid_request` show `Informe os 16 dígitos do cartão`, on `sold_out` show `Ingressos esgotados`, on `event_not_available` show `Evento indisponível`, then `router.invalidate()` so seats refresh. Test: none, because outcomes are locked by T009 and the page by contract C04, C08, C12, C13
+
+**Checkpoint**: T008 and T009 pass; a participant buys on `/` and lands on `/meus-ingressos` (page arrives in US4; a 404 there is expected until T020).
+
+---
+
+## Phase 5: User Story 3 - Payment answer updates the ticket (Priority: P1)
+
+**Goal**: transition module and worker apply due gateway answers; terminal states never change.
+
+**Independent Test**: quickstart.md steps 2, 3 and 6; contract C05, C09, C11, C18, C19, C22, C24.
+
+### Tests for User Story 3 (write first, see them fail)
+
+- [ ] T014 [US3] `tests/tickets.test.ts`, describe `transitionTickets`. Test: new, because distinct contract (the single status writer, R08, R11). Tickets inserted directly on one event. One `it.each` over the four allowed pairs: the ticket in `from` moves to `to` and the returned ids equal the literal id; one `it.each` over illegal pairs (`declined→confirmed`, `cancelled→confirmed`, `refunded→confirmed`, `confirmed→declined`, `pending→refunded`, `confirmed→pending`) asserting it throws and the row is unchanged; one test that a call with `from 'pending'` on a ticket already `cancelled` returns `[]` and leaves it `cancelled`; one test that `ALLOWED_TRANSITIONS` equals the literal map of contracts/interfaces.md
+- [ ] T015 [US3] `tests/tickets.test.ts`, describe `resolveDueTickets`. Test: new, because distinct setup (time-based worker step with injected `now`). One test with tickets inserted directly: pending approved due at `now - 1 ms`, pending declined due at `now`, pending approved due at `now + 1 ms`, a `cancelled` ticket with outcome approved already due, and a pending ticket with null `gateway_due_at`; after `resolveDueTickets(now)` the result lists the literal ids per outcome and the rows are `confirmed`, `declined`, `pending`, `cancelled`, `pending`; a second call with the same `now` returns empty lists
+
+### Implementation for User Story 3
+
+- [ ] T016 [US3] Create `src/domain/tickets.server.ts` with `ALLOWED_TRANSITIONS`, `transitionTickets(tx, from, to, where)` (throws `Error` on a pair not allowed; `update tickets set status = to where status = from and <where> returning id`) and `resolveDueTickets(now = new Date())` calling it twice (approved to `confirmed`, declined to `declined`) with `gateway_due_at <= now` and the matching `gateway_outcome` (research.md R4, R5; data-model.md `tickets.status`, `tickets.gateway_due_at`)
+- [ ] T017 [US3] Create `scripts/worker.ts`: loop calling `resolveDueTickets()` every 250 ms with a `setTimeout` chain (next tick only after the previous finished), logging errors and continuing, exiting cleanly on `SIGTERM`. Add the Compose service `worker` to `compose.yaml`: image `catraca-app`, same `DATABASE_URL`, `command: npx tsx scripts/worker.ts`, `depends_on: setup: condition: service_completed_successfully`, `restart: unless-stopped`. Test: none, because the step is locked by T015 and the lifecycle by contract C19 and C24
+- [ ] T018 [US3] With `./scripts/up.sh`, confirm `docker compose ps` shows `worker` running; buy as the seeded participant (session cookie inserted in `sessions` via `psql` as in F02 T002, or a browser) with `4000000000000001` and `4000000000000003`, poll `select status from tickets` and record when each resolves (fast at 2 to 5 s, slow pending before 30 s and confirmed by 40 s); `docker compose restart worker` during a slow purchase and confirm it still resolves; `./scripts/down.sh` and confirm no `catraca` container is left. Test: none, because timing is verified by contract C05, C11 and C19
+
+**Checkpoint**: T014 and T015 pass; tickets resolve on the running stack.
+
+---
+
+## Phase 6: User Story 4 - "Meus ingressos" (Priority: P2)
+
+**Goal**: participants see their own tickets with event, label and code.
+
+**Independent Test**: quickstart.md steps 2 and 7; contract C15 to C17.
+
+### Tests for User Story 4 (write first, see them fail)
+
+- [ ] T019 [US4] `tests/purchases.test.ts`, describe `listMyTickets`. Test: new, because distinct actor (participant reading own tickets). One test: participants P1 and P2 each buy through `purchaseTicket` (P1 twice, with `now` one minute apart), plus one partner purchase; `listMyTickets(P1)` returns exactly P1's two tickets, newest first, each with literal `eventName`, `status: 'pending'` and its code; `listMyTickets(P2)` returns only P2's ticket
+
+### Implementation for User Story 4
+
+- [ ] T020 [US4] In `src/domain/purchases.server.ts` add `listMyTickets(participantId)` (join `events` for the name, filter `tickets.participant_id`, order `created_at` descending); in `src/domain/purchases.functions.ts` add `listMyTicketsFn` (GET, `participantMiddleware`); create `src/routes/meus-ingressos.tsx` with `beforeLoad` sending a visitor to `/entrar?redirect=/meus-ingressos` and an organizer to `/`, loader calling `listMyTicketsFn`, one row per ticket with `data-testid="my-ticket"` showing event name, `ticketStatusLabel` and code, empty state `Você ainda não tem ingressos.`; the existing `Meus ingressos` link in `src/components/AppFrame.tsx` stays as is. Regenerate `src/routeTree.gen.ts`. Test: none beyond T019, because the guard is verified by contract C16
+
+**Checkpoint**: T019 passes; the purchase redirect lands on a working page.
+
+---
+
+## Phase 7: User Story 5 - Seats never oversold (Priority: P1)
+
+**Goal**: the concurrency proof required by FR-019 and deferred from F02.
+
+**Independent Test**: contract C20 and C25.
+
+- [ ] T021 [US5] `tests/purchases.test.ts`, describe `concurrency` (locks code from T011, so it may pass on first run; that is expected). Test: new, because required by acceptance criteria AC-F03-5 and FR-019. One `it.each` over rounds 1 to 5: a fresh published event of capacity 5; 30 `purchaseTicket` calls with partner buyers and `4000000000000001` run through `Promise.all`; literal counts: 5 `ok`, 25 `sold_out`, and `occupiedSeats` equals 5
+- [ ] T022 [US5] `tests/purchases.test.ts`, same describe. Test: new, because distinct contract (purchase racing a capacity reduction, plan decision 6, F02 decision 6). One `it.each` over rounds 1 to 5: an event of capacity 10 with 3 pending tickets inserted; run together 10 `purchaseTicket` calls and `updateEvent(owner, eventId, { ...current values, capacity: '5' })`; afterwards occupied seats are at most the final capacity, and when the edit returned `ok` the final capacity is 5 and occupied is at most 5, when it returned `capacity_below_occupied` the capacity is 10. Build the `EventInput` with a future start string in Brasília time
+- [ ] T023 [US5] Run `./scripts/gates.sh` three times in a row and record the three exit codes and test counts in the notes (constitution V: one pass proves nothing)
+
+**Checkpoint**: T021 and T022 pass in every run.
+
+---
+
+## Phase 8: Polish & Cross-Cutting Concerns
+
+- [ ] T024 Run quickstart.md steps 1 to 7 against `./scripts/up.sh` in a browser if one is available (as in F02 T021), otherwise with curl and session cookies inserted via `psql`, recording which in the notes; then `./scripts/down.sh` and remove test rows. Done when every expected text and status was observed; fix what fails
+- [ ] T025 Run `./scripts/gates.sh` once and report: files changed and the output of lint, typecheck and tests. Do not push, do not write an evaluation report, do not merge, do not edit `docs/state.json`: the coordinator does those
+
+---
+
+## Dependencies & Execution Order
+
+- Phase 1 → Phase 2 → US1 → US2 → US3 → US4 → US5 → Polish.
+- US2 needs US1 (storefront page and functions file). US3 needs the gateway fields written by US2.
+  US4 completes the redirect target of US2. US5 only adds tests on the US2 purchase path.
+- Inside each story: tests first (see them fail), then domain, then functions, then pages.
+- `tests/purchases.test.ts` is edited by T005, T009, T019, T021 and T022, so none of them is [P].
+
+## Parallel Opportunities
+
+- T004 with T003; T008 and T010 (gateway, own files) with T009; T014 and T015 share a file, not [P].
+- One implementer is enough; [P] only marks tasks that do not block each other.
+
+## Implementation Strategy
+
+MVP is Phase 1 to US1: the storefront lists events on sale. US2 and US3 make sales real; US4 gives the
+participant the code; US5 proves R07. Each phase ends with a checkpoint that can be verified alone.
+After T025 the feature goes to the independent evaluator with [contract.md](contract.md); failed
+items come back as new tasks appended to this file.
+
+## Notes from implementation
+
+(The implementer records here route ids, API differences and anything that deviates from the design
+documents.)
