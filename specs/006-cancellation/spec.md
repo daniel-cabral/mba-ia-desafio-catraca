@@ -34,9 +34,9 @@ or publishing it is rejected.
    is in neither, and its available seats are zero (R02, R05).
 3. **Given** a cancelled event, **When** a purchase is attempted through any channel, **Then** it is
    refused as not available and no ticket is created (R02, R11).
-4. **Given** a cancelled event, **When** the owner tries to edit or publish it, **Then** the change is
-   rejected with `Evento cancelado não pode ser alterado` and nothing changes (R11; rejection built
-   in F02).
+4. **Given** a cancelled event, **When** the owner opens its management page, **Then** no edit form
+   and no publish action are shown; an edit or publish request sent anyway is rejected and nothing
+   changes (R11; rejection built in F02).
 5. **Given** a cancelled event, **When** the management page is opened, **Then** no cancel action is
    offered and the state shows `Cancelado`.
 6. **Given** a declined ticket, **When** its event is cancelled, **Then** it stays declined.
@@ -101,7 +101,8 @@ and the event stays published.
   ticket of the event into refunded and every pending one into cancelled; declined tickets stay
   declined (R11).
 - **FR-003**: The cancellation MUST be irreversible: no action moves the event out of cancelled, and
-  edit and publish stay rejected (R11).
+  edit and publish stay rejected (R11). The management page of a cancelled event MUST NOT show the
+  edit form (evaluator flow step 13).
 - **FR-004**: After cancellation the event MUST leave the storefront and the partner listing, show
   zero available seats and refuse every purchase (R02, R05, R11).
 - **FR-005**: A gateway answer arriving after the cancellation MUST NOT change any ticket status (R11).

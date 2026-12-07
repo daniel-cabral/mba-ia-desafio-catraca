@@ -58,12 +58,14 @@ specs/006-cancellation/
 src/
 ├── domain/cancellation.server.ts                 # NEW: cancelEvent
 ├── domain/cancellation.functions.ts              # NEW: cancelEventFn
-└── components/event-sections/CancelSection.tsx   # CHANGED: button and refusal message
+├── components/event-sections/CancelSection.tsx   # CHANGED: button and refusal message
+└── routes/_organizer/organizador.eventos.$eventId.tsx  # CHANGED: EventForm not rendered when cancelled
 tests/cancellation.test.ts                        # NEW
 ```
 
-**Structure Decision**: new files beside F02 and F03 modules. Not edited: the management page,
-`events.server.ts`, `purchases.server.ts`, `tickets.server.ts`, `src/lib/format.ts`, `README.md`,
+**Structure Decision**: new files beside F02 and F03 modules. The management page gets one change,
+decided by the user on 2026-12-07: the edit form is not rendered for a cancelled event (F06 is the
+only wave 4 feature allowed to edit that file). Not edited: `events.server.ts`, `purchases.server.ts`, `tickets.server.ts`, `src/lib/format.ts`, `README.md`,
 `docs/state.json` (F04, F05, F07 run in parallel).
 
 ## Implementation Steps

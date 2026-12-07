@@ -40,5 +40,9 @@ transitions and worker from [F03 interfaces](../003-storefront-purchase-gateway/
 - **Decision**: `CancelSection` renders, only when `event.status === 'published'`, a button
   `Cancelar evento`. On success it calls `router.invalidate()`; the page then shows state
   `Cancelado` and the section renders nothing. No confirmation dialog.
-- **Rationale**: F02 forbids editing the page; `invalidate` refreshes the event the page and every
+- **Page change (user decision, 2026-12-07)**: the management page renders `EventForm` only when
+  `event.status !== 'cancelled'`, so a cancelled event shows no edit form (flow step 13: "não
+  permite editar"). The `Publicar` button already shows only for drafts. This is the only edit to the
+  page in wave 4; F02's server-side rejection stays as the guard.
+- **Rationale**: F02 asks sections not to edit the page; `invalidate` refreshes the event the page and every
   section receive. Browser dialogs block automated evaluation.

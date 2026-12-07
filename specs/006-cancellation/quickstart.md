@@ -14,7 +14,7 @@ README (the partner API is F04; if it is not merged yet, buy on the storefront i
 2. Before 30 s from T5, press `Cancelar evento` on E's page: state `Cancelado`, no cancel button.
 3. Within 10 s: T6 `estornado`, T5 `cancelado` in "Meus ingressos"; E is not on `/`; a new purchase
    of E is refused.
-4. Edit E and press `Salvar alterações`: `Evento cancelado não pode ser alterado`.
+4. E's page shows no edit form and no `Publicar`.
 5. After 45 s from T5: T5 still `cancelado`.
 6. As organizer B, replay the cancel request of a published event of A with B's session: refused.
 

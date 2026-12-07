@@ -28,7 +28,8 @@ and "changes nothing when the ticket already left the expected status"), ownersh
   phase, staging explicit paths, with messages in PT-BR. Do not edit anything under `specs/` except
   ticking tasks and adding notes here. Do not push.
 - Wave 4 runs F04 to F07 in parallel worktrees. Touch only the files listed in plan.md "Project
-  Structure"; in particular do not edit the management page, `events.server.ts`,
+  Structure"; F06 is the only wave 4 feature allowed to edit the management page, and only as T011
+  says. Do not edit `events.server.ts`,
   `purchases.server.ts`, `tickets.server.ts`, `src/lib/format.ts`, `README.md`, `docs/state.json` or
   the other `event-sections` components.
 - Public signatures and texts are fixed in [contracts/interfaces.md](contracts/interfaces.md); tests
@@ -68,6 +69,8 @@ and "changes nothing when the ticket already left the expected status"), ownersh
 - [ ] T005 [US1] Create `src/domain/cancellation.functions.ts` with `cancelEventFn` per research R3 and contracts/interfaces.md (POST, `organizerMiddleware`, validator `{ eventId: string }`, `requireEventOwner(context.user, eventId)` first, then `cancelEvent`; `not_found` after the guard throws `notFound()`). Test: none, because the guard is locked by `tests/events.test.ts::ownership` and the wiring is checked by contract X08
 - [ ] T006 [US1] Fill `src/components/event-sections/CancelSection.tsx` per research R4 and contracts/interfaces.md (button `Cancelar evento` only while published; `useServerFn(cancelEventFn)`; on success `router.invalidate()`; on `not_cancellable` show `Somente evento publicado pode ser cancelado` and `router.invalidate()`; button disabled while pending). Test: none, because display-only, checked by contract X01 and X05
 
+- [ ] T011 [US1] In `src/routes/_organizer/organizador.eventos.$eventId.tsx` render `EventForm` only when `event.status !== 'cancelled'` (research R4, page change); change nothing else in the file. Test: none, because display-only, checked by contract X05; the server-side rejection is locked by `tests/events.test.ts` "refuses to edit or publish a cancelled event and leaves the row unchanged"
+
 **Checkpoint**: T002 and T004 green; section works on the stack.
 
 ---
@@ -101,7 +104,7 @@ and "changes nothing when the ticket already left the expected status"), ownersh
 
 ## Dependencies & Execution Order
 
-- T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T010. T007 and T008 can share one
+- T001 → T002 → T003 → T004 → T005 → T006 → T011 → T007 → T008 → T009 → T010. T007 and T008 can share one
   bring-up.
 - `tests/cancellation.test.ts` is edited by T002 and T004, so they are not [P].
 
