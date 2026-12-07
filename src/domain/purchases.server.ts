@@ -1,3 +1,7 @@
+import { asc, count, eq, sql } from "drizzle-orm";
+import { db } from "../db/client.server";
+import { events, tickets } from "../db/schema";
+
 export type TicketStatus =
 	| "pending"
 	| "confirmed"
@@ -33,3 +37,28 @@ export type MyTicket = {
 	eventName: string;
 	createdAt: Date;
 };
+
+export async function listEventsOnSale(): Promise<EventOnSale[]> {
+	const occupied = count(
+		sql`case when ${tickets.status} in ('pending', 'confirmed') then 1 end`,
+	);
+	const rows = await db
+		.select({
+			id: events.id,
+			name: events.name,
+			startsAt: events.startsAt,
+			location: events.location,
+			priceCents: events.priceCents,
+			capacity: events.capacity,
+			occupied,
+		})
+		.from(events)
+		.leftJoin(tickets, eq(tickets.eventId, events.id))
+		.where(eq(events.status, "published"))
+		.groupBy(events.id)
+		.orderBy(asc(events.startsAt));
+	return rows.map(({ capacity, occupied, ...event }) => ({
+		...event,
+		availableSeats: capacity - occupied,
+	}));
+}
