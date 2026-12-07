@@ -1,10 +1,13 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "../src/db/client.server";
 import { events, tickets, users } from "../src/db/schema";
 import { cancelEvent } from "../src/domain/cancellation.server";
 import type { EventStatus } from "../src/domain/events.server";
-import type { TicketStatus } from "../src/domain/purchases.server";
+import {
+	purchaseTicket,
+	type TicketStatus,
+} from "../src/domain/purchases.server";
 
 async function makeOrganizer(id: string): Promise<void> {
 	await db.insert(users).values({
@@ -127,6 +130,52 @@ describe("cancelEvent", () => {
 				error,
 			});
 			expect(await snapshot()).toEqual(before);
+		},
+	);
+});
+
+describe("concurrency", () => {
+	it.each([1, 2, 3])(
+		"round %i: purchases racing a cancel leave no live ticket and every sale ends cancelled",
+		async () => {
+			await makeOrganizer("usr_a");
+			await db.insert(events).values({
+				id: "evt_race",
+				organizerId: "usr_a",
+				name: "Evento race",
+				startsAt: new Date(Date.now() + 86_400_000),
+				location: "Teatro Central",
+				capacity: 20,
+				priceCents: 1000,
+				status: "published",
+			});
+
+			const [cancel, ...purchases] = await Promise.all([
+				cancelEvent("usr_a", "evt_race"),
+				...Array.from({ length: 15 }, (_, index) =>
+					purchaseTicket({
+						eventId: "evt_race",
+						cardNumber: "4000000000000001",
+						buyer: { channel: "partner", email: `buyer${index}@example.com` },
+					}),
+				),
+			]);
+
+			expect(cancel).toMatchObject({ ok: true });
+			for (const purchase of purchases)
+				expect(purchase.ok || purchase.error === "event_not_available").toBe(
+					true,
+				);
+			const live = await db
+				.select({ id: tickets.id })
+				.from(tickets)
+				.where(inArray(tickets.status, ["pending", "confirmed"]));
+			expect(live).toHaveLength(0);
+			const cancelled = await db
+				.select({ id: tickets.id })
+				.from(tickets)
+				.where(eq(tickets.status, "cancelled"));
+			expect(cancelled).toHaveLength(purchases.filter((p) => p.ok).length);
 		},
 	);
 });
