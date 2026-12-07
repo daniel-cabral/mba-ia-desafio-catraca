@@ -1,0 +1,573 @@
+[2026-12-07T14:55:33.226Z] ===== C01
+[2026-12-07T14:55:34.136Z] organizer A logged in, at http://localhost:3000/
+[2026-12-07T14:55:34.756Z] created event Loja Rascunho (startsAt 2026-12-08T20:00, capacity 2, price 100) id=evt_b1TnIukNMUdPF-Wg published=false
+[2026-12-07T14:55:35.452Z] created event Loja Show (startsAt 2026-12-08T20:00, capacity 2, price 100) id=evt_PjcJzKjBDgM3Z4u3 published=true
+[2026-12-07T14:55:36.133Z] created event Loja Cancelada (startsAt 2026-12-08T20:00, capacity 2, price 100) id=evt_NTYvvVHT76N51xJ2 published=true
+[2026-12-07T14:55:36.316Z] $PSQL "update events set status='cancelled' where name='Loja Cancelada'"
+UPDATE 1
+[2026-12-07T14:55:36.498Z] $PSQL "select name, status, capacity, price_cents, starts_at from events where name like 'Loja %' order by name"
+Loja Cancelada|cancelled|2|10000|2026-12-08 23:00:00+00
+Loja Rascunho|draft|2|10000|2026-12-08 23:00:00+00
+Loja Show|published|2|10000|2026-12-08 23:00:00+00
+[2026-12-07T14:55:36.498Z] ===== C02
+[2026-12-07T14:55:37.104Z] visitor storefront items: ["Loja Show08/12/2026 20:00 Teatro Central R$ 100,00 Vagas disponíveis: 2Entre para comprar"]
+[2026-12-07T14:55:37.121Z] Loja Show item: Loja Show08/12/2026 20:00 Teatro Central R$ 100,00 Vagas disponíveis: 2Entre para comprar
+[2026-12-07T14:55:37.126Z] link href: /entrar?redirect=%2F text: Entre para comprar
+[2026-12-07T14:55:37.129Z] storefront-event count for Loja Rascunho / Loja Cancelada: 0 0
+[2026-12-07T14:55:37.131Z] data-event-id elements for rascunho/cancelada ids: 0 0
+[2026-12-07T14:55:37.160Z] ===== C03
+[2026-12-07T14:55:37.693Z] organizer view Loja Show: Loja Show08/12/2026 20:00 Teatro Central R$ 100,00 Vagas disponíveis: 2
+[2026-12-07T14:55:37.697Z] organizer: inputs cardNumber: 0 ; text 'Número do cartão': 0 ; buttons Comprar: 0
+[2026-12-07T14:55:37.726Z] ===== C04
+[2026-12-07T14:55:38.390Z] signed up p1.f03.1796655337726@catraca.test through /cadastro, landed on http://localhost:3000/
+[2026-12-07T14:55:38.991Z] purchase Loja Show card="4000000000000001": HTTP 200, click->response 54 ms, requestStart->responseEnd 9.6 ms, body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:55:39.137Z] captured purchase request: {"url":"http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f","method":"POST","headers":{"accept-encoding":"gzip, deflate, br, zstd","connection":"keep-alive","content-length":"194","cookie":"catraca_session=tdLO22wQ...","host":"localhost:3000","origin":"http://localhost:3000","referer":"http://localhost:3000/","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-origin","user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36","accept":"application/x-tss-framed, application/x-ndjson, application/json","content-type":"application/json","sec-ch-ua":"\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"Linux\"","x-tsr-serverfn":"true"},"body":"{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"cardNumber\"],\"v\":[{\"t\":1,\"s\":\"evt_PjcJzKjBDgM3Z4u3\"},{\"t\":1,\"s\":\"4000000000000001\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"}
+[2026-12-07T14:55:39.137Z] landed at http://localhost:3000/meus-ingressos
+[2026-12-07T14:55:39.152Z] my-ticket rows: ["Loja Show pendente S0BF66CW"] K1= S0BF66CW matches ^[A-Z0-9]{8}$: true
+[2026-12-07T14:55:39.299Z] $PSQL "select status, channel, price_cents from tickets where code='S0BF66CW'"
+pending|storefront|10000
+[2026-12-07T14:55:39.325Z] ===== C05
+[2026-12-07T14:55:41.660Z] TIMING C05 K1:
++0.15s (returned +0.30s) pending
++0.50s (returned +0.64s) pending
++1.00s (returned +1.14s) pending
++1.50s (returned +1.64s) pending
++2.00s (returned +2.14s) pending
++2.50s (returned +2.67s) confirmed
+First non-pending: confirmed read launched at +2.50s, returned +2.67s
+[2026-12-07T14:55:42.196Z] after reload: ["Loja Show confirmado S0BF66CW"]
+[2026-12-07T14:55:42.243Z] ===== C06
+[2026-12-07T14:55:42.841Z] purchase Loja Show card="4000000000000004": HTTP 200, click->response 53 ms, requestStart->responseEnd 8.1 ms, body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:55:43.020Z] K2= R40IW1RG
+[2026-12-07T14:55:43.565Z] storefront Loja Show after K2: Loja Show08/12/2026 20:00 Teatro Central R$ 100,00 Vagas disponíveis: 0Ingressos esgotados ; cardNumber inputs in Loja Show: 0
+[2026-12-07T14:55:43.590Z] ===== C07
+[2026-12-07T14:55:44.188Z] edit evt_PjcJzKjBDgM3Z4u3 {"capacity":1} -> message: A lotação não pode ficar abaixo das vagas ocupadas (2)
+[2026-12-07T14:55:44.188Z] C07 elapsed since K2 purchase: 1.35 s
+[2026-12-07T14:55:44.370Z] $PSQL "select capacity from events where id='evt_PjcJzKjBDgM3Z4u3'"
+2
+[2026-12-07T14:55:44.524Z] $PSQL "select status from tickets where code='R40IW1RG'"
+pending
+[2026-12-07T14:55:44.524Z] ===== C08
+[2026-12-07T14:55:44.591Z] REPLAY C08 unchanged:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "cookie: catraca_session=tdLO22wQ..." "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"cardNumber\"],\"v\":[{\"t\":1,\"s\":\"evt_PjcJzKjBDgM3Z4u3\"},{\"t\":1,\"s\":\"4000000000000001\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 14:55:44 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"sold_out"}]},"o":0}]},"o":0}
+[2026-12-07T14:55:44.591Z] C08 elapsed since K2 purchase: 1.75 s
+[2026-12-07T14:55:45.123Z] storefront Loja Show: Loja Show08/12/2026 20:00 Teatro Central R$ 100,00 Vagas disponíveis: 0Ingressos esgotados
+[2026-12-07T14:55:45.294Z] $PSQL "select count(*) from tickets t join events e on e.id=t.event_id where e.name='Loja Show'"
+2
+[2026-12-07T14:55:45.440Z] $PSQL "select status from tickets where code='R40IW1RG'"
+pending
+[2026-12-07T14:55:45.440Z] ===== C09
+[2026-12-07T14:56:14.472Z] TIMING C09 K2:
++0.18s (returned +0.36s) pending
++0.50s (returned +0.65s) pending
++1.00s (returned +1.15s) pending
++1.50s (returned +1.66s) pending
++2.00s (returned +2.14s) pending
++2.50s (returned +2.65s) pending
++3.00s (returned +3.14s) pending
++3.50s (returned +3.66s) pending
++4.00s (returned +4.16s) pending
++4.50s (returned +4.68s) pending
++5.00s (returned +5.24s) pending
++5.50s (returned +5.67s) pending
++6.00s (returned +6.16s) pending
++6.50s (returned +6.65s) pending
++7.00s (returned +7.15s) pending
++7.50s (returned +7.64s) pending
++8.00s (returned +8.15s) pending
++8.50s (returned +8.63s) pending
++9.00s (returned +9.14s) pending
++9.50s (returned +9.64s) pending
++10.00s (returned +10.15s) pending
++10.50s (returned +10.66s) pending
++11.00s (returned +11.14s) pending
++11.50s (returned +11.64s) pending
++12.00s (returned +12.15s) pending
++12.50s (returned +12.64s) pending
++13.00s (returned +13.14s) pending
++13.50s (returned +13.66s) pending
++14.00s (returned +14.15s) pending
++14.50s (returned +14.65s) pending
++15.00s (returned +15.14s) pending
++15.50s (returned +15.64s) pending
++16.00s (returned +16.14s) pending
++16.50s (returned +16.68s) pending
++17.00s (returned +17.16s) pending
++17.50s (returned +17.64s) pending
++18.00s (returned +18.18s) pending
++18.50s (returned +18.64s) pending
++19.00s (returned +19.15s) pending
++19.50s (returned +19.65s) pending
++20.00s (returned +20.15s) pending
++20.50s (returned +20.66s) pending
++21.00s (returned +21.15s) pending
++21.50s (returned +21.66s) pending
++22.00s (returned +22.15s) pending
++22.50s (returned +22.66s) pending
++23.00s (returned +23.20s) pending
++23.50s (returned +23.65s) pending
++24.00s (returned +24.16s) pending
++24.50s (returned +24.65s) pending
++25.00s (returned +25.16s) pending
++25.50s (returned +25.65s) pending
++26.00s (returned +26.14s) pending
++26.50s (returned +26.66s) pending
++27.00s (returned +27.15s) pending
++27.50s (returned +27.67s) pending
++28.00s (returned +28.14s) pending
++28.50s (returned +28.65s) pending
++29.00s (returned +29.14s) pending
++29.50s (returned +29.65s) pending
++30.00s (returned +30.14s) pending
++30.50s (returned +30.68s) pending
++31.00s (returned +31.14s) pending
++31.50s (returned +31.63s) declined
+First non-pending: declined read launched at +31.50s, returned +31.63s
+[2026-12-07T14:56:15.004Z] storefront Loja Show: Loja Show08/12/2026 20:00 Teatro Central R$ 100,00 Vagas disponíveis: 1Número do cartãoComprar
+[2026-12-07T14:56:15.572Z] my tickets: ["Loja Show recusado R40IW1RG","Loja Show confirmado S0BF66CW"]
+[2026-12-07T14:56:15.606Z] ===== C10
+[2026-12-07T14:56:16.218Z] edit evt_PjcJzKjBDgM3Z4u3 {"capacity":3,"price":"150"} -> message: Alterações salvas
+[2026-12-07T14:56:16.395Z] $PSQL "select capacity, price_cents from events where id='evt_PjcJzKjBDgM3Z4u3'"
+3|15000
+[2026-12-07T14:56:16.973Z] purchase Loja Show card="4000000000000001": HTTP 200, click->response 41 ms, requestStart->responseEnd 7.9 ms, body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:56:17.128Z] K3= 64QBXAEH
+[2026-12-07T14:56:17.277Z] $PSQL "select code, price_cents from tickets where code in ('S0BF66CW','64QBXAEH') order by code"
+64QBXAEH|15000
+S0BF66CW|10000
+[2026-12-07T14:56:17.277Z] ===== C11
+[2026-12-07T14:56:17.948Z] created event Loja Lenta (startsAt 2026-12-08T20:00, capacity 10, price 10) id=evt_KIaYz9EP1iAQ1a5g published=true
+[2026-12-07T14:56:18.538Z] purchase Loja Lenta card="4000000000000002": HTTP 200, click->response 52 ms, requestStart->responseEnd 7.7 ms, body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:56:19.271Z] purchase Loja Lenta card="4000000000009999": HTTP 200, click->response 50 ms, requestStart->responseEnd 7.7 ms, body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:56:20.005Z] purchase Loja Lenta card="4000000000000003": HTTP 200, click->response 48 ms, requestStart->responseEnd 7.6 ms, body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:56:20.154Z] K4,K5,K6= US6UKAN1 YOXK25FE CUFOA4WT
+[2026-12-07T14:56:20.154Z] ===== C12
+[2026-12-07T14:56:20.314Z] $PSQL "select count(*) from tickets"
+6
+[2026-12-07T14:56:20.905Z] purchase Loja Lenta card="123": HTTP 200, click->response 45 ms, requestStart->responseEnd 2.6 ms, body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"invalid_request"}]},"o":0}]},"o":0}
+[2026-12-07T14:56:20.911Z] C12 card "123" (len 3): alert = Informe os 16 dígitos do cartão; url=http://localhost:3000/
+[2026-12-07T14:56:21.521Z] purchase Loja Lenta card="4000 0000 0000 0001": HTTP 200, click->response 41 ms, requestStart->responseEnd 3.4 ms, body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"invalid_request"}]},"o":0}]},"o":0}
+[2026-12-07T14:56:21.527Z] C12 card "4000 0000 0000 0001" (len 19): alert = Informe os 16 dígitos do cartão; url=http://localhost:3000/
+[2026-12-07T14:56:22.173Z] purchase Loja Lenta card="400000000000001": HTTP 200, click->response 56 ms, requestStart->responseEnd 4.2 ms, body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"invalid_request"}]},"o":0}]},"o":0}
+[2026-12-07T14:56:22.180Z] C12 card "400000000000001" (len 15): alert = Informe os 16 dígitos do cartão; url=http://localhost:3000/
+[2026-12-07T14:56:22.804Z] purchase Loja Lenta card="40000000000000011": HTTP 200, click->response 42 ms, requestStart->responseEnd 3.1 ms, body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"invalid_request"}]},"o":0}]},"o":0}
+[2026-12-07T14:56:22.810Z] C12 card "40000000000000011" (len 17): alert = Informe os 16 dígitos do cartão; url=http://localhost:3000/
+[2026-12-07T14:56:23.440Z] purchase Loja Lenta card="400000000000000a": HTTP 200, click->response 57 ms, requestStart->responseEnd 3.3 ms, body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"invalid_request"}]},"o":0}]},"o":0}
+[2026-12-07T14:56:23.447Z] C12 card "400000000000000a" (len 16): alert = Informe os 16 dígitos do cartão; url=http://localhost:3000/
+[2026-12-07T14:56:23.663Z] $PSQL "select count(*) from tickets"
+6
+[2026-12-07T14:56:23.664Z] C12 ticket count before 6 after 6
+[2026-12-07T14:56:23.664Z] TIMING C11 K4:
++0.15s (returned +0.29s) pending
++0.50s (returned +0.64s) pending
++1.00s (returned +1.15s) pending
++1.50s (returned +1.65s) pending
++2.00s (returned +2.17s) pending
++2.50s (returned +2.66s) declined
+First non-pending: declined read launched at +2.50s, returned +2.66s
+[2026-12-07T14:56:23.664Z] TIMING C11 K5:
++0.15s (returned +0.29s) pending
++0.50s (returned +0.64s) pending
++1.00s (returned +1.17s) pending
++1.50s (returned +1.65s) pending
++2.00s (returned +2.15s) pending
++2.50s (returned +2.64s) pending
++3.00s (returned +3.15s) declined
+First non-pending: declined read launched at +3.00s, returned +3.15s
+[2026-12-07T14:56:23.664Z] ===== C13
+[2026-12-07T14:56:23.815Z] $PSQL "select count(*) from tickets"
+6
+[2026-12-07T14:56:23.830Z] REPLAY C13 Loja Rascunho id:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "cookie: catraca_session=tdLO22wQ..." "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"cardNumber\"],\"v\":[{\"t\":1,\"s\":\"evt_b1TnIukNMUdPF-Wg\"},{\"t\":1,\"s\":\"4000000000000001\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 14:56:23 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"event_not_available"}]},"o":0}]},"o":0}
+[2026-12-07T14:56:23.842Z] REPLAY C13 Loja Cancelada id:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "cookie: catraca_session=tdLO22wQ..." "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"cardNumber\"],\"v\":[{\"t\":1,\"s\":\"evt_NTYvvVHT76N51xJ2\"},{\"t\":1,\"s\":\"4000000000000001\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 14:56:23 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"event_not_available"}]},"o":0}]},"o":0}
+[2026-12-07T14:56:23.987Z] $PSQL "select count(*) from tickets"
+6
+[2026-12-07T14:56:23.987Z] C13 count 6 -> 6
+[2026-12-07T14:56:23.987Z] ===== C14
+[2026-12-07T14:56:23.988Z] organizer cookie names: ["catraca_session"]
+[2026-12-07T14:56:23.998Z] REPLAY C14 organizer cookie:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "cookie: catraca_session=zntOl4q-..." "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"cardNumber\"],\"v\":[{\"t\":1,\"s\":\"evt_PjcJzKjBDgM3Z4u3\"},{\"t\":1,\"s\":\"4000000000000001\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+Date: Mon, 07 Dec 2026 14:56:23 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"href":"/","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:56:24.006Z] REPLAY C14 no cookie:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"cardNumber\"],\"v\":[{\"t\":1,\"s\":\"evt_PjcJzKjBDgM3Z4u3\"},{\"t\":1,\"s\":\"4000000000000001\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+Date: Mon, 07 Dec 2026 14:56:24 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"href":"/entrar","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:56:24.161Z] $PSQL "select count(*) from tickets"
+6
+[2026-12-07T14:56:24.162Z] C14 count 6 -> 6
+[2026-12-07T14:56:24.162Z] ===== C15
+[2026-12-07T14:56:24.947Z] signed up p2.f03.1796655384162@catraca.test through /cadastro, landed on http://localhost:3000/
+[2026-12-07T14:56:25.559Z] purchase Loja Lenta card="4000000000000001": HTTP 200, click->response 58 ms, requestStart->responseEnd 12.7 ms, body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:56:25.744Z] K7= EWH68XMC
+[2026-12-07T14:56:26.279Z] P1 rows: ["Loja Lenta pendente CUFOA4WT","Loja Lenta recusado YOXK25FE","Loja Lenta recusado US6UKAN1","Loja Show confirmado 64QBXAEH","Loja Show recusado R40IW1RG","Loja Show confirmado S0BF66CW"]
+[2026-12-07T14:56:26.280Z] P1 has ["S0BF66CW:true","R40IW1RG:true","64QBXAEH:true","US6UKAN1:true","YOXK25FE:true","CUFOA4WT:true"] has K7: false
+[2026-12-07T14:56:26.855Z] P2 rows: ["Loja Lenta pendente EWH68XMC"]
+[2026-12-07T14:56:26.891Z] ===== C16
+[2026-12-07T14:56:26.903Z] $ curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" http://localhost:3000/meus-ingressos
+307 http://localhost:3000/entrar?redirect=%2Fmeus-ingressos
+
+[2026-12-07T14:56:26.913Z] $ curl -s -L http://localhost:3000/meus-ingressos | grep -c 'data-testid="my-ticket"'
+0
+
+[2026-12-07T14:56:27.431Z] organizer /meus-ingressos landed at http://localhost:3000/
+[2026-12-07T14:56:27.472Z] ===== C17
+[2026-12-07T14:56:27.621Z] $PSQL "insert into tickets (id,event_id,code,channel,participant_id,buyer_email,price_cents,status) select 'tkt_c17'||g, e.id, 'C17CODE'||g, 'storefront', u.id, u.email, 1000, s::ticket_status from events e, users u, (values (1,'cancelled'),(2,'refunded')) v(g,s) where e.name='Loja Lenta' and u.email='p1.f03.1796655337726@catraca.test'"
+INSERT 0 2
+[2026-12-07T14:56:28.153Z] P1 page text:
+Meus ingressos
+Loja Lenta estornado C17CODE2
+Loja Lenta cancelado C17CODE1
+Loja Lenta pendente CUFOA4WT
+Loja Lenta recusado YOXK25FE
+Loja Lenta recusado US6UKAN1
+Loja Show confirmado 64QBXAEH
+Loja Show recusado R40IW1RG
+Loja Show confirmado S0BF66CW
+[2026-12-07T14:56:28.153Z] labels present: ["pendente:true","confirmado:true","recusado:true","cancelado:true","estornado:true"]
+[2026-12-07T14:56:57.647Z] TIMING C11 K6:
++0.15s (returned +0.32s) pending
++0.50s (returned +0.67s) pending
++1.00s (returned +1.15s) pending
++1.50s (returned +1.65s) pending
++2.00s (returned +2.21s) pending
++2.50s (returned +2.66s) pending
++3.00s (returned +3.15s) pending
++3.50s (returned +3.66s) pending
++4.00s (returned +4.16s) pending
++4.50s (returned +4.66s) pending
++5.00s (returned +5.18s) pending
++5.50s (returned +5.69s) pending
++6.00s (returned +6.16s) pending
++6.50s (returned +6.69s) pending
++7.00s (returned +7.14s) pending
++7.50s (returned +7.65s) pending
++8.00s (returned +8.14s) pending
++8.50s (returned +8.64s) pending
++9.00s (returned +9.14s) pending
++9.50s (returned +9.65s) pending
++10.00s (returned +10.14s) pending
++10.50s (returned +10.64s) pending
++11.00s (returned +11.14s) pending
++11.50s (returned +11.64s) pending
++12.00s (returned +12.14s) pending
++12.50s (returned +12.63s) pending
++13.00s (returned +13.19s) pending
++13.50s (returned +13.64s) pending
++14.00s (returned +14.15s) pending
++14.50s (returned +14.64s) pending
++15.00s (returned +15.14s) pending
++15.50s (returned +15.64s) pending
++16.00s (returned +16.16s) pending
++16.50s (returned +16.65s) pending
++17.00s (returned +17.14s) pending
++17.50s (returned +17.63s) pending
++18.00s (returned +18.14s) pending
++18.50s (returned +18.65s) pending
++19.00s (returned +19.16s) pending
++19.50s (returned +19.65s) pending
++20.00s (returned +20.16s) pending
++20.50s (returned +20.65s) pending
++21.00s (returned +21.14s) pending
++21.50s (returned +21.64s) pending
++22.00s (returned +22.14s) pending
++22.50s (returned +22.64s) pending
++23.00s (returned +23.14s) pending
++23.50s (returned +23.64s) pending
++24.00s (returned +24.14s) pending
++24.50s (returned +24.64s) pending
++25.00s (returned +25.15s) pending
++25.50s (returned +25.64s) pending
++26.00s (returned +26.14s) pending
++26.50s (returned +26.64s) pending
++27.00s (returned +27.16s) pending
++27.50s (returned +27.65s) pending
++28.00s (returned +28.16s) pending
++28.50s (returned +28.64s) pending
++29.00s (returned +29.18s) pending
++29.50s (returned +29.64s) pending
++30.00s (returned +30.14s) pending
++30.50s (returned +30.64s) pending
++31.00s (returned +31.14s) pending
++31.50s (returned +31.65s) pending
++32.00s (returned +32.14s) pending
++32.50s (returned +32.64s) pending
++33.00s (returned +33.13s) pending
++33.50s (returned +33.63s) pending
++34.00s (returned +34.14s) pending
++34.50s (returned +34.64s) pending
++35.00s (returned +35.14s) pending
++35.50s (returned +35.64s) pending
++36.00s (returned +36.15s) pending
++36.50s (returned +36.64s) pending
++37.00s (returned +37.14s) pending
++37.50s (returned +37.64s) confirmed
+First non-pending: confirmed read launched at +37.50s, returned +37.64s
+[2026-12-07T14:56:57.647Z] ===== C18
+[2026-12-07T14:56:58.237Z] purchase Loja Lenta card="4000000000000003": HTTP 200, click->response 50 ms, requestStart->responseEnd 6.7 ms, body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:56:58.386Z] K8= IW9N1MBH
+[2026-12-07T14:56:58.546Z] $PSQL "update tickets set status='cancelled' where code='IW9N1MBH'"
+UPDATE 1
+[2026-12-07T14:56:58.547Z] cancel finished at +0.31s
+[2026-12-07T14:57:43.236Z] C18 read at +45.00s
+[2026-12-07T14:57:43.402Z] $PSQL "select status, gateway_outcome, gateway_due_at, now() from tickets where code='IW9N1MBH'"
+cancelled|approved|2026-12-07 14:57:30.478+00|2026-12-07 14:57:43.383915+00
+[2026-12-07T14:57:43.872Z] TIMING C18 K8:
++0.15s (returned +0.31s) pending
++0.50s (returned +0.64s) cancelled
++1.00s (returned +1.14s) cancelled
++1.50s (returned +1.64s) cancelled
++2.00s (returned +2.14s) cancelled
++2.50s (returned +2.64s) cancelled
++3.00s (returned +3.14s) cancelled
++3.50s (returned +3.64s) cancelled
++4.00s (returned +4.14s) cancelled
++4.50s (returned +4.63s) cancelled
++5.00s (returned +5.14s) cancelled
++5.50s (returned +5.64s) cancelled
++6.00s (returned +6.14s) cancelled
++6.50s (returned +6.63s) cancelled
++7.00s (returned +7.14s) cancelled
++7.50s (returned +7.63s) cancelled
++8.00s (returned +8.14s) cancelled
++8.50s (returned +8.65s) cancelled
++9.00s (returned +9.14s) cancelled
++9.50s (returned +9.65s) cancelled
++10.00s (returned +10.14s) cancelled
++10.50s (returned +10.66s) cancelled
++11.00s (returned +11.15s) cancelled
++11.50s (returned +11.64s) cancelled
++12.00s (returned +12.15s) cancelled
++12.50s (returned +12.70s) cancelled
++13.00s (returned +13.16s) cancelled
++13.50s (returned +13.64s) cancelled
++14.00s (returned +14.15s) cancelled
++14.50s (returned +14.67s) cancelled
++15.00s (returned +15.16s) cancelled
++15.50s (returned +15.65s) cancelled
++16.00s (returned +16.14s) cancelled
++16.50s (returned +16.66s) cancelled
++17.00s (returned +17.20s) cancelled
++17.50s (returned +17.64s) cancelled
++18.00s (returned +18.17s) cancelled
++18.50s (returned +18.64s) cancelled
++19.00s (returned +19.15s) cancelled
++19.50s (returned +19.64s) cancelled
++20.00s (returned +20.14s) cancelled
++20.50s (returned +20.64s) cancelled
++21.00s (returned +21.13s) cancelled
++21.50s (returned +21.64s) cancelled
++22.00s (returned +22.14s) cancelled
++22.50s (returned +22.63s) cancelled
++23.00s (returned +23.14s) cancelled
++23.50s (returned +23.63s) cancelled
++24.00s (returned +24.14s) cancelled
++24.50s (returned +24.64s) cancelled
++25.00s (returned +25.14s) cancelled
++25.50s (returned +25.64s) cancelled
++26.00s (returned +26.14s) cancelled
++26.50s (returned +26.68s) cancelled
++27.00s (returned +27.16s) cancelled
++27.50s (returned +27.64s) cancelled
++28.00s (returned +28.14s) cancelled
++28.50s (returned +28.66s) cancelled
++29.00s (returned +29.16s) cancelled
++29.50s (returned +29.65s) cancelled
++30.00s (returned +30.16s) cancelled
++30.50s (returned +30.65s) cancelled
++31.00s (returned +31.18s) cancelled
++31.50s (returned +31.66s) cancelled
++32.00s (returned +32.14s) cancelled
++32.50s (returned +32.68s) cancelled
++33.00s (returned +33.14s) cancelled
++33.50s (returned +33.65s) cancelled
++34.00s (returned +34.14s) cancelled
++34.50s (returned +34.65s) cancelled
++35.00s (returned +35.14s) cancelled
++35.50s (returned +35.65s) cancelled
++36.00s (returned +36.15s) cancelled
++36.50s (returned +36.65s) cancelled
++37.00s (returned +37.20s) cancelled
++37.50s (returned +37.64s) cancelled
++38.00s (returned +38.14s) cancelled
++38.50s (returned +38.64s) cancelled
++39.00s (returned +39.15s) cancelled
++39.50s (returned +39.65s) cancelled
++40.00s (returned +40.14s) cancelled
++40.50s (returned +40.64s) cancelled
++41.00s (returned +41.14s) cancelled
++41.50s (returned +41.64s) cancelled
++42.00s (returned +42.15s) cancelled
++42.50s (returned +42.66s) cancelled
++43.00s (returned +43.15s) cancelled
++43.50s (returned +43.64s) cancelled
++44.00s (returned +44.15s) cancelled
++44.50s (returned +44.64s) cancelled
++45.00s (returned +45.16s) cancelled
++45.50s (returned +45.64s) cancelled
+First non-pending: cancelled read launched at +0.50s, returned +0.64s
+[2026-12-07T14:57:43.873Z] ===== C19
+[2026-12-07T14:57:44.468Z] purchase Loja Lenta card="4000000000000003": HTTP 200, click->response 52 ms, requestStart->responseEnd 9.4 ms, body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T14:57:44.610Z] K9= 3MXD594O
+[2026-12-07T14:57:45.665Z] $ docker compose -p catraca restart worker (finished at +1.20s)
+ Container catraca-worker-1 Restarting 
+ Container catraca-worker-1 Started 
+
+[2026-12-07T14:58:24.466Z] C19 read at +40.00s
+[2026-12-07T14:58:24.639Z] $PSQL "select status, gateway_outcome, gateway_due_at, now() from tickets where code='3MXD594O'"
+confirmed|approved|2026-12-07 14:58:18.666+00|2026-12-07 14:58:24.618044+00
+[2026-12-07T14:58:25.123Z] TIMING C19 K9:
++0.14s (returned +0.29s) pending
++0.50s (returned +0.66s) pending
++1.00s (returned +1.17s) pending
++1.50s (returned +1.66s) pending
++2.00s (returned +2.16s) pending
++2.50s (returned +2.66s) pending
++3.00s (returned +3.16s) pending
++3.50s (returned +3.65s) pending
++4.00s (returned +4.14s) pending
++4.50s (returned +4.66s) pending
++5.00s (returned +5.16s) pending
++5.50s (returned +5.75s) pending
++6.00s (returned +6.15s) pending
++6.50s (returned +6.64s) pending
++7.00s (returned +7.16s) pending
++7.50s (returned +7.65s) pending
++8.00s (returned +8.14s) pending
++8.50s (returned +8.64s) pending
++9.00s (returned +9.15s) pending
++9.50s (returned +9.64s) pending
++10.00s (returned +10.15s) pending
++10.50s (returned +10.65s) pending
++11.00s (returned +11.14s) pending
++11.50s (returned +11.66s) pending
++12.00s (returned +12.15s) pending
++12.50s (returned +12.64s) pending
++13.00s (returned +13.15s) pending
++13.50s (returned +13.64s) pending
++14.00s (returned +14.14s) pending
++14.50s (returned +14.64s) pending
++15.00s (returned +15.14s) pending
++15.50s (returned +15.63s) pending
++16.00s (returned +16.14s) pending
++16.50s (returned +16.64s) pending
++17.00s (returned +17.15s) pending
++17.50s (returned +17.65s) pending
++18.00s (returned +18.14s) pending
++18.50s (returned +18.65s) pending
++19.00s (returned +19.14s) pending
++19.50s (returned +19.64s) pending
++20.00s (returned +20.14s) pending
++20.50s (returned +20.65s) pending
++21.00s (returned +21.14s) pending
++21.50s (returned +21.64s) pending
++22.00s (returned +22.14s) pending
++22.50s (returned +22.64s) pending
++23.00s (returned +23.15s) pending
++23.50s (returned +23.65s) pending
++24.00s (returned +24.15s) pending
++24.50s (returned +24.64s) pending
++25.00s (returned +25.14s) pending
++25.50s (returned +25.66s) pending
++26.00s (returned +26.18s) pending
++26.50s (returned +26.64s) pending
++27.00s (returned +27.14s) pending
++27.50s (returned +27.64s) pending
++28.00s (returned +28.14s) pending
++28.50s (returned +28.66s) pending
++29.00s (returned +29.14s) pending
++29.50s (returned +29.65s) pending
++30.00s (returned +30.14s) pending
++30.50s (returned +30.64s) pending
++31.00s (returned +31.16s) pending
++31.50s (returned +31.64s) pending
++32.00s (returned +32.14s) pending
++32.50s (returned +32.64s) pending
++33.00s (returned +33.17s) pending
++33.50s (returned +33.66s) pending
++34.00s (returned +34.15s) pending
++34.50s (returned +34.65s) confirmed
++35.00s (returned +35.17s) confirmed
++35.50s (returned +35.66s) confirmed
++36.00s (returned +36.15s) confirmed
++36.50s (returned +36.64s) confirmed
++37.00s (returned +37.15s) confirmed
++37.50s (returned +37.64s) confirmed
++38.00s (returned +38.14s) confirmed
++38.50s (returned +38.65s) confirmed
++39.00s (returned +39.17s) confirmed
++39.50s (returned +39.69s) confirmed
++40.00s (returned +40.18s) confirmed
++40.50s (returned +40.66s) confirmed
+First non-pending: confirmed read launched at +34.50s, returned +34.65s
+[2026-12-07T14:58:25.123Z] ===== C20
+[2026-12-07T14:58:25.811Z] created event Rajada 1 (startsAt 2026-12-08T20:00, capacity 5, price 10) id=evt_kYODcj63Lty_cYsu published=true
+[2026-12-07T14:58:26.000Z] Rajada 1 (id evt_kYODcj63Lty_cYsu): $ seq 30 | xargs -P 30 -I{} curl -s -X POST "http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f" -H @c20-headers.txt --data-binary @c20-body-evt_kYODcj63Lty_cYsu.json -w "\n" | sed -E 's/.*"sold_out".*/sold_out/' | sort | uniq -c
+     25 sold_out
+      5 {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+
+[2026-12-07T14:58:26.212Z] $PSQL "select count(*) from tickets t join events e on e.id=t.event_id where e.name='Rajada 1' and t.status in ('pending','confirmed')"
+5
+[2026-12-07T14:58:26.409Z] $PSQL "select count(*) from tickets t join events e on e.id=t.event_id where e.name='Rajada 1'"
+5
+[2026-12-07T14:58:27.093Z] created event Rajada 2 (startsAt 2026-12-08T20:00, capacity 5, price 10) id=evt_2oWxPCLKJ51hkAXI published=true
+[2026-12-07T14:58:27.237Z] Rajada 2 (id evt_2oWxPCLKJ51hkAXI): $ seq 30 | xargs -P 30 -I{} curl -s -X POST "http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f" -H @c20-headers.txt --data-binary @c20-body-evt_2oWxPCLKJ51hkAXI.json -w "\n" | sed -E 's/.*"sold_out".*/sold_out/' | sort | uniq -c
+     25 sold_out
+      5 {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+
+[2026-12-07T14:58:27.384Z] $PSQL "select count(*) from tickets t join events e on e.id=t.event_id where e.name='Rajada 2' and t.status in ('pending','confirmed')"
+5
+[2026-12-07T14:58:27.530Z] $PSQL "select count(*) from tickets t join events e on e.id=t.event_id where e.name='Rajada 2'"
+5
+[2026-12-07T14:58:28.067Z] Rajada 1 storefront: Rajada 108/12/2026 20:00 Teatro Central R$ 10,00 Vagas disponíveis: 0Ingressos esgotados
+[2026-12-07T14:58:28.068Z] Rajada 2 storefront: Rajada 208/12/2026 20:00 Teatro Central R$ 10,00 Vagas disponíveis: 0Ingressos esgotados
+[2026-12-07T14:58:28.122Z] ===== C21
+[2026-12-07T14:58:28.321Z] $PSQL "select count(*), count(distinct code) from tickets"
+21|21
+[2026-12-07T14:58:28.463Z] $PSQL "select count(*) from tickets t where row_to_json(t)::text ~ '[0-9]{16}'"
+0
+[2026-12-07T14:58:28.463Z] CODES {"K1":"S0BF66CW","K2":"R40IW1RG","K3":"64QBXAEH","K4":"US6UKAN1","K5":"YOXK25FE","K6":"CUFOA4WT","K7":"EWH68XMC","K8":"IW9N1MBH","K9":"3MXD594O","P1mail":"p1.f03.1796655337726@catraca.test","P2mail":"p2.f03.1796655384162@catraca.test","idRasc":"evt_b1TnIukNMUdPF-Wg","idShow":"evt_PjcJzKjBDgM3Z4u3","idCanc":"evt_NTYvvVHT76N51xJ2","idLenta":"evt_KIaYz9EP1iAQ1a5g"}

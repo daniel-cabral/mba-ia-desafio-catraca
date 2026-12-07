@@ -1,0 +1,38 @@
+$ docker compose -p catraca ps --format "{{.Service}} {{.State}}"
+app running
+db running
+worker running
+$ ./scripts/down.sh
+ Container catraca-app-1 Stopping 
+ Container catraca-worker-1 Stopping 
+ Container catraca-worker-1 Stopped 
+ Container catraca-worker-1 Removing 
+ Container catraca-worker-1 Removed 
+ Container catraca-app-1 Stopped 
+ Container catraca-app-1 Removing 
+ Container catraca-app-1 Removed 
+ Container catraca-setup-1 Stopping 
+ Container catraca-setup-1 Stopped 
+ Container catraca-setup-1 Removing 
+ Container catraca-setup-1 Removed 
+ Container catraca-db-1 Stopping 
+ Container catraca-db-1 Stopped 
+ Container catraca-db-1 Removing 
+ Container catraca-db-1 Removed 
+ Network catraca_default Removing 
+ Network catraca_default Removed 
+exit 0
+$ docker ps --filter label=com.docker.compose.project=catraca -q | wc -l
+0
+$ ./scripts/up.sh
+ Container catraca-app-1 Waiting 
+ Container catraca-setup-1 Exited 
+ Container catraca-db-1 Healthy 
+ Container catraca-worker-1 Healthy 
+ Container catraca-app-1 Healthy 
+Catraca is up at http://localhost:3000
+exit 0
+$ docker compose -p catraca ps --format "{{.Service}} {{.State}}"
+app running
+db running
+worker running
