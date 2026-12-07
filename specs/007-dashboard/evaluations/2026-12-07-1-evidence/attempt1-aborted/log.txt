@@ -1,0 +1,34 @@
+[2026-12-07T16:19:50.755Z] ===== D01
+[2026-12-07T16:19:51.586Z] logged in organizador.a@catraca.test, at http://localhost:3000/
+[2026-12-07T16:19:52.355Z] created and published Painel Show (startsAt 2026-12-08T20:00, capacity 2, price 100) id=evt_dBWwb3ywCd_tz3-r
+[2026-12-07T16:19:52.551Z] $PSQL "select id, name, status, capacity, price_cents, starts_at from events where name='Painel Show'"
+evt_dBWwb3ywCd_tz3-r|Painel Show|published|2|10000|2026-12-08 23:00:00+00
+[2026-12-07T16:19:53.177Z] captured dashboard request: {"url":"http://localhost:3000/_serverFn/e72d332e7132eb61c29fcab558207096ed76daece5fe4a992ccaa5df00481c44?payload=%7B%22t%22%3A%7B%22t%22%3A10%2C%22i%22%3A0%2C%22p%22%3A%7B%22k%22%3A%5B%22data%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A10%2C%22i%22%3A1%2C%22p%22%3A%7B%22k%22%3A%5B%22eventId%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A1%2C%22s%22%3A%22evt_dBWwb3ywCd_tz3-r%22%7D%5D%7D%2C%22o%22%3A0%7D%5D%7D%2C%22o%22%3A0%7D%2C%22f%22%3A127%2C%22m%22%3A%5B%5D%7D","method":"GET","headers":{"accept-encoding":"gzip, deflate, br, zstd","connection":"keep-alive","cookie":"catraca_session=Vkwk4ZPu...","host":"localhost:3000","referer":"http://localhost:3000/organizador/eventos/evt_dBWwb3ywCd_tz3-r","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-origin","user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36","accept":"application/x-tss-framed, application/x-ndjson, application/json","sec-ch-ua":"\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"Linux\"","x-tsr-serverfn":"true"},"status":200,"body":"{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"confirmed\",\"pending\",\"checkIns\",\"refunded\",\"revenueCents\",\"availableSeats\"],\"v\":[{\"t\":0,\"s\":0},{\"t\":0,\"s\":0},{\"t\":0,\"s\":0},{\"t\":0,\"s\":0},{\"t\":0,\"s\":0},{\"t\":0,\"s\":2}]},\"o\":0}]},\"o\":0}"}
+[2026-12-07T16:19:53.210Z] D01 dashboard reads: 0, 0, 0, 2, R$ 0,00, 0 | labels: Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados | 'Painel' heading count 1 | expected 0, 0, 0, 2, R$ 0,00, 0 -> MATCH
+[2026-12-07T16:19:53.210Z] ===== D02
+[2026-12-07T16:19:53.923Z] signed up p1.f07@example.com through /cadastro, landed on http://localhost:3000/
+[2026-12-07T16:19:54.694Z] P1 bought Painel Show with 4000000000000001 -> ticket E6K9KAC6
+[2026-12-07T16:19:58.619Z] ticket E6K9KAC6 is confirmed
+[2026-12-07T16:19:59.163Z] P1 meus-ingressos: Meus ingressosPainel Show confirmado E6K9KAC6
+[2026-12-07T16:19:59.780Z] D02 before save (fresh load): 1, 0, 0, 1, R$ 100,00, 0
+[2026-12-07T16:19:59.853Z] save message: Alterações salvas
+[2026-12-07T16:20:00.369Z] D02 main-frame navigations after save: 0; dashboard responses after save: 1
+[2026-12-07T16:20:00.560Z] $PSQL "select capacity, price_cents from events where name='Painel Show'"
+3|15000
+[2026-12-07T16:20:00.560Z] D02 dashboard reads: 1, 0, 0, 2, R$ 100,00, 0 | labels: Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados | 'Painel' heading count 1 | expected 1, 0, 0, 2, R$ 100,00, 0 -> MATCH
+[2026-12-07T16:20:00.560Z] ===== D03
+[2026-12-07T16:20:01.313Z] P1 bought Painel Show with 4000000000000001 -> ticket QKDHZE8N
+[2026-12-07T16:20:02.046Z] P1 bought Painel Show with 4000000000000004 -> ticket B88QTFUM
+[2026-12-07T16:20:05.508Z] ticket QKDHZE8N is confirmed
+[2026-12-07T16:20:06.245Z] ERROR Error: Command failed: docker compose -p catraca exec -T db psql -U catraca -d catraca -At -c select status, checked_in_at is not null, price_cents from tickets t join events e on e.id=t.event_id where e.name='Painel Show'
+ERROR:  column reference "status" is ambiguous
+LINE 1: select status, checked_in_at is not null, price_cents from t...
+               ^
+
+    at genericNodeError (node:internal/errors:999:15)
+    at wrappedFn (node:internal/errors:544:14)
+    at ChildProcess.exithandler (node:child_process:420:12)
+    at ChildProcess.emit (node:events:514:20)
+    at maybeClose (node:internal/child_process:1157:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+[2026-12-07T16:20:06.245Z] RESULTS {"D01":true,"D02":true}

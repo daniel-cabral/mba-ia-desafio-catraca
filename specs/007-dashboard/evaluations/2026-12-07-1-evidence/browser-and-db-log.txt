@@ -1,0 +1,112 @@
+[2026-12-07T16:20:41.165Z] ===== D01
+[2026-12-07T16:20:41.866Z] logged in organizador.a@catraca.test, at http://localhost:3000/
+[2026-12-07T16:20:42.565Z] created and published Painel Show (startsAt 2026-12-08T20:00, capacity 2, price 100) id=evt_71Olu1nJrr-SWrQT
+[2026-12-07T16:20:42.713Z] $PSQL "select id, name, status, capacity, price_cents, starts_at from events where name='Painel Show'"
+evt_71Olu1nJrr-SWrQT|Painel Show|published|2|10000|2026-12-08 23:00:00+00
+[2026-12-07T16:20:43.314Z] captured dashboard request: {"url":"http://localhost:3000/_serverFn/e72d332e7132eb61c29fcab558207096ed76daece5fe4a992ccaa5df00481c44?payload=%7B%22t%22%3A%7B%22t%22%3A10%2C%22i%22%3A0%2C%22p%22%3A%7B%22k%22%3A%5B%22data%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A10%2C%22i%22%3A1%2C%22p%22%3A%7B%22k%22%3A%5B%22eventId%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A1%2C%22s%22%3A%22evt_71Olu1nJrr-SWrQT%22%7D%5D%7D%2C%22o%22%3A0%7D%5D%7D%2C%22o%22%3A0%7D%2C%22f%22%3A127%2C%22m%22%3A%5B%5D%7D","method":"GET","headers":{"accept-encoding":"gzip, deflate, br, zstd","connection":"keep-alive","cookie":"catraca_session=2suhtoyl...","host":"localhost:3000","referer":"http://localhost:3000/organizador/eventos/evt_71Olu1nJrr-SWrQT","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-origin","user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36","accept":"application/x-tss-framed, application/x-ndjson, application/json","sec-ch-ua":"\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"Linux\"","x-tsr-serverfn":"true"},"status":200,"body":"{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"confirmed\",\"pending\",\"checkIns\",\"refunded\",\"revenueCents\",\"availableSeats\"],\"v\":[{\"t\":0,\"s\":0},{\"t\":0,\"s\":0},{\"t\":0,\"s\":0},{\"t\":0,\"s\":0},{\"t\":0,\"s\":0},{\"t\":0,\"s\":2}]},\"o\":0}]},\"o\":0}"}
+[2026-12-07T16:20:43.357Z] D01 dashboard reads: 0, 0, 0, 2, R$ 0,00, 0 | labels: Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados | 'Painel' heading count 1 | expected 0, 0, 0, 2, R$ 0,00, 0 -> MATCH
+[2026-12-07T16:20:43.357Z] ===== D02
+[2026-12-07T16:20:44.050Z] signed up p1.f07@example.com through /cadastro, landed on http://localhost:3000/
+[2026-12-07T16:20:44.794Z] P1 bought Painel Show with 4000000000000001 -> ticket CET1B55A
+[2026-12-07T16:20:48.153Z] ticket CET1B55A is confirmed
+[2026-12-07T16:20:48.685Z] P1 meus-ingressos: Meus ingressosPainel Show confirmado CET1B55A
+[2026-12-07T16:20:49.290Z] D02 before save (fresh load): 1, 0, 0, 1, R$ 100,00, 0
+[2026-12-07T16:20:49.367Z] save message: Alterações salvas
+[2026-12-07T16:20:49.882Z] D02 main-frame navigations after save: 0; dashboard responses after save: 1
+[2026-12-07T16:20:50.058Z] $PSQL "select capacity, price_cents from events where name='Painel Show'"
+3|15000
+[2026-12-07T16:20:50.058Z] D02 dashboard reads: 1, 0, 0, 2, R$ 100,00, 0 | labels: Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados | 'Painel' heading count 1 | expected 1, 0, 0, 2, R$ 100,00, 0 -> MATCH
+[2026-12-07T16:20:50.058Z] ===== D03
+[2026-12-07T16:20:50.782Z] P1 bought Painel Show with 4000000000000001 -> ticket R2G298A6
+[2026-12-07T16:20:51.511Z] P1 bought Painel Show with 4000000000000004 -> ticket UGEJ1DMB
+[2026-12-07T16:20:55.503Z] ticket R2G298A6 is confirmed
+[2026-12-07T16:20:56.205Z] $PSQL "select t.status, checked_in_at is not null, t.price_cents from tickets t join events e on e.id=t.event_id where e.name='Painel Show'"
+confirmed|f|10000
+pending|f|15000
+confirmed|f|15000
+[2026-12-07T16:20:56.343Z] D03 R12 over rows (event status=published, capacity=3): 2, 1, 0, 0, R$ 250,00, 0
+[2026-12-07T16:20:56.343Z] D03 read 4.7 s after K3 purchase response
+[2026-12-07T16:20:56.371Z] D03 dashboard reads: 2, 1, 0, 0, R$ 250,00, 0 | labels: Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados | 'Painel' heading count 1 | expected 2, 1, 0, 0, R$ 250,00, 0 -> MATCH
+[2026-12-07T16:20:56.371Z] ===== D04
+[2026-12-07T16:20:56.515Z] $PSQL "update tickets set checked_in_at=now() where code='CET1B55A'"
+UPDATE 1
+[2026-12-07T16:20:57.219Z] $PSQL "select t.status, checked_in_at is not null, t.price_cents from tickets t join events e on e.id=t.event_id where e.name='Painel Show'"
+pending|f|15000
+confirmed|f|15000
+confirmed|t|10000
+[2026-12-07T16:20:57.353Z] D04 R12 over rows (event status=published, capacity=3): 2, 1, 1, 0, R$ 250,00, 0
+[2026-12-07T16:20:57.389Z] D04 dashboard reads: 2, 1, 1, 0, R$ 250,00, 0 | labels: Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados | 'Painel' heading count 1 | expected 2, 1, 1, 0, R$ 250,00, 0 -> MATCH
+[2026-12-07T16:20:57.389Z] ===== D05
+[2026-12-07T16:21:30.165Z] ticket UGEJ1DMB is declined
+[2026-12-07T16:21:30.166Z] K3 declined 38.8 s after its purchase
+[2026-12-07T16:21:30.884Z] $PSQL "select t.status, checked_in_at is not null, t.price_cents from tickets t join events e on e.id=t.event_id where e.name='Painel Show'"
+confirmed|f|15000
+confirmed|t|10000
+declined|f|15000
+[2026-12-07T16:21:31.032Z] D05 R12 over rows (event status=published, capacity=3): 2, 0, 1, 1, R$ 250,00, 0
+[2026-12-07T16:21:31.071Z] D05 dashboard reads: 2, 0, 1, 1, R$ 250,00, 0 | labels: Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados | 'Painel' heading count 1 | expected 2, 0, 1, 1, R$ 250,00, 0 -> MATCH
+[2026-12-07T16:21:31.071Z] ===== D06
+[2026-12-07T16:21:31.212Z] $PSQL "update events set status='cancelled' where name='Painel Show'"
+UPDATE 1
+[2026-12-07T16:21:31.361Z] $PSQL "update tickets set status='refunded' where code in ('CET1B55A','R2G298A6')"
+UPDATE 2
+[2026-12-07T16:21:32.082Z] $PSQL "select t.status, checked_in_at is not null, t.price_cents from tickets t join events e on e.id=t.event_id where e.name='Painel Show'"
+declined|f|15000
+refunded|t|10000
+refunded|f|15000
+[2026-12-07T16:21:32.226Z] D06 R12 over rows (event status=cancelled, capacity=3): 0, 0, 0, 0, R$ 0,00, 2
+[2026-12-07T16:21:32.254Z] D06 dashboard reads: 0, 0, 0, 0, R$ 0,00, 2 | labels: Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita, Estornados | 'Painel' heading count 1 | expected 0, 0, 0, 0, R$ 0,00, 2 -> MATCH
+[2026-12-07T16:21:32.254Z] ===== D07
+[2026-12-07T16:21:32.913Z] logged in organizador.b@catraca.test, at http://localhost:3000/
+[2026-12-07T16:21:34.454Z] D07 B at http://localhost:3000/organizador/eventos/evt_71Olu1nJrr-SWrQT page text: CatracaÁrea do organizadorSairEvento não encontrado
+[2026-12-07T16:21:34.455Z] D07 'Painel' in text: false; 'Painel Show' in text: false; dashboard testid elements: 0; 'R$' in text: false
+[2026-12-07T16:21:34.483Z] ===== D08
+[2026-12-07T16:21:35.132Z] logged in participante@catraca.test, at http://localhost:3000/
+[2026-12-07T16:21:35.193Z] REPLAY with organizer B:
+$ curl "-s" "-i" "-X" "GET" "http://localhost:3000/_serverFn/e72d332e7132eb61c29fcab558207096ed76daece5fe4a992ccaa5df00481c44?payload=%7B%22t%22%3A%7B%22t%22%3A10%2C%22i%22%3A0%2C%22p%22%3A%7B%22k%22%3A%5B%22data%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A10%2C%22i%22%3A1%2C%22p%22%3A%7B%22k%22%3A%5B%22eventId%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A1%2C%22s%22%3A%22evt_71Olu1nJrr-SWrQT%22%7D%5D%7D%2C%22o%22%3A0%7D%5D%7D%2C%22o%22%3A0%7D%2C%22f%22%3A127%2C%22m%22%3A%5B%5D%7D" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "host: localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_71Olu1nJrr-SWrQT" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "-H" "cookie: catraca_session=GJew_BiD..."
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 16:21:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["error"],"v":[{"t":10,"i":1,"p":{"k":["isNotFound"],"v":[{"t":2,"s":2}]},"o":0}]},"o":0}
+[2026-12-07T16:21:35.193Z] organizer B: HTTP 200, dashboard fields present: false
+[2026-12-07T16:21:35.201Z] REPLAY with seed participant:
+$ curl "-s" "-i" "-X" "GET" "http://localhost:3000/_serverFn/e72d332e7132eb61c29fcab558207096ed76daece5fe4a992ccaa5df00481c44?payload=%7B%22t%22%3A%7B%22t%22%3A10%2C%22i%22%3A0%2C%22p%22%3A%7B%22k%22%3A%5B%22data%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A10%2C%22i%22%3A1%2C%22p%22%3A%7B%22k%22%3A%5B%22eventId%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A1%2C%22s%22%3A%22evt_71Olu1nJrr-SWrQT%22%7D%5D%7D%2C%22o%22%3A0%7D%5D%7D%2C%22o%22%3A0%7D%2C%22f%22%3A127%2C%22m%22%3A%5B%5D%7D" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "host: localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_71Olu1nJrr-SWrQT" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "-H" "cookie: catraca_session=OWkGPkMc..."
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+Date: Mon, 07 Dec 2026 16:21:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"href":"/","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T16:21:35.201Z] seed participant: HTTP 200, dashboard fields present: false
+[2026-12-07T16:21:35.208Z] REPLAY with no cookie:
+$ curl "-s" "-i" "-X" "GET" "http://localhost:3000/_serverFn/e72d332e7132eb61c29fcab558207096ed76daece5fe4a992ccaa5df00481c44?payload=%7B%22t%22%3A%7B%22t%22%3A10%2C%22i%22%3A0%2C%22p%22%3A%7B%22k%22%3A%5B%22data%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A10%2C%22i%22%3A1%2C%22p%22%3A%7B%22k%22%3A%5B%22eventId%22%5D%2C%22v%22%3A%5B%7B%22t%22%3A1%2C%22s%22%3A%22evt_71Olu1nJrr-SWrQT%22%7D%5D%7D%2C%22o%22%3A0%7D%5D%7D%2C%22o%22%3A0%7D%2C%22f%22%3A127%2C%22m%22%3A%5B%5D%7D" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "host: localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_71Olu1nJrr-SWrQT" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+Date: Mon, 07 Dec 2026 16:21:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"href":"/entrar","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T16:21:35.208Z] no cookie: HTTP 200, dashboard fields present: false
+[2026-12-07T16:21:35.217Z] CONTROL replay with organizer A's own cookie:
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 16:21:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["confirmed","pending","checkIns","refunded","revenueCents","availableSeats"],"v":[{"t":0,"s":0},{"t":0,"s":0},{"t":0,"s":0},{"t":0,"s":2},{"t":0,"s":0},{"t":0,"s":0}]},"o":0}]},"o":0}
+[2026-12-07T16:21:35.217Z] RESULTS {"D01":true,"D02":true,"D03":true,"D09":[true,true,true,true],"D04":true,"D05":true,"D06":true,"D07":true,"D08":false}
