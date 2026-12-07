@@ -1,0 +1,103 @@
+---
+description: "Task list for F05 Check-in"
+---
+
+# Tasks: F05 Check-in
+
+**Input**: Design documents from `/specs/005-check-in/`
+
+**Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/interfaces.md](contracts/interfaces.md), [quickstart.md](quickstart.md), [contract.md](contract.md)
+
+**Tests**: included (constitution: automated tests in the gates; plan asks for tests first). One new
+test file, `tests/checkin.test.ts` (no existing test covers check-in). Ownership is locked by
+`tests/events.test.ts::ownership` (`requireEventOwner`) and not re-asserted; the wiring of the guard
+in `checkInFn` is checked by the evaluator (contract K08). Every task touching tests carries a
+declaration line.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files, no dependency on an incomplete task)
+- **[Story]**: user story of spec.md (US1, US2)
+
+## Rules for the implementer
+
+- Work in the git worktree of branch `005-check-in` created by the coordinator. Commit after each
+  phase, staging explicit paths, with messages in PT-BR. Do not edit anything under `specs/` except
+  ticking tasks and adding notes here. Do not push.
+- Wave 4 runs F04 to F07 in parallel worktrees. Touch only the files listed in plan.md "Project
+  Structure"; in particular do not edit the management page, `events.server.ts`,
+  `purchases.server.ts`, `tickets.server.ts`, `src/lib/format.ts`, `README.md`, `docs/state.json` or
+  the other `event-sections` components.
+- Public signatures, texts and test ids are fixed in
+  [contracts/interfaces.md](contracts/interfaces.md); tests and code follow them exactly.
+- F01 to F03 conventions still apply (see "Notes from implementation" in
+  [F03 tasks.md](../003-storefront-purchase-gateway/tasks.md)): server function validator
+  `.validator(...)`, mutations through `useServerFn`, `*.server.ts` never imported by components or
+  route files (only `import type`), scoped test runs on a throwaway `postgres:17-alpine` plus the
+  `catraca-gates-app` image with `src`, `tests`, `drizzle` and `scripts` mounted (on Git Bash prefix
+  `MSYS_NO_PATHCONV=1`). No route is added, so `src/routeTree.gen.ts` must stay unchanged.
+- Use current TanStack Start APIs; when unsure read `node_modules/@tanstack/*/skills/` (not memory).
+- Interface text in PT-BR, code and comments in English. No new dependency, no schema change.
+- **Serial lock for heavy processes**: `./scripts/gates.sh`, `./scripts/up.sh` (until the matching
+  `./scripts/down.sh`) and any image build use fixed Compose project names, image tags and port 3000
+  shared by the four worktrees. Wrap each such run in the wave lock:
+  `until mkdir "$HOME/.catraca-wave4.lock" 2>/dev/null; do sleep 15; done` before, and
+  `rmdir "$HOME/.catraca-wave4.lock"` after (also on failure). Scoped `docker run` test runs with an
+  unnamed throwaway Postgres do not need the lock.
+- The product runs only through `./scripts/up.sh`; every task that brings it up ends with
+  `./scripts/down.sh`.
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm the worktree is on branch `005-check-in` and `./scripts/gates.sh` (under the wave lock) exits 0 before any change; record file and test counts in the notes
+
+---
+
+## Phase 2: User Story 1 - Organizer checks a ticket in at the door (Priority: P1) 🎯 MVP
+
+**Goal**: the R10 message for any code, check-in recorded once.
+
+**Independent Test**: contract items K01 to K06.
+
+- [ ] T002 [US1] `tests/checkin.test.ts`, describe `checkIn`. Test: new, because distinct contract (R10 order; no existing test covers check-in). One `it.each` table over the precedence cases, each row with its own setup through direct inserts (event of organizer A, tickets with given status and `checked_in_at`) and a literal expected result: unknown code `ZZZZZZZZ` gives `invalid_ticket`; confirmed code of another event gives `invalid_ticket`; cancelled event with a confirmed-then-refunded ticket of its own gives `event_cancelled`; cancelled event with a code of another event gives `invalid_ticket`; `pending` gives `not_confirmed`; `declined` gives `not_confirmed`; confirmed with `checked_in_at` set gives `already_used`; confirmed not checked in gives `admitted`. A second `it`: after `admitted` with injected `now`, the row has `status = 'confirmed'` and `checked_in_at` equal to `now`, and a second `checkIn` gives `already_used` and leaves `checked_in_at` unchanged (data-model.md `tickets.checked_in_at`). Write them, see them fail
+- [ ] T003 [US1] Create `src/domain/checkin.server.ts` with `CheckInResult` and `checkIn` per research R1 and data-model.md (`tickets.checked_in_at`, `tickets.status` not written); T002 green
+- [ ] T004 [US1] `tests/checkin.test.ts`, describe `concurrency`. Test: new, because required by FR-003 (exactly once under simultaneous attempts). One `it.each` over rounds 1 to 3: a confirmed ticket; 10 `checkIn` calls with its code through `Promise.all`; literal counts: 1 `admitted`, 9 `already_used`. Locks code from T003, so it may pass on first run; record a sensitivity check in the notes (temporarily drop `for update`, see it fail, revert)
+- [ ] T005 [US1] Create `src/domain/checkin.functions.ts` with `checkInFn` per contracts/interfaces.md and research R2, R3 (POST, `organizerMiddleware`, validator `{ eventId: string, code: string }`, `requireEventOwner(context.user, eventId)` first, then `checkIn(eventId, code.trim().toUpperCase())`, returns `{ result }`). Test: none, because the guard is locked by `tests/events.test.ts::ownership` and the wiring is checked by contract K08
+- [ ] T006 [US1] Fill `src/components/event-sections/CheckInSection.tsx` per research R4 and contracts/interfaces.md (heading, field, button, result element and the five messages; `useServerFn(checkInFn)`; clear the field and `router.invalidate()` after each answer; field shown in every event state). Test: none, because display-only, checked by contract K01 to K06
+
+**Checkpoint**: T002 and T004 green; section works on the stack.
+
+---
+
+## Phase 3: User Story 2 - Only the owner checks in (Priority: P1)
+
+**Goal**: non-owners cannot reach the field nor check in.
+
+**Independent Test**: contract items K07 and K08.
+
+- [ ] T007 [US2] On the stack (under the wave lock, ending with `./scripts/down.sh`): as organizer B open organizer A's management URL and confirm no `Check-in` heading; replay the `checkInFn` request captured as A (same body, `Origin` and headers) with B's session cookie, then with a participant's, then with none; each is refused (`404` or error) and the ticket's `checked_in_at` is unchanged. Record the commands and answers in the notes; fix what fails. Test: none, because the guard is locked by `tests/events.test.ts::ownership`
+
+**Checkpoint**: K07 and K08 pass on the stack.
+
+---
+
+## Phase 4: Polish & Cross-Cutting Concerns
+
+- [ ] T008 Under the wave lock: `./scripts/up.sh`, run [quickstart.md](quickstart.md) steps 1 to 4 (browser if available, otherwise curl through the real server functions with a session from `loginFn`, as F03 T024 did), then remove the rows the steps created and `./scripts/down.sh`. Done when every expected message was observed; fix what fails
+- [ ] T009 Run `./scripts/gates.sh` once (under the wave lock) and report: files changed and the output of lint, typecheck and tests. Do not push, do not write an evaluation report, do not merge, do not edit `docs/state.json`: the coordinator does those
+
+---
+
+## Dependencies & Execution Order
+
+- T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009.
+- `tests/checkin.test.ts` is edited by T002 and T004, so they are not [P].
+
+## Implementation Strategy
+
+MVP is US1. US2 proves the guard on the stack. After T009 the feature goes to the independent
+evaluator with [contract.md](contract.md); failed items come back as new tasks appended here.
+
+## Notes from implementation
+
+(The implementer records here anything that deviates from the design documents.)
