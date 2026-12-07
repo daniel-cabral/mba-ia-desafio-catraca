@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { db } from "../src/db/client.server";
-import { partnerKeys } from "../src/db/schema";
+import { events, partnerKeys, tickets, users } from "../src/db/schema";
 import { newId } from "../src/domain/ids";
 import {
 	handleGetTicket,
@@ -67,5 +67,62 @@ describe("partner API key", () => {
 			new Request(`${url}/events`, { headers: { "X-Api-Key": "pk_test" } }),
 		);
 		expect(response.status).toBe(200);
+	});
+});
+
+describe("handleListEvents", () => {
+	it("lists published events with the partner shape and the free seats", async () => {
+		await db
+			.insert(partnerKeys)
+			.values({ id: newId("pk"), name: "Test", key: "pk_test" });
+		const organizerId = newId("usr");
+		await db.insert(users).values({
+			id: organizerId,
+			name: "Organizer",
+			email: "org@example.com",
+			passwordHash: "x",
+			role: "organizer",
+		});
+		const base = {
+			organizerId,
+			location: "Teatro Central",
+			capacity: 2,
+			priceCents: 10000,
+			startsAt: new Date("2027-01-10T00:00:00.000Z"),
+		};
+		const published = newId("evt");
+		await db
+			.insert(events)
+			.values({ ...base, id: published, name: "Publicado", status: "published" });
+		await db
+			.insert(events)
+			.values({ ...base, id: newId("evt"), name: "Rascunho", status: "draft" });
+		await db.insert(tickets).values({
+			id: newId("tkt"),
+			eventId: published,
+			code: "ABCD1234",
+			channel: "partner",
+			participantId: null,
+			buyerEmail: "buyer@example.com",
+			priceCents: 10000,
+			status: "pending",
+		});
+
+		const response = await handleListEvents(
+			new Request("http://localhost/api/partner/events", {
+				headers: { "X-Api-Key": "pk_test" },
+			}),
+		);
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toStrictEqual([
+			{
+				id: published,
+				name: "Publicado",
+				startsAt: "2027-01-09T21:00:00-03:00",
+				priceCents: 10000,
+				availableSeats: 1,
+			},
+		]);
 	});
 });

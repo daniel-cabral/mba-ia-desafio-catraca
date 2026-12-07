@@ -1,6 +1,8 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/client.server";
 import { partnerKeys } from "../db/schema";
+import { toIsoWithOffset } from "../lib/format";
+import { listEventsOnSale } from "./purchases.server";
 
 function jsonError(status: number, code: string): Response {
 	return Response.json({ error: code }, { status });
@@ -21,7 +23,16 @@ export async function handleListEvents(request: Request): Promise<Response> {
 	if (!(await authenticatePartner(request))) {
 		return jsonError(401, "unauthorized");
 	}
-	return Response.json([]);
+	const onSale = await listEventsOnSale();
+	return Response.json(
+		onSale.map((event) => ({
+			id: event.id,
+			name: event.name,
+			startsAt: toIsoWithOffset(event.startsAt),
+			priceCents: event.priceCents,
+			availableSeats: event.availableSeats,
+		})),
+	);
 }
 
 export async function handlePurchase(
