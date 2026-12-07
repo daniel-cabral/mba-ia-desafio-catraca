@@ -1,10 +1,13 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "../src/db/client.server";
 import { events, tickets, users } from "../src/db/schema";
 import { signUp } from "../src/domain/accounts.server";
 import { newId } from "../src/domain/ids";
-import { listEventsOnSale } from "../src/domain/purchases.server";
+import {
+	listEventsOnSale,
+	purchaseTicket,
+} from "../src/domain/purchases.server";
 
 async function makeUser(
 	email: string,
@@ -90,4 +93,130 @@ describe("listEventsOnSale", () => {
 		expect(result[0]).toMatchObject({ priceCents: 5000, availableSeats: 1 });
 		expect(result[1]).toMatchObject({ priceCents: 2000, availableSeats: 8 });
 	});
+});
+
+describe("purchaseTicket", () => {
+	it("creates pending tickets from the locked event row and refuses past capacity", async () => {
+		const organizerId = await makeUser("org@example.com", "organizer");
+		const participantId = await makeUser("buyer@example.com", "participant");
+		const eventId = await makeEvent(organizerId, {
+			status: "published",
+			capacity: 2,
+			priceCents: 10000,
+		});
+		const now = new Date("2030-01-01T12:00:00.000Z");
+
+		const first = await purchaseTicket(
+			{
+				eventId,
+				cardNumber: "4000000000000001",
+				buyer: {
+					channel: "storefront",
+					participantId,
+					email: "buyer@example.com",
+				},
+			},
+			now,
+		);
+
+		expect(first.ok).toBe(true);
+		if (!first.ok) return;
+		expect(first.ticket).toMatchObject({ eventId, status: "pending" });
+		expect(first.ticket.code).toMatch(/^[A-Z0-9]{8}$/);
+		const [firstRow] = await db
+			.select()
+			.from(tickets)
+			.where(eq(tickets.id, first.ticket.id));
+		expect(firstRow).toMatchObject({
+			channel: "storefront",
+			participantId,
+			buyerEmail: "buyer@example.com",
+			priceCents: 10000,
+			status: "pending",
+			gatewayOutcome: "approved",
+		});
+		const firstDelay = firstRow.gatewayDueAt
+			? firstRow.gatewayDueAt.getTime() - now.getTime()
+			: Number.NaN;
+		expect(firstDelay).toBeGreaterThanOrEqual(2000);
+		expect(firstDelay).toBeLessThanOrEqual(4500);
+		const dump = await db.execute<{ row: string }>(
+			sql`select row_to_json(t)::text as row from tickets t where t.id = ${first.ticket.id}`,
+		);
+		expect(dump.rows[0].row).not.toMatch(/\d{16}/);
+
+		await db.update(events).set({ priceCents: 15000 }).where(eq(events.id, eventId));
+		const second = await purchaseTicket(
+			{
+				eventId,
+				cardNumber: "4000000000000004",
+				buyer: { channel: "partner", email: "partner@example.com" },
+			},
+			now,
+		);
+
+		expect(second.ok).toBe(true);
+		if (!second.ok) return;
+		const [secondRow] = await db
+			.select()
+			.from(tickets)
+			.where(eq(tickets.id, second.ticket.id));
+		expect(secondRow).toMatchObject({
+			channel: "partner",
+			participantId: null,
+			buyerEmail: "partner@example.com",
+			priceCents: 15000,
+			gatewayOutcome: "declined",
+		});
+		const secondDelay = secondRow.gatewayDueAt
+			? secondRow.gatewayDueAt.getTime() - now.getTime()
+			: Number.NaN;
+		expect(secondDelay).toBeGreaterThanOrEqual(30000);
+		expect(secondDelay).toBeLessThanOrEqual(39500);
+		const [unchanged] = await db
+			.select()
+			.from(tickets)
+			.where(eq(tickets.id, first.ticket.id));
+		expect(unchanged.priceCents).toBe(10000);
+
+		const third = await purchaseTicket({
+			eventId,
+			cardNumber: "4000000000000001",
+			buyer: { channel: "partner", email: "late@example.com" },
+		});
+
+		expect(third).toEqual({ ok: false, error: "sold_out" });
+		const all = await db.select().from(tickets).where(eq(tickets.eventId, eventId));
+		expect(all).toHaveLength(2);
+	});
+
+	it.each([
+		["short card on a missing event", "123", "partner@example.com", "missing", "invalid_request"],
+		["malformed partner e-mail", "4000000000000001", "not-an-email", "published", "invalid_request"],
+		["missing event", "4000000000000001", "partner@example.com", "missing", "event_not_available"],
+		["draft event", "4000000000000001", "partner@example.com", "draft", "event_not_available"],
+		["cancelled event", "4000000000000001", "partner@example.com", "cancelled", "event_not_available"],
+	] as const)(
+		"refuses in contract order: %s",
+		async (_label, cardNumber, email, target, expected) => {
+			const organizerId = await makeUser("org@example.com", "organizer");
+			const eventId =
+				target === "missing"
+					? "evt_missing"
+					: await makeEvent(organizerId, {
+							status: target,
+							capacity: 5,
+							priceCents: 1000,
+						});
+
+			const result = await purchaseTicket({
+				eventId,
+				cardNumber,
+				buyer: { channel: "partner", email },
+			});
+
+			expect(result).toEqual({ ok: false, error: expected });
+			expect(await db.select().from(tickets)).toHaveLength(0);
+		},
+	);
 });

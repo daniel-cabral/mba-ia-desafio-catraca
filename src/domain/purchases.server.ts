@@ -1,6 +1,10 @@
+import { randomInt } from "node:crypto";
 import { asc, count, eq, sql } from "drizzle-orm";
 import { db } from "../db/client.server";
 import { events, tickets } from "../db/schema";
+import { occupiedSeats } from "./events.server";
+import { isValidCardNumber, simulateGateway } from "./gateway";
+import { newId } from "./ids";
 
 export type TicketStatus =
 	| "pending"
@@ -61,4 +65,82 @@ export async function listEventsOnSale(): Promise<EventOnSale[]> {
 		...event,
 		availableSeats: capacity - occupied,
 	}));
+}
+
+const CODE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CODE_ATTEMPTS = 3;
+
+function newTicketCode(): string {
+	let code = "";
+	for (let i = 0; i < 8; i++)
+		code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+	return code;
+}
+
+// Drizzle may wrap the driver error, so look at the cause as well.
+function isCodeCollision(error: unknown): boolean {
+	const candidates = [error, (error as { cause?: unknown } | null)?.cause];
+	return candidates.some((candidate) => {
+		const pgError = candidate as {
+			code?: string;
+			constraint?: string;
+		} | null;
+		return (
+			pgError?.code === "23505" && pgError.constraint === "tickets_code_unique"
+		);
+	});
+}
+
+export async function purchaseTicket(
+	input: { eventId: string; cardNumber: string; buyer: Buyer },
+	now: Date = new Date(),
+): Promise<
+	{ ok: true; ticket: PurchasedTicket } | { ok: false; error: PurchaseError }
+> {
+	const { eventId, cardNumber, buyer } = input;
+	if (
+		!isValidCardNumber(cardNumber) ||
+		(buyer.channel === "partner" && !EMAIL_FORMAT.test(buyer.email))
+	)
+		return { ok: false, error: "invalid_request" };
+	const { outcome, delayMs } = simulateGateway(cardNumber);
+
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await db.transaction(async (tx) => {
+				// The event row is the seat mutex shared with updateEvent (research R1).
+				const [event] = await tx
+					.select()
+					.from(events)
+					.where(eq(events.id, eventId))
+					.for("update");
+				if (!event || event.status !== "published")
+					return { ok: false, error: "event_not_available" } as const;
+				if ((await occupiedSeats(tx, eventId)) >= event.capacity)
+					return { ok: false, error: "sold_out" } as const;
+				const [ticket] = await tx
+					.insert(tickets)
+					.values({
+						id: newId("tkt"),
+						eventId,
+						code: newTicketCode(),
+						channel: buyer.channel,
+						participantId:
+							buyer.channel === "storefront" ? buyer.participantId : null,
+						buyerEmail: buyer.email,
+						priceCents: event.priceCents,
+						gatewayOutcome: outcome,
+						gatewayDueAt: new Date(now.getTime() + delayMs),
+					})
+					.returning({ id: tickets.id, code: tickets.code });
+				return {
+					ok: true,
+					ticket: { ...ticket, eventId, status: "pending" },
+				} as const;
+			});
+		} catch (error) {
+			if (attempt >= CODE_ATTEMPTS || !isCodeCollision(error)) throw error;
+		}
+	}
 }
