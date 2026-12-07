@@ -52,7 +52,7 @@ carries a declaration line.
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the worktree is on branch `007-dashboard` and `./scripts/gates.sh` (under the wave lock) exits 0 before any change; record file and test counts in the notes
+- [x] T001 Confirm the worktree is on branch `007-dashboard` and `./scripts/gates.sh` (under the wave lock) exits 0 before any change; record file and test counts in the notes
 
 ---
 
@@ -100,3 +100,5 @@ evaluator with [contract.md](contract.md); failed items come back as new tasks a
 ## Notes from implementation
 
 (The implementer records here anything that deviates from the design documents.)
+
+- T001 baseline (branch `007-dashboard`, before any change): `./scripts/gates.sh` under lock exit 0. Lint: 34 files, no fixes. Typecheck: clean. Tests: 7 files, 100 tests passed.
