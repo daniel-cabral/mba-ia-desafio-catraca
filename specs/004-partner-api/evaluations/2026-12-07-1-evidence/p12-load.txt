@@ -1,0 +1,20 @@
+Mon Dec  7 13:36:14 -03 2026
+ Container catraca-app-run-1323dc20aa58 Creating 
+ Container catraca-app-run-1323dc20aa58 Created 
+burst 1: 202=5 409=195 other=0 PASS
+burst 2: 202=5 409=195 other=0 PASS
+burst 3: 202=5 409=195 other=0 PASS
+burst 4: 202=5 409=195 other=0 PASS
+burst 5: 202=5 409=195 other=0 PASS
+spread 6: 202=20 409=30 confirmed=20/20 slowest=3570 ms PASS
+spread 1: 202=20 409=30 confirmed=20/20 slowest=4545 ms PASS
+spread 2: 202=20 409=30 confirmed=20/20 slowest=4414 ms PASS
+spread 3: 202=20 409=30 confirmed=20/20 slowest=4248 ms PASS
+spread 4: 202=20 409=30 confirmed=20/20 slowest=4130 ms PASS
+spread 5: 202=20 409=30 confirmed=20/20 slowest=4198 ms PASS
+spread 7: 202=20 409=30 confirmed=20/20 slowest=3945 ms PASS
+spread 8: 202=20 409=30 confirmed=20/20 slowest=3825 ms PASS
+spread 10: 202=20 409=30 confirmed=20/20 slowest=3491 ms PASS
+spread 9: 202=20 409=30 confirmed=20/20 slowest=3918 ms PASS
+exit 0
+Mon Dec  7 13:36:26 -03 2026

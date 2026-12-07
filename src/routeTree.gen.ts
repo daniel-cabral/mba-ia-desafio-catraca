@@ -16,9 +16,12 @@ import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as MeusIngressosRouteImport } from './routes/meus-ingressos'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as OrganizerOrganizadorIndexRouteImport } from './routes/_organizer/organizador.index'
+import { Route as ApiPartnerEventsRouteImport } from './routes/api/partner/events'
 import { Route as OrganizerOrganizadorEventosIndexRouteImport } from './routes/_organizer/organizador.eventos.index'
 import { Route as OrganizerOrganizadorEventosEventIdRouteImport } from './routes/_organizer/organizador.eventos.$eventId'
 import { Route as OrganizerOrganizadorEventosNovoRouteImport } from './routes/_organizer/organizador.eventos.novo'
+import { Route as ApiPartnerTicketsTicketIdRouteImport } from './routes/api/partner/tickets/$ticketId'
+import { Route as ApiPartnerEventsEventIdPurchasesRouteImport } from './routes/api/partner/events/$eventId/purchases'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -55,6 +58,11 @@ const OrganizerOrganizadorIndexRoute =
     path: '/organizador/',
     getParentRoute: () => OrganizerRoute,
   } as any)
+const ApiPartnerEventsRoute = ApiPartnerEventsRouteImport.update({
+  id: '/api/partner/events',
+  path: '/api/partner/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrganizerOrganizadorEventosIndexRoute =
   OrganizerOrganizadorEventosIndexRouteImport.update({
     id: '/organizador/eventos/',
@@ -73,6 +81,18 @@ const OrganizerOrganizadorEventosNovoRoute =
     path: '/organizador/eventos/novo',
     getParentRoute: () => OrganizerRoute,
   } as any)
+const ApiPartnerTicketsTicketIdRoute =
+  ApiPartnerTicketsTicketIdRouteImport.update({
+    id: '/api/partner/tickets/$ticketId',
+    path: '/api/partner/tickets/$ticketId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPartnerEventsEventIdPurchasesRoute =
+  ApiPartnerEventsEventIdPurchasesRouteImport.update({
+    id: '/$eventId/purchases',
+    path: '/$eventId/purchases',
+    getParentRoute: () => ApiPartnerEventsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,10 +100,13 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute
   '/meus-ingressos': typeof MeusIngressosRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/partner/events': typeof ApiPartnerEventsRouteWithChildren
   '/organizador/': typeof OrganizerOrganizadorIndexRoute
   '/organizador/eventos/$eventId': typeof OrganizerOrganizadorEventosEventIdRoute
   '/organizador/eventos/novo': typeof OrganizerOrganizadorEventosNovoRoute
+  '/api/partner/tickets/$ticketId': typeof ApiPartnerTicketsTicketIdRoute
   '/organizador/eventos/': typeof OrganizerOrganizadorEventosIndexRoute
+  '/api/partner/events/$eventId/purchases': typeof ApiPartnerEventsEventIdPurchasesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,10 +114,13 @@ export interface FileRoutesByTo {
   '/entrar': typeof EntrarRoute
   '/meus-ingressos': typeof MeusIngressosRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/partner/events': typeof ApiPartnerEventsRouteWithChildren
   '/organizador': typeof OrganizerOrganizadorIndexRoute
   '/organizador/eventos/$eventId': typeof OrganizerOrganizadorEventosEventIdRoute
   '/organizador/eventos/novo': typeof OrganizerOrganizadorEventosNovoRoute
+  '/api/partner/tickets/$ticketId': typeof ApiPartnerTicketsTicketIdRoute
   '/organizador/eventos': typeof OrganizerOrganizadorEventosIndexRoute
+  '/api/partner/events/$eventId/purchases': typeof ApiPartnerEventsEventIdPurchasesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,10 +130,13 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/meus-ingressos': typeof MeusIngressosRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/partner/events': typeof ApiPartnerEventsRouteWithChildren
   '/_organizer/organizador/': typeof OrganizerOrganizadorIndexRoute
   '/_organizer/organizador/eventos/$eventId': typeof OrganizerOrganizadorEventosEventIdRoute
   '/_organizer/organizador/eventos/novo': typeof OrganizerOrganizadorEventosNovoRoute
+  '/api/partner/tickets/$ticketId': typeof ApiPartnerTicketsTicketIdRoute
   '/_organizer/organizador/eventos/': typeof OrganizerOrganizadorEventosIndexRoute
+  '/api/partner/events/$eventId/purchases': typeof ApiPartnerEventsEventIdPurchasesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,10 +146,13 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/meus-ingressos'
     | '/api/health'
+    | '/api/partner/events'
     | '/organizador/'
     | '/organizador/eventos/$eventId'
     | '/organizador/eventos/novo'
+    | '/api/partner/tickets/$ticketId'
     | '/organizador/eventos/'
+    | '/api/partner/events/$eventId/purchases'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,10 +160,13 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/meus-ingressos'
     | '/api/health'
+    | '/api/partner/events'
     | '/organizador'
     | '/organizador/eventos/$eventId'
     | '/organizador/eventos/novo'
+    | '/api/partner/tickets/$ticketId'
     | '/organizador/eventos'
+    | '/api/partner/events/$eventId/purchases'
   id:
     | '__root__'
     | '/'
@@ -140,10 +175,13 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/meus-ingressos'
     | '/api/health'
+    | '/api/partner/events'
     | '/_organizer/organizador/'
     | '/_organizer/organizador/eventos/$eventId'
     | '/_organizer/organizador/eventos/novo'
+    | '/api/partner/tickets/$ticketId'
     | '/_organizer/organizador/eventos/'
+    | '/api/partner/events/$eventId/purchases'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -153,6 +191,8 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   MeusIngressosRoute: typeof MeusIngressosRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiPartnerEventsRoute: typeof ApiPartnerEventsRouteWithChildren
+  ApiPartnerTicketsTicketIdRoute: typeof ApiPartnerTicketsTicketIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,6 +246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerOrganizadorIndexRouteImport
       parentRoute: typeof OrganizerRoute
     }
+    '/api/partner/events': {
+      id: '/api/partner/events'
+      path: '/api/partner/events'
+      fullPath: '/api/partner/events'
+      preLoaderRoute: typeof ApiPartnerEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_organizer/organizador/eventos/': {
       id: '/_organizer/organizador/eventos/'
       path: '/organizador/eventos'
@@ -226,6 +273,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/organizador/eventos/novo'
       preLoaderRoute: typeof OrganizerOrganizadorEventosNovoRouteImport
       parentRoute: typeof OrganizerRoute
+    }
+    '/api/partner/tickets/$ticketId': {
+      id: '/api/partner/tickets/$ticketId'
+      path: '/api/partner/tickets/$ticketId'
+      fullPath: '/api/partner/tickets/$ticketId'
+      preLoaderRoute: typeof ApiPartnerTicketsTicketIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/partner/events/$eventId/purchases': {
+      id: '/api/partner/events/$eventId/purchases'
+      path: '/$eventId/purchases'
+      fullPath: '/api/partner/events/$eventId/purchases'
+      preLoaderRoute: typeof ApiPartnerEventsEventIdPurchasesRouteImport
+      parentRoute: typeof ApiPartnerEventsRoute
     }
   }
 }
@@ -249,6 +310,17 @@ const OrganizerRouteWithChildren = OrganizerRoute._addFileChildren(
   OrganizerRouteChildren,
 )
 
+interface ApiPartnerEventsRouteChildren {
+  ApiPartnerEventsEventIdPurchasesRoute: typeof ApiPartnerEventsEventIdPurchasesRoute
+}
+
+const ApiPartnerEventsRouteChildren: ApiPartnerEventsRouteChildren = {
+  ApiPartnerEventsEventIdPurchasesRoute: ApiPartnerEventsEventIdPurchasesRoute,
+}
+
+const ApiPartnerEventsRouteWithChildren =
+  ApiPartnerEventsRoute._addFileChildren(ApiPartnerEventsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   OrganizerRoute: OrganizerRouteWithChildren,
@@ -256,6 +328,8 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   MeusIngressosRoute: MeusIngressosRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiPartnerEventsRoute: ApiPartnerEventsRouteWithChildren,
+  ApiPartnerTicketsTicketIdRoute: ApiPartnerTicketsTicketIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
