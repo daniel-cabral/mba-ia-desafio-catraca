@@ -12,9 +12,9 @@
       "id": "F02",
       "name": "Organizer events",
       "wave": 2,
-      "status": "pending",
-      "specDir": null,
-      "latestReport": null
+      "status": "completed",
+      "specDir": "specs/002-organizer-events",
+      "latestReport": "specs/002-organizer-events/evaluations/2026-12-06-2.md"
     },
     {
       "id": "F03",
