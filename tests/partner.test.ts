@@ -359,3 +359,61 @@ describe("handleGetTicket", () => {
 		expect(await missing.json()).toStrictEqual({ error: "ticket_not_found" });
 	});
 });
+
+describe("concurrency", () => {
+	it.each([1, 2, 3])(
+		"round %i: 30 simultaneous purchases on capacity 5 give 5 accepted and 25 sold_out",
+		async (_round) => {
+			await db
+				.insert(partnerKeys)
+				.values({ id: newId("pk"), name: "Test", key: "pk_test" });
+			const [organizer] = await db
+				.insert(users)
+				.values({
+					id: newId("usr"),
+					name: "Organizer",
+					email: `org-${newId("usr")}@example.com`,
+					passwordHash: "x",
+					role: "organizer",
+				})
+				.returning({ id: users.id });
+			const eventId = newId("evt");
+			await db.insert(events).values({
+				id: eventId,
+				organizerId: organizer.id,
+				name: "Evento",
+				location: "Teatro Central",
+				capacity: 5,
+				priceCents: 10000,
+				startsAt: new Date("2027-01-10T00:00:00.000Z"),
+				status: "published",
+			});
+
+			const responses = await Promise.all(
+				Array.from({ length: 30 }, (_, i) =>
+					handlePurchase(
+						new Request(
+							`http://localhost/api/partner/events/${eventId}/purchases`,
+							{
+								method: "POST",
+								headers: { "X-Api-Key": "pk_test" },
+								body: JSON.stringify({
+									buyerEmail: `buyer${i}@example.com`,
+									cardNumber: "4000000000000001",
+								}),
+							},
+						),
+						eventId,
+					),
+				),
+			);
+
+			const statuses = responses.map((r) => r.status);
+			expect(statuses.filter((s) => s === 202)).toHaveLength(5);
+			expect(statuses.filter((s) => s === 409)).toHaveLength(25);
+			for (const r of responses.filter((x) => x.status === 409)) {
+				expect(await r.json()).toStrictEqual({ error: "sold_out" });
+			}
+		},
+	);
+});
