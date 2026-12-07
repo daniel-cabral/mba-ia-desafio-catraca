@@ -1,0 +1,92 @@
+Mon Dec  7 13:36:30 -03 2026
+ Image catraca-gates-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 516B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 228B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:24-slim
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 94B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#5 resolve docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 4.04kB done
+#6 DONE 0.0s
+
+#7 [3/6] COPY package.json package-lock.json ./
+#7 CACHED
+
+#8 [4/6] RUN npm ci
+#8 CACHED
+
+#9 [5/6] COPY . .
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] RUN npx vite build
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:adbc3c9df9a073c0d175aad1bcd0cb1751f8aace2c6ea5999fb730ecef9d34e1 0.0s done
+#12 exporting config sha256:000d1097fced448023408ec612d2600a9c798152ce9e929d5c7ee42f1472e8f2 0.0s done
+#12 exporting attestation manifest sha256:01a4c191f9aa2b7e756992bf1e5124f558962480d8a7d3bd3646b00f0ee7b4bf
+#12 exporting attestation manifest sha256:01a4c191f9aa2b7e756992bf1e5124f558962480d8a7d3bd3646b00f0ee7b4bf 0.0s done
+#12 exporting manifest list sha256:2921a43dcdf428e63d5c54f64dd6182bed6f390d0cd7d5933ebcecbd21cfb533 0.0s done
+#12 naming to docker.io/library/catraca-gates-app:latest done
+#12 unpacking to docker.io/library/catraca-gates-app:latest 0.0s done
+#12 DONE 0.2s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image catraca-gates-app Built 
+ Network catraca-gates_default Creating 
+ Network catraca-gates_default Created 
+ Container catraca-gates-db-1 Creating 
+ Container catraca-gates-db-1 Created 
+ Container catraca-gates-db-1 Starting 
+ Container catraca-gates-db-1 Started 
+ Container catraca-gates-db-1 Waiting 
+ Container catraca-gates-db-1 Healthy 
+ Container catraca-gates-gates-run-add29ef2bbd9 Creating 
+ Container catraca-gates-gates-run-add29ef2bbd9 Created 
+==> Lint (biome check)
+Checked 38 files in 17ms. No fixes applied.
+==> Typecheck (tsc --noEmit)
+==> Tests (vitest run)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/app[39m
+
+ [32m✓[39m tests/purchases.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 2274[2mms[22m[39m
+ [32m✓[39m tests/partner.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 1116[2mms[22m[39m
+ [32m✓[39m tests/events.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 1027[2mms[22m[39m
+ [32m✓[39m tests/tickets.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 388[2mms[22m[39m
+ [32m✓[39m tests/auth.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 541[2mms[22m[39m
+ [32m✓[39m tests/accounts.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 336[2mms[22m[39m
+ [32m✓[39m tests/gateway.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 293[2mms[22m[39m
+ [32m✓[39m tests/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 327[2mms[22m[39m
+   [33m[2m✓[22m[39m running the seed twice leaves 2 organizers, 1 participant and 1 partner key[33m 305[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m126 passed[39m[22m[90m (126)[39m
+[2m   Start at [22m 16:36:41
+[2m   Duration [22m 11.89s[2m (tests 57%, setup 33%, import 8%, transform 2%)[22m
+
+[2m    Isolate [22m [33m8 workers spawned[39m[2m · ~96ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~670ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+==> Gates passed
+exit 0
+Mon Dec  7 13:36:58 -03 2026

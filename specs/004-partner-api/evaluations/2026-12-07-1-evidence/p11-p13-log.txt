@@ -1,0 +1,32 @@
+[2026-12-07T16:35:58.206Z] ===== P11 (continuation; contract SQL fixed: status -> t.status)
+[2026-12-07T16:35:58.207Z] Rajada API 1: burst already ran at 16:35:31Z (5 202, 25 409, see log.txt); DB check now (> 10 s after burst)
+[2026-12-07T16:35:58.409Z] $PSQL "select t.status, count(*) from tickets t join events e on e.id=t.event_id where e.name='Rajada API 1' group by t.status"
+confirmed|5
+[2026-12-07T16:35:59.916Z] created event Rajada API 2 (startsAt 2026-12-08T21:00, capacity 5, price 10) id=evt_nPDNCJZkdvdnDG5m published=true
+[2026-12-07T16:35:59.934Z] $ curl -s -w ' %{http_code}\n' -H "X-Api-Key: pk_test_catraca_parceiro" -H "Content-Type: application/json" "http://localhost:3000/api/partner/events"
+[{"id":"evt_0guaW2foRyE5vSHt","name":"Api Show","startsAt":"2026-12-08T21:00:00-03:00","priceCents":10000,"availableSeats":0},{"id":"evt_HH6egafpi36-33gi","name":"Rajada API 1","startsAt":"2026-12-08T21:00:00-03:00","priceCents":1000,"availableSeats":0},{"id":"evt_hLCHb6Mj7F3_Zrnw","name":"Api Edit","startsAt":"2026-12-08T21:00:00-03:00","priceCents":15000,"availableSeats":4},{"id":"evt_huA9-EWqC65O4ZFS","name":"Api Recusa","startsAt":"2026-12-08T21:00:00-03:00","priceCents":10000,"availableSeats":1},{"id":"evt_nPDNCJZkdvdnDG5m","name":"Rajada API 2","startsAt":"2026-12-08T21:00:00-03:00","priceCents":1000,"availableSeats":5}] 200
+[2026-12-07T16:35:59.935Z] Rajada API 2 id from listing: evt_nPDNCJZkdvdnDG5m
+[2026-12-07T16:36:00.134Z] $ seq 30 | xargs -P 30 -I{} curl -s -o /dev/null -w "%{http_code}
+"   -X POST "http://localhost:3000/api/partner/events/evt_nPDNCJZkdvdnDG5m/purchases"   -H "X-Api-Key: pk_test_catraca_parceiro" -H "Content-Type: application/json"   -d '{"buyerEmail":"carga{}@example.com","cardNumber":"4000000000000001"}' | sort | uniq -c
+      5 202
+     25 409
+[2026-12-07T16:36:10.328Z] $PSQL "select t.status, count(*) from tickets t join events e on e.id=t.event_id where e.name='Rajada API 2' group by t.status"
+confirmed|5
+[2026-12-07T16:36:10.328Z] P11 check [{"nm":"Rajada API 1","out":"5 202 / 25 409 (log.txt)","st":"confirmed|5","ok":true},{"nm":"Rajada API 2","E4":"evt_nPDNCJZkdvdnDG5m","out":"5 202\n     25 409","st":"confirmed|5","ok":true}]
+[2026-12-07T16:36:10.328Z] ===== P13
+[2026-12-07T16:36:10.341Z] $ curl -s -D - -o /dev/null "http://localhost:3000/api/partner/events"
+HTTP/1.1 401 
+content-type: application/json
+Date: Mon, 07 Dec 2026 16:36:10 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+[2026-12-07T16:36:10.352Z] $ curl -s -D - -o /dev/null -H "X-Api-Key: pk_test_catraca_parceiro" -H "Content-Type: application/json" "http://localhost:3000/api/partner/tickets/nope"
+HTTP/1.1 404 
+content-type: application/json
+Date: Mon, 07 Dec 2026 16:36:10 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+[2026-12-07T16:36:10.353Z] P13 content types application/json application/json
+[2026-12-07T16:36:10.353Z] RESULTS {"P11":true,"P13":true}

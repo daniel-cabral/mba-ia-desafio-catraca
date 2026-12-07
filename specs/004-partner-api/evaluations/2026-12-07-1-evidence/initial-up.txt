@@ -1,0 +1,440 @@
+ Image catraca-app Building 
+ Image catraca-app Building 
+ Image catraca-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.33kB done
+#1 DONE 0.0s
+
+#2 [setup internal] load build definition from Dockerfile
+#2 transferring dockerfile: 228B done
+#2 DONE 0.1s
+
+#3 [worker internal] load metadata for docker.io/library/node:24-slim
+#3 DONE 0.0s
+
+#4 [setup internal] load .dockerignore
+#4 transferring context: 94B done
+#4 DONE 0.1s
+
+#5 [worker internal] load build context
+#5 DONE 0.0s
+
+#6 [worker 1/6] FROM docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#6 resolve docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#6 resolve docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#6 DONE 0.0s
+
+#5 [app internal] load build context
+#5 transferring context: 363.20kB 0.0s done
+#5 DONE 0.1s
+
+#7 [setup 2/6] WORKDIR /app
+#7 CACHED
+
+#8 [setup 3/6] COPY package.json package-lock.json ./
+#8 CACHED
+
+#9 [setup 4/6] RUN npm ci
+#9 CACHED
+
+#10 [app 5/6] COPY . .
+#10 DONE 0.1s
+
+#11 [setup 6/6] RUN npx vite build
+#11 1.342 vite v8.4.1 building client environment for production...
+#11 1.358 transforming...
+#11 1.650 ✓ 183 modules transformed.
+#11 1.706 rendering chunks...
+#11 1.788 computing gzip size...
+#11 1.793 .output/public/assets/styles-B01O47Az.css                         0.12 kB │ gzip:   0.12 kB
+#11 1.793 .output/public/assets/_organizer-u98pzRIW.js                      0.17 kB │ gzip:   0.16 kB
+#11 1.793 .output/public/assets/organizador.eventos._eventId-DPTfpc5p.js    0.18 kB │ gzip:   0.16 kB
+#11 1.793 .output/public/assets/organizador.index-CoAH7Myf.js               0.31 kB │ gzip:   0.23 kB
+#11 1.793 .output/public/assets/organizador.eventos.novo-iJUDMsXj.js        0.45 kB │ gzip:   0.32 kB
+#11 1.793 .output/public/assets/meus-ingressos-D0O3BbrQ.js                  0.53 kB │ gzip:   0.31 kB
+#11 1.793 .output/public/assets/organizador.eventos.index-DmNrBICQ.js       0.79 kB │ gzip:   0.40 kB
+#11 1.793 .output/public/assets/format-CrHiCIeF.js                          0.79 kB │ gzip:   0.42 kB
+#11 1.793 .output/public/assets/entrar-Jw9XKiIL.js                          0.80 kB │ gzip:   0.45 kB
+#11 1.793 .output/public/assets/cadastro-Ct3vjH6P.js                        0.98 kB │ gzip:   0.51 kB
+#11 1.793 .output/public/assets/EventForm-DKTkN4FX.js                       1.34 kB │ gzip:   0.68 kB
+#11 1.793 .output/public/assets/organizador.eventos._eventId-DD7zbhgv.js    1.70 kB │ gzip:   0.83 kB
+#11 1.793 .output/public/assets/routes-e8knu2nb.js                          1.76 kB │ gzip:   0.90 kB
+#11 1.793 .output/public/assets/index-DhJoPGqd.js                         350.90 kB │ gzip: 113.88 kB
+#11 1.793 
+#11 1.797 ✓ built in 454ms
+#11 1.799 vite v8.4.1 building ssr environment for production...
+#11 1.807 transforming...
+#11 2.045 ✓ 105 modules transformed.
+#11 2.078 rendering chunks...
+#11 2.102 computing gzip size...
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/styles-B01O47Az.css                         0.12 kB │ gzip:  0.12 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/start-COmmreO7.js                           0.12 kB │ gzip:  0.12 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-CeyhLWeJ.js           0.20 kB │ gzip:  0.14 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/organizador.eventos._eventId-CZ1WeM79.js    0.32 kB │ gzip:  0.23 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/_organizer-iauxbmFN.js                      0.33 kB │ gzip:  0.23 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/createServerRpc-DAydqu_B.js                 0.36 kB │ gzip:  0.25 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/organizador.index-DO-J3qsH.js               0.59 kB │ gzip:  0.34 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/organizador.index-DF04aIbF.js               0.79 kB │ gzip:  0.40 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/organizador.eventos.novo-BgDp_sRx.js        0.89 kB │ gzip:  0.47 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/meus-ingressos-B4kp8Bsf.js                  0.90 kB │ gzip:  0.44 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/entrar-Dz5JHfHI.js                          1.36 kB │ gzip:  0.61 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/format-C_H5EoUy.js                          1.37 kB │ gzip:  0.56 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/organizador.eventos.index-Bq8k0EUa.js       1.39 kB │ gzip:  0.57 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/cadastro-BIy_0KiD.js                        1.60 kB │ gzip:  0.68 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/EventForm-BlChVikt.js                       1.97 kB │ gzip:  0.85 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/auth.functions-2fk5K_QY.js                  2.05 kB │ gzip:  0.94 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/purchases.functions-CQi7VlLC.js             2.24 kB │ gzip:  0.82 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-CIIPQMb0.js      2.32 kB │ gzip:  0.62 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/partner.server-BBq3sc0u.js                  2.43 kB │ gzip:  0.94 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/auth.functions-D5peKC4O.js                  2.75 kB │ gzip:  0.92 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/routes-ChcWDzGH.js                          2.96 kB │ gzip:  1.21 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/purchases.server-CpcDV3G6.js                3.55 kB │ gzip:  1.55 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/organizador.eventos._eventId-CwDHPRti.js    3.56 kB │ gzip:  1.19 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/events.functions-BqhW8ea_.js                3.74 kB │ gzip:  1.06 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/events.server-B4V0sFYJ.js                   5.02 kB │ gzip:  1.56 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/auth.server-DalnEkh8.js                     9.19 kB │ gzip:  3.01 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/assets/router-D1kcTJz9.js                         12.54 kB │ gzip:  3.39 kB
+#11 2.106 node_modules/.nitro/vite/services/ssr/index.js                                         103.58 kB │ gzip: 26.70 kB
+#11 2.106 
+#11 2.107 ✓ built in 307ms
+#11 2.109 
+#11 2.118 [nitro] ◐ Building [Nitro] (preset: node-server, compatibility: 2026-12-07)
+#11 2.120 [nitro] ✔ Generated public .output/public
+#11 2.121 vite v8.4.1 building nitro environment for production...
+#11 2.124 `output.codeSplitting.groups[0].name` is a function. Set `output.codeSplitting.groups[0].debugName` so the bundler timing report can identify this group.
+#11 2.130 transforming...
+#11 2.188 ✓ 466 modules transformed.
+#11 2.301 rendering chunks...
+#11 2.353 computing gzip size...
+#11 2.362 .output/server/_ssr/start-COmmreO7.mjs                           0.12 kB │ gzip:   0.11 kB
+#11 2.362 .output/server/_ssr/empty-plugin-adapters-CeyhLWeJ.mjs           0.21 kB │ gzip:   0.15 kB
+#11 2.362 .output/server/_ssr/createServerRpc-DAydqu_B.mjs                 0.36 kB │ gzip:   0.25 kB
+#11 2.362 .output/server/_organizer-iauxbmFN.mjs                           0.45 kB │ gzip:   0.29 kB
+#11 2.362 .output/server/_ssr/organizador.eventos._eventId-CZ1WeM79.mjs    0.46 kB │ gzip:   0.30 kB
+#11 2.362 .output/server/_ssr/organizador.index-DO-J3qsH.mjs               0.75 kB │ gzip:   0.40 kB
+#11 2.362 .output/server/_ssr/organizador.index-DF04aIbF.mjs               0.80 kB │ gzip:   0.42 kB
+#11 2.362 .output/server/_chunks/ssr-renderer.mjs                          0.90 kB │ gzip:   0.48 kB
+#11 2.362 .output/server/_ssr/organizador.eventos.novo-BgDp_sRx.mjs        1.20 kB │ gzip:   0.57 kB
+#11 2.362 .output/server/_ssr/meus-ingressos-B4kp8Bsf.mjs                  1.21 kB │ gzip:   0.52 kB
+#11 2.362 .output/server/_ssr/format-C_H5EoUy.mjs                          1.41 kB │ gzip:   0.59 kB
+#11 2.362 .output/server/_ssr/organizador.eventos.index-Bq8k0EUa.mjs       1.74 kB │ gzip:   0.63 kB
+#11 2.362 .output/server/_ssr/entrar-Dz5JHfHI.mjs                          1.81 kB │ gzip:   0.72 kB
+#11 2.362 .output/server/_runtime.mjs                                      1.98 kB │ gzip:   0.88 kB
+#11 2.362 .output/server/_ssr/auth.functions-2fk5K_QY.mjs                  2.05 kB │ gzip:   0.94 kB
+#11 2.362 .output/server/_ssr/cadastro-BIy_0KiD.mjs                        2.09 kB │ gzip:   0.79 kB
+#11 2.362 .output/server/_libs/ufo.mjs                                     2.20 kB │ gzip:   0.71 kB
+#11 2.362 .output/server/_ssr/purchases.functions-CQi7VlLC.mjs             2.32 kB │ gzip:   0.86 kB
+#11 2.362 .output/server/_ssr/EventForm-BlChVikt.mjs                       2.35 kB │ gzip:   0.96 kB
+#11 2.362 .output/server/_tanstack-start-manifest_v-CIIPQMb0.mjs           2.38 kB │ gzip:   0.66 kB
+#11 2.362 .output/server/_ssr/partner.server-BBq3sc0u.mjs                  2.49 kB │ gzip:   0.98 kB
+#11 2.362 .output/server/_ssr/auth.functions-D5peKC4O.mjs                  2.82 kB │ gzip:   0.97 kB
+#11 2.362 .output/server/_ssr/purchases.server-CpcDV3G6.mjs                3.61 kB │ gzip:   1.58 kB
+#11 2.362 .output/server/_ssr/routes-ChcWDzGH.mjs                          3.64 kB │ gzip:   1.32 kB
+#11 2.362 .output/server/_ssr/events.functions-BqhW8ea_.mjs                3.80 kB │ gzip:   1.11 kB
+#11 2.362 .output/server/_ssr/organizador.eventos._eventId-CwDHPRti.mjs    3.93 kB │ gzip:   1.27 kB
+#11 2.362 .output/server/_ssr/events.server-B4V0sFYJ.mjs                   5.13 kB │ gzip:   1.61 kB
+#11 2.362 .output/server/_ssr/auth.server-DalnEkh8.mjs                     9.29 kB │ gzip:   3.06 kB
+#11 2.362 .output/server/_libs/tanstack__history.mjs                      12.24 kB │ gzip:   3.64 kB
+#11 2.362 .output/server/_ssr/router-D1kcTJz9.mjs                         12.52 kB │ gzip:   3.37 kB
+#11 2.362 .output/server/index.mjs                                        12.83 kB │ gzip:   4.12 kB
+#11 2.362 .output/server/_libs/seroval.mjs                                17.06 kB │ gzip:   4.12 kB
+#11 2.362 .output/server/_libs/h3+rou3+srvx.mjs                           22.49 kB │ gzip:   6.10 kB
+#11 2.362 .output/server/_libs/srvx.mjs                                   31.87 kB │ gzip:   8.68 kB
+#11 2.362 .output/server/_ssr/ssr.mjs                                    101.98 kB │ gzip:  26.61 kB
+#11 2.362 .output/server/_libs/@tanstack/router-core+[...].mjs           113.56 kB │ gzip:  27.24 kB
+#11 2.362 .output/server/_libs/zod.mjs                                   156.40 kB │ gzip:  35.63 kB
+#11 2.362 .output/server/_libs/drizzle-orm.mjs                           327.98 kB │ gzip:  69.75 kB
+#11 2.362 .output/server/_libs/@tanstack/react-router+[...].mjs          740.87 kB │ gzip: 159.03 kB
+#11 2.362 
+#11 2.363 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/index.js" may not be preserved when bundling.
+#11 2.363    ╭─[ node_modules/@tanstack/react-router/dist/esm/index.js:1:1 ]
+#11 2.363    │
+#11 2.363  1 │ "use client";
+#11 2.363    │ ──────┬──────  
+#11 2.363    │       ╰──────── module level directive may not be preserved
+#11 2.363    │ 
+#11 2.363    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.363 ───╯
+#11 2.363 
+#11 2.364 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useRouter.js" may not be preserved when bundling.
+#11 2.364    ╭─[ node_modules/@tanstack/react-router/dist/esm/useRouter.js:1:1 ]
+#11 2.364    │
+#11 2.364  1 │ "use client";
+#11 2.364    │ ──────┬──────  
+#11 2.364    │       ╰──────── module level directive may not be preserved
+#11 2.364    │ 
+#11 2.364    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.364 ───╯
+#11 2.364 
+#11 2.364 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/link.js" may not be preserved when bundling.
+#11 2.364    ╭─[ node_modules/@tanstack/react-router/dist/esm/link.js:1:1 ]
+#11 2.364    │
+#11 2.364  1 │ "use client";
+#11 2.364    │ ──────┬──────  
+#11 2.364    │       ╰──────── module level directive may not be preserved
+#11 2.364    │ 
+#11 2.364    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.364 ───╯
+#11 2.364 
+#11 2.364 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Matches.js" may not be preserved when bundling.
+#11 2.364    ╭─[ node_modules/@tanstack/react-router/dist/esm/Matches.js:1:1 ]
+#11 2.364    │
+#11 2.364  1 │ "use client";
+#11 2.364    │ ──────┬──────  
+#11 2.364    │       ╰──────── module level directive may not be preserved
+#11 2.364    │ 
+#11 2.364    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.364 ───╯
+#11 2.364 
+#11 2.364 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useMatch.js" may not be preserved when bundling.
+#11 2.364    ╭─[ node_modules/@tanstack/react-router/dist/esm/useMatch.js:1:1 ]
+#11 2.364    │
+#11 2.364  1 │ "use client";
+#11 2.364    │ ──────┬──────  
+#11 2.364    │       ╰──────── module level directive may not be preserved
+#11 2.364    │ 
+#11 2.364    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.364 ───╯
+#11 2.364 
+#11 2.364 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Match.js" may not be preserved when bundling.
+#11 2.364    ╭─[ node_modules/@tanstack/react-router/dist/esm/Match.js:1:1 ]
+#11 2.364    │
+#11 2.364  1 │ "use client";
+#11 2.364    │ ──────┬──────  
+#11 2.364    │       ╰──────── module level directive may not be preserved
+#11 2.364    │ 
+#11 2.364    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.364 ───╯
+#11 2.364 
+#11 2.365 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/RouterProvider.js" may not be preserved when bundling.
+#11 2.365    ╭─[ node_modules/@tanstack/react-router/dist/esm/RouterProvider.js:1:1 ]
+#11 2.365    │
+#11 2.365  1 │ "use client";
+#11 2.365    │ ──────┬──────  
+#11 2.365    │       ╰──────── module level directive may not be preserved
+#11 2.365    │ 
+#11 2.365    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.365 ───╯
+#11 2.365 
+#11 2.365 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useBlocker.js" may not be preserved when bundling.
+#11 2.365    ╭─[ node_modules/@tanstack/react-router/dist/esm/useBlocker.js:1:1 ]
+#11 2.365    │
+#11 2.365  1 │ "use client";
+#11 2.365    │ ──────┬──────  
+#11 2.365    │       ╰──────── module level directive may not be preserved
+#11 2.365    │ 
+#11 2.365    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.365 ───╯
+#11 2.365 
+#11 2.365 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useNavigate.js" may not be preserved when bundling.
+#11 2.365    ╭─[ node_modules/@tanstack/react-router/dist/esm/useNavigate.js:1:1 ]
+#11 2.365    │
+#11 2.365  1 │ "use client";
+#11 2.365    │ ──────┬──────  
+#11 2.365    │       ╰──────── module level directive may not be preserved
+#11 2.365    │ 
+#11 2.365    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.365 ───╯
+#11 2.365 
+#11 2.366 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useRouterState.js" may not be preserved when bundling.
+#11 2.366    ╭─[ node_modules/@tanstack/react-router/dist/esm/useRouterState.js:1:1 ]
+#11 2.366    │
+#11 2.366  1 │ "use client";
+#11 2.366    │ ──────┬──────  
+#11 2.366    │       ╰──────── module level directive may not be preserved
+#11 2.366    │ 
+#11 2.366    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.366 ───╯
+#11 2.366 
+#11 2.366 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/useLocation.js" may not be preserved when bundling.
+#11 2.366    ╭─[ node_modules/@tanstack/react-router/dist/esm/useLocation.js:1:1 ]
+#11 2.366    │
+#11 2.366  1 │ "use client";
+#11 2.366    │ ──────┬──────  
+#11 2.366    │       ╰──────── module level directive may not be preserved
+#11 2.366    │ 
+#11 2.366    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.366 ───╯
+#11 2.366 
+#11 2.366 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/ClientOnly.js" may not be preserved when bundling.
+#11 2.366    ╭─[ node_modules/@tanstack/react-router/dist/esm/ClientOnly.js:1:1 ]
+#11 2.366    │
+#11 2.366  1 │ "use client";
+#11 2.366    │ ──────┬──────  
+#11 2.366    │       ╰──────── module level directive may not be preserved
+#11 2.366    │ 
+#11 2.366    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.366 ───╯
+#11 2.366 
+#11 2.366 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/utils.js" may not be preserved when bundling.
+#11 2.366    ╭─[ node_modules/@tanstack/react-router/dist/esm/utils.js:1:1 ]
+#11 2.366    │
+#11 2.366  1 │ "use client";
+#11 2.366    │ ──────┬──────  
+#11 2.366    │       ╰──────── module level directive may not be preserved
+#11 2.366    │ 
+#11 2.366    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.366 ───╯
+#11 2.366 
+#11 2.367 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js" may not be preserved when bundling.
+#11 2.367    ╭─[ node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js:1:1 ]
+#11 2.367    │
+#11 2.367  1 │ "use client";
+#11 2.367    │ ──────┬──────  
+#11 2.367    │       ╰──────── module level directive may not be preserved
+#11 2.367    │ 
+#11 2.367    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.367 ───╯
+#11 2.367 
+#11 2.367 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/HeadContent.js" may not be preserved when bundling.
+#11 2.367    ╭─[ node_modules/@tanstack/react-router/dist/esm/HeadContent.js:1:1 ]
+#11 2.367    │
+#11 2.367  1 │ "use client";
+#11 2.367    │ ──────┬──────  
+#11 2.367    │       ╰──────── module level directive may not be preserved
+#11 2.367    │ 
+#11 2.367    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.367 ───╯
+#11 2.367 
+#11 2.367 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Asset.js" may not be preserved when bundling.
+#11 2.367    ╭─[ node_modules/@tanstack/react-router/dist/esm/Asset.js:1:1 ]
+#11 2.367    │
+#11 2.367  1 │ "use client";
+#11 2.367    │ ──────┬──────  
+#11 2.367    │       ╰──────── module level directive may not be preserved
+#11 2.367    │ 
+#11 2.367    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.367 ───╯
+#11 2.367 
+#11 2.367 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/routerContext.js" may not be preserved when bundling.
+#11 2.367    ╭─[ node_modules/@tanstack/react-router/dist/esm/routerContext.js:1:1 ]
+#11 2.367    │
+#11 2.367  1 │ "use client";
+#11 2.367    │ ──────┬──────  
+#11 2.367    │       ╰──────── module level directive may not be preserved
+#11 2.367    │ 
+#11 2.367    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.367 ───╯
+#11 2.367 
+#11 2.368 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/matchContext.js" may not be preserved when bundling.
+#11 2.368    ╭─[ node_modules/@tanstack/react-router/dist/esm/matchContext.js:1:1 ]
+#11 2.368    │
+#11 2.368  1 │ "use client";
+#11 2.368    │ ──────┬──────  
+#11 2.368    │       ╰──────── module level directive may not be preserved
+#11 2.368    │ 
+#11 2.368    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.368 ───╯
+#11 2.368 
+#11 2.368 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/Transitioner.js" may not be preserved when bundling.
+#11 2.368    ╭─[ node_modules/@tanstack/react-router/dist/esm/Transitioner.js:1:1 ]
+#11 2.368    │
+#11 2.368  1 │ "use client";
+#11 2.368    │ ──────┬──────  
+#11 2.368    │       ╰──────── module level directive may not be preserved
+#11 2.368    │ 
+#11 2.368    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.368 ───╯
+#11 2.368 
+#11 2.368 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "use client" in "node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js" may not be preserved when bundling.
+#11 2.368    ╭─[ node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js:1:1 ]
+#11 2.368    │
+#11 2.368  1 │ "use client";
+#11 2.368    │ ──────┬──────  
+#11 2.368    │       ╰──────── module level directive may not be preserved
+#11 2.368    │ 
+#11 2.368    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+#11 2.368 ───╯
+#11 2.368 
+#11 2.370 ✓ built in 248ms
+#11 2.373 ℹ Generated .output/nitro.json
+#11 2.374 
+#11 2.374 [nitro] ✔ You can preview this build using npx vite preview
+#11 DONE 2.5s
+
+#12 [setup] exporting to image
+#12 exporting layers
+#12 exporting layers 0.5s done
+#12 exporting manifest sha256:6a5316092346624539c997877f87fd122d3ad88370261e73ff695f3098c760b8 0.1s done
+#12 exporting config sha256:9b0476a0b0e046a87059510a6c605f591b80042ea0697ef59e4fbfc04772d3ef 0.1s done
+#12 exporting attestation manifest sha256:0f70b85b4e76b43c8ddd52c2a8207fdae38b44fc003b187d264dc20436a6da4c
+#12 exporting attestation manifest sha256:0f70b85b4e76b43c8ddd52c2a8207fdae38b44fc003b187d264dc20436a6da4c 0.1s done
+#12 exporting manifest list sha256:d81d31ce5592c1879525bf83316ab2181bbca81a31464772b11ff2d7e92f9948
+#12 exporting manifest list sha256:d81d31ce5592c1879525bf83316ab2181bbca81a31464772b11ff2d7e92f9948 0.1s done
+#12 naming to docker.io/library/catraca-app:latest
+#12 naming to docker.io/library/catraca-app:latest 0.0s done
+#12 unpacking to docker.io/library/catraca-app:latest
+#12 unpacking to docker.io/library/catraca-app:latest 0.3s done
+#12 DONE 1.3s
+
+#13 [worker] exporting to image
+#13 exporting layers 0.5s done
+#13 exporting manifest sha256:cb55a3b08d6fdfe3eafa315d75793de569b5e2e7c4fa388ff707dedc933c4fd5 0.1s done
+#13 exporting config sha256:caf03c673796c61cb0548c0a02ed33c395eaab2c53662d4f15ef6f7c8cb10b93 0.1s done
+#13 exporting attestation manifest sha256:aad6671fac4e59b7b143e8cac2847706de0fe79e151d2fd621e853e8e2dc68a3 0.1s done
+#13 exporting manifest list sha256:e6ebe8f8e221e5269e444e149d09d1a20faeac001a0de5fb4f8c38e35050daf1 0.1s done
+#13 naming to docker.io/library/catraca-app:latest 0.0s done
+#13 unpacking to docker.io/library/catraca-app:latest 0.3s done
+#13 DONE 1.3s
+
+#14 [app] exporting to image
+#14 exporting layers 0.5s done
+#14 exporting manifest sha256:835d6bc8c7f766f7e9201e948e7c12651d8402ba22fb988c5b939e9a5ec612d3 0.1s done
+#14 exporting config sha256:40b1fd764116d9d14453347e963a54baa319734545bc5ca6e83543dc01675c55 0.1s done
+#14 exporting attestation manifest sha256:0d29a1e750375d244c3e390b822f76a1ddd69e2f44f89a8d7599bcc06fa1b4c6 0.1s done
+#14 exporting manifest list sha256:f2f48bcf2f9b1879440346c47751296552eaa77647e4ff7affbd4c1aa00674e6 0.1s done
+#14 naming to docker.io/library/catraca-app:latest 0.0s done
+#14 unpacking to docker.io/library/catraca-app:latest 0.3s done
+#14 DONE 1.4s
+
+#15 [worker] resolving provenance for metadata file
+#15 ...
+
+#16 [setup] resolving provenance for metadata file
+#16 DONE 0.1s
+
+#15 [worker] resolving provenance for metadata file
+#15 DONE 0.1s
+
+#17 [app] resolving provenance for metadata file
+#17 DONE 0.0s
+ Image catraca-app Built 
+ Image catraca-app Built 
+ Image catraca-app Built 
+ Network catraca_default Creating 
+ Volume catraca_catraca-data Creating 
+ Volume catraca_catraca-data Created 
+ Network catraca_default Created 
+ Container catraca-db-1 Creating 
+ Container catraca-db-1 Created 
+ Container catraca-setup-1 Creating 
+ Container catraca-setup-1 Created 
+ Container catraca-worker-1 Creating 
+ Container catraca-app-1 Creating 
+ Container catraca-app-1 Created 
+ Container catraca-worker-1 Created 
+ Container catraca-db-1 Starting 
+ Container catraca-db-1 Started 
+ Container catraca-db-1 Waiting 
+ Container catraca-db-1 Healthy 
+ Container catraca-setup-1 Starting 
+ Container catraca-setup-1 Started 
+ Container catraca-setup-1 Waiting 
+ Container catraca-setup-1 Exited 
+ Container catraca-worker-1 Starting 
+ Container catraca-app-1 Starting 
+ Container catraca-worker-1 Started 
+ Container catraca-app-1 Started 
+ Container catraca-setup-1 Waiting 
+ Container catraca-app-1 Waiting 
+ Container catraca-worker-1 Waiting 
+ Container catraca-db-1 Waiting 
+ Container catraca-setup-1 Exited 
+ Container catraca-worker-1 Healthy 
+ Container catraca-db-1 Healthy 
+ Container catraca-app-1 Healthy 
+Catraca is up at http://localhost:3000
+
+real	0m15.839s
+user	0m0.211s
+sys	0m0.242s
