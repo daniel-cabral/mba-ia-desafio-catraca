@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "../src/db/client.server";
 import { events, tickets, users } from "../src/db/schema";
-import { checkIn } from "../src/domain/checkin.server";
+import { checkIn, normalizeCode } from "../src/domain/checkin.server";
 import type { EventStatus } from "../src/domain/events.server";
 import type { TicketStatus } from "../src/domain/purchases.server";
 
@@ -110,6 +110,13 @@ describe("checkIn", () => {
 			code: "ABCD2345",
 			expected: "admitted",
 		},
+		{
+			name: "confirmed and not checked in, code typed lowercase with spaces",
+			eventStatus: "published",
+			ticket: { eventId: "evt_main", status: "confirmed" },
+			code: " abcd2345 ",
+			expected: "admitted",
+		},
 	] as const)("$name gives $expected", async (row) => {
 		await makeEvents(row.eventStatus);
 		if (row.ticket) {
@@ -119,7 +126,7 @@ describe("checkIn", () => {
 				"checkedInAt" in row.ticket ? row.ticket.checkedInAt : null,
 			);
 		}
-		expect(await checkIn("evt_main", row.code)).toBe(row.expected);
+		expect(await checkIn("evt_main", normalizeCode(row.code))).toBe(row.expected);
 	});
 
 	it("records the check-in once and leaves the status alone", async () => {

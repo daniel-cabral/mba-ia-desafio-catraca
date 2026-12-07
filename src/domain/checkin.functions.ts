@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { organizerMiddleware } from "./auth.functions";
-import { checkIn } from "./checkin.server";
+import { checkIn, normalizeCode } from "./checkin.server";
 import { requireEventOwner } from "./events.server";
 
 export const checkInFn = createServerFn({ method: "POST" })
@@ -9,6 +9,6 @@ export const checkInFn = createServerFn({ method: "POST" })
 	.validator(z.object({ eventId: z.string(), code: z.string() }))
 	.handler(async ({ data, context }) => {
 		await requireEventOwner(context.user, data.eventId);
-		const result = await checkIn(data.eventId, data.code.trim().toUpperCase());
+		const result = await checkIn(data.eventId, normalizeCode(data.code));
 		return { result };
 	});

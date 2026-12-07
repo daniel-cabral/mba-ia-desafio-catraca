@@ -9,9 +9,14 @@ export type CheckInResult =
 	| "already_used"
 	| "admitted";
 
+// Codes are typed by hand at the door: case and surrounding spaces are ignored.
+export function normalizeCode(code: string): string {
+	return code.trim().toUpperCase();
+}
+
 // Decides the R10 message in order and records the check-in once. The row lock
 // on the ticket makes a concurrent attempt wait and then read checked_in_at set.
-// `code` is matched exactly; normalization is the server function's job.
+// `code` is matched exactly; callers pass it through `normalizeCode`.
 export async function checkIn(
 	eventId: string,
 	code: string,
