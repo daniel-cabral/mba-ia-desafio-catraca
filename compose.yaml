@@ -46,5 +46,16 @@ services:
       timeout: 3s
       retries: 30
 
+  worker:
+    build: .
+    image: catraca-app
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+    command: npx tsx scripts/worker.ts
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
 volumes:
   catraca-data:
