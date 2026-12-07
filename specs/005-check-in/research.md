@@ -42,5 +42,5 @@ Base APIs from [F01 research](../001-foundation/research.md); ownership and page
   `data-testid="checkin-result"`. The message map lives in the component. After every answer the
   component clears the field and calls `router.invalidate()`. The field stays on a cancelled event.
 - **Rationale**: F02 forbids editing the page; the section is self-contained. `invalidate` reloads the
-  page loader, which gives the sections a new `event` object, so F07's dashboard refreshes (FR-007).
+  page loader; F07 refetches its dashboard on every loader run (FR-007).
   `src/lib/format.ts` is not edited, to keep wave 4 merges apart (F04 edits it).

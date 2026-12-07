@@ -77,7 +77,7 @@ tests/checkin.test.ts                             # NEW
 
 | Risk | Mitigation |
 |---|---|
-| Dashboard (F07) shows stale Check-ins after a check-in | `router.invalidate()` after each answer; F07 refreshes on a new `event` prop (F07 interfaces) |
+| Dashboard (F07) shows stale Check-ins after a check-in | `router.invalidate()` after each answer; F07 refetches whenever the route loader runs again (F07 interfaces) |
 | Check-in races event cancellation (F06) | Accepted: a check-in committed before the cancellation is valid at that moment; after it, the message is `Evento cancelado` |
 
 ## Complexity Tracking

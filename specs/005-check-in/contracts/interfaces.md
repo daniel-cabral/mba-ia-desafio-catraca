@@ -41,5 +41,5 @@ checkInFn({ eventId, code }): Promise<{ result: CheckInResult }>
 
 - F07 counts Check-ins as confirmed tickets with `checked_in_at` not null; F04 reports `checkedIn`
   from the same column.
-- `CheckInSection` calls `router.invalidate()` after each answer, so sections that read data on a new
-  `event` prop refresh.
+- `CheckInSection` calls `router.invalidate()` after each answer, so sections that refetch when the
+  route loader runs again (F07) refresh.
