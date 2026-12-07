@@ -55,7 +55,7 @@ and "changes nothing when the ticket already left the expected status"), ownersh
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the worktree is on branch `006-cancellation` and `./scripts/gates.sh` (under the wave lock) exits 0 before any change; record file and test counts in the notes
+- [x] T001 Confirm the worktree is on branch `006-cancellation` and `./scripts/gates.sh` (under the wave lock) exits 0 before any change; record file and test counts in the notes
 
 ---
 
@@ -119,3 +119,5 @@ tasks appended here.
 ## Notes from implementation
 
 (The implementer records here anything that deviates from the design documents.)
+
+- T001 baseline (branch `006-cancellation`, `./scripts/gates.sh` under lock, exit 0): biome checked 34 files, 0 fixes; tsc clean; vitest 7 test files, 100 tests passed.
