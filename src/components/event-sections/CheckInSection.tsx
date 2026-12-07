@@ -47,9 +47,7 @@ export function CheckInSection({ event }: { event: OrganizerEvent }) {
 					Validar
 				</button>
 			</form>
-			<p role="status" data-testid="checkin-result">
-				{result && MESSAGES[result]}
-			</p>
+			<output data-testid="checkin-result">{result && MESSAGES[result]}</output>
 		</section>
 	);
 }

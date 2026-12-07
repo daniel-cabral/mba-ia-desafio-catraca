@@ -9,9 +9,6 @@ export const checkInFn = createServerFn({ method: "POST" })
 	.validator(z.object({ eventId: z.string(), code: z.string() }))
 	.handler(async ({ data, context }) => {
 		await requireEventOwner(context.user, data.eventId);
-		const result = await checkIn(
-			data.eventId,
-			data.code.trim().toUpperCase(),
-		);
+		const result = await checkIn(data.eventId, data.code.trim().toUpperCase());
 		return { result };
 	});
