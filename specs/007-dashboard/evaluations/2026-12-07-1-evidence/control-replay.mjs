@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+import { execFile } from "node:child_process"; import { promisify } from "node:util";
+const pexec = promisify(execFile);
+const b = await chromium.launch(); const c = await b.newContext(); const p = await c.newPage();
+await p.goto("http://localhost:3000/entrar"); await p.fill("input[name=email]","organizador.a@catraca.test"); await p.fill("input[name=password]","organizador-a");
+await Promise.all([p.waitForURL(u=>!u.pathname.startsWith("/entrar")), p.click("main button[type=submit]")]);
+const id = (await pexec("docker",["compose","-p","catraca","exec","-T","db","psql","-U","catraca","-d","catraca","-At","-c","select id from events where name=\x27Painel Show\x27"],{cwd:"/clone"})).stdout.trim();
+let req; p.on("request", r => { if (r.url().includes("_serverFn") && r.url().includes(id)) req = r; });
+await p.goto("http://localhost:3000/organizador/eventos/"+id, {waitUntil:"networkidle"});
+const resp = await req.response(); console.log("browser response:", await resp.text());
+const h = await req.allHeaders(); const args = ["-s","-i",req.url()]; for (const [k,v] of Object.entries(h)) args.push("-H",`${k}: ${v}`);
+console.log("curl with A cookie:", (await pexec("curl",args)).stdout.replace(/catraca_session=[^;\s]+/g,"catraca_session=<redacted>"));
+await b.close();
