@@ -89,11 +89,35 @@ describe("listEventsOnSale", () => {
 			})),
 		);
 
+		const soldOut = await makeEvent(organizerId, {
+			status: "published",
+			capacity: 2,
+			priceCents: 3000,
+			startsInDays: 3,
+		});
+		await db.insert(tickets).values(
+			(["pending", "confirmed"] as const).map((status, index) => ({
+				id: `tkt_full_${index}`,
+				eventId: soldOut,
+				code: `FULL-${index}`,
+				channel: "partner" as const,
+				participantId: null,
+				buyerEmail: "buyer@example.com",
+				priceCents: 3000,
+				status,
+			})),
+		);
+
 		const result = await listEventsOnSale();
 
-		expect(result.map((item) => item.id)).toEqual([withTickets, later]);
+		expect(result.map((item) => item.id)).toEqual([
+			withTickets,
+			soldOut,
+			later,
+		]);
 		expect(result[0]).toMatchObject({ priceCents: 5000, availableSeats: 1 });
-		expect(result[1]).toMatchObject({ priceCents: 2000, availableSeats: 8 });
+		expect(result[1]).toMatchObject({ priceCents: 3000, availableSeats: 0 });
+		expect(result[2]).toMatchObject({ priceCents: 2000, availableSeats: 8 });
 	});
 });
 
