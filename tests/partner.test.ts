@@ -2,12 +2,14 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "../src/db/client.server";
 import { events, partnerKeys, tickets, users } from "../src/db/schema";
+import { signUp } from "../src/domain/accounts.server";
 import { newId } from "../src/domain/ids";
 import {
 	handleGetTicket,
 	handleListEvents,
 	handlePurchase,
 } from "../src/domain/partner.server";
+import { purchaseTicket } from "../src/domain/purchases.server";
 import { toIsoWithOffset } from "../src/lib/format";
 
 describe("toIsoWithOffset", () => {
@@ -270,5 +272,90 @@ describe("handlePurchase", () => {
 		expect(row.channel).toBe("partner");
 		expect(row.participantId).toBeNull();
 		expect(row.buyerEmail).toBe(buyerEmail);
+	});
+});
+
+describe("handleGetTicket", () => {
+	function get(ticketId: string): Promise<Response> {
+		return handleGetTicket(
+			new Request(`http://localhost/api/partner/tickets/${ticketId}`, {
+				headers: { "X-Api-Key": "pk_test" },
+			}),
+			ticketId,
+		);
+	}
+
+	it("reads a ticket of either channel with its check-in flag, or answers 404", async () => {
+		await db
+			.insert(partnerKeys)
+			.values({ id: newId("pk"), name: "Test", key: "pk_test" });
+		const signed = await signUp({
+			name: "Ana",
+			email: "ana@example.com",
+			password: "12345678",
+		});
+		if (!signed.ok) throw new Error("sign-up failed");
+		const organizerId = newId("usr");
+		await db.insert(users).values({
+			id: organizerId,
+			name: "Organizer",
+			email: "org@example.com",
+			passwordHash: "x",
+			role: "organizer",
+		});
+		const eventId = newId("evt");
+		await db.insert(events).values({
+			id: eventId,
+			organizerId,
+			name: "Evento",
+			location: "Teatro Central",
+			capacity: 5,
+			priceCents: 10000,
+			startsAt: new Date("2027-01-10T00:00:00.000Z"),
+			status: "published",
+		});
+		const card = "4000000000000001";
+		const storefront = await purchaseTicket({
+			eventId,
+			cardNumber: card,
+			buyer: {
+				channel: "storefront",
+				participantId: signed.user.id,
+				email: "ana@example.com",
+			},
+		});
+		const partner = await purchaseTicket({
+			eventId,
+			cardNumber: card,
+			buyer: { channel: "partner", email: "buyer@example.com" },
+		});
+		if (!storefront.ok || !partner.ok) throw new Error("purchase failed");
+		await db
+			.update(tickets)
+			.set({ checkedInAt: new Date() })
+			.where(eq(tickets.id, partner.ticket.id));
+
+		const first = await get(storefront.ticket.id);
+		const second = await get(partner.ticket.id);
+		const missing = await get("tkt_missing");
+
+		expect(first.status).toBe(200);
+		expect(await first.json()).toStrictEqual({
+			ticketId: storefront.ticket.id,
+			code: storefront.ticket.code,
+			eventId,
+			status: "pending",
+			checkedIn: false,
+		});
+		expect(second.status).toBe(200);
+		expect(await second.json()).toStrictEqual({
+			ticketId: partner.ticket.id,
+			code: partner.ticket.code,
+			eventId,
+			status: "pending",
+			checkedIn: true,
+		});
+		expect(missing.status).toBe(404);
+		expect(await missing.json()).toStrictEqual({ error: "ticket_not_found" });
 	});
 });

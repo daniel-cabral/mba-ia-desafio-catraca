@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/client.server";
-import { partnerKeys } from "../db/schema";
+import { partnerKeys, tickets } from "../db/schema";
 import { toIsoWithOffset } from "../lib/format";
 import { listEventsOnSale, purchaseTicket } from "./purchases.server";
 
@@ -77,10 +77,28 @@ export async function handlePurchase(
 
 export async function handleGetTicket(
 	request: Request,
-	_ticketId: string,
+	ticketId: string,
 ): Promise<Response> {
 	if (!(await authenticatePartner(request))) {
 		return jsonError(401, "unauthorized");
 	}
-	return jsonError(501, "not_implemented");
+	const [row] = await db
+		.select({
+			id: tickets.id,
+			code: tickets.code,
+			eventId: tickets.eventId,
+			status: tickets.status,
+			checkedInAt: tickets.checkedInAt,
+		})
+		.from(tickets)
+		.where(eq(tickets.id, ticketId))
+		.limit(1);
+	if (!row) return jsonError(404, "ticket_not_found");
+	return Response.json({
+		ticketId: row.id,
+		code: row.code,
+		eventId: row.eventId,
+		status: row.status,
+		checkedIn: row.checkedInAt !== null,
+	});
 }
