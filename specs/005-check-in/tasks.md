@@ -51,7 +51,7 @@ declaration line.
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the worktree is on branch `005-check-in` and `./scripts/gates.sh` (under the wave lock) exits 0 before any change; record file and test counts in the notes
+- [x] T001 Confirm the worktree is on branch `005-check-in` and `./scripts/gates.sh` (under the wave lock) exits 0 before any change; record file and test counts in the notes
 
 ---
 
@@ -103,3 +103,5 @@ evaluator with [contract.md](contract.md); failed items come back as new tasks a
 ## Notes from implementation
 
 (The implementer records here anything that deviates from the design documents.)
+
+- T001: worktree on branch `005-check-in`, clean before the change. Baseline `bash ~/.catraca-wave4/lock.sh run ./scripts/gates.sh` exit 0: Biome checked 34 files, tsc clean, 7 test files and 100 tests green.
