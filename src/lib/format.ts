@@ -1,4 +1,5 @@
 import type { EventStatus } from "../domain/events.server";
+import type { TicketStatus } from "../domain/purchases.server";
 
 const dateTimeFormat = new Intl.DateTimeFormat("pt-BR", {
 	timeZone: "America/Sao_Paulo",
@@ -35,6 +36,17 @@ export function statusLabel(status: EventStatus): string {
 		draft: "Rascunho",
 		published: "Publicado",
 		cancelled: "Cancelado",
+	};
+	return labels[status];
+}
+
+export function ticketStatusLabel(status: TicketStatus): string {
+	const labels: Record<TicketStatus, string> = {
+		pending: "pendente",
+		confirmed: "confirmado",
+		declined: "recusado",
+		cancelled: "cancelado",
+		refunded: "estornado",
 	};
 	return labels[status];
 }

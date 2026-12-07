@@ -45,8 +45,8 @@ line.
 
 **Purpose**: green baseline and schema change.
 
-- [ ] T001 Confirm the branch `003-storefront-purchase-gateway` is checked out and `./scripts/gates.sh` exits 0 before any change; record file and test counts in the notes
-- [ ] T002 In `src/db/schema.ts` add the enum `gateway_outcome` and the columns and partial index of data-model.md (`tickets.gateway_outcome`, `tickets.gateway_due_at`, `tickets_gateway_due_idx`); generate `drizzle/0001_*.sql` and the meta snapshot with `drizzle-kit generate` (inside the `node:24-slim` container as above); confirm the SQL only adds (no drop, no change to existing columns). Test: none, because schema shape is locked by the `purchaseTicket` tests of T008 that write and read these columns
+- [x] T001 Confirm the branch `003-storefront-purchase-gateway` is checked out and `./scripts/gates.sh` exits 0 before any change; record file and test counts in the notes
+- [x] T002 In `src/db/schema.ts` add the enum `gateway_outcome` and the columns and partial index of data-model.md (`tickets.gateway_outcome`, `tickets.gateway_due_at`, `tickets_gateway_due_idx`); generate `drizzle/0001_*.sql` and the meta snapshot with `drizzle-kit generate` (inside the `node:24-slim` container as above); confirm the SQL only adds (no drop, no change to existing columns). Test: none, because schema shape is locked by the `purchaseTicket` tests of T008 that write and read these columns
 
 **Checkpoint**: migration applies through `tests/setup.ts`; F02 tests still green.
 
@@ -56,8 +56,8 @@ line.
 
 **Purpose**: shared types and label every story uses.
 
-- [ ] T003 Create `src/domain/purchases.server.ts` with the types of contracts/interfaces.md (`TicketStatus`, `GatewayOutcome`, `Buyer`, `PurchaseError`, `PurchasedTicket`, `EventOnSale`, `MyTicket`) exported for `import type` by routes. Test: none, because no behaviour (types only)
-- [ ] T004 [P] In `src/lib/format.ts` add `ticketStatusLabel(status)` returning `pendente`, `confirmado`, `recusado`, `cancelado`, `estornado` (contracts/interfaces.md), importing `TicketStatus` with `import type`. Test: none, because display-only, checked by contract item C17
+- [x] T003 Create `src/domain/purchases.server.ts` with the types of contracts/interfaces.md (`TicketStatus`, `GatewayOutcome`, `Buyer`, `PurchaseError`, `PurchasedTicket`, `EventOnSale`, `MyTicket`) exported for `import type` by routes. Test: none, because no behaviour (types only)
+- [x] T004 [P] In `src/lib/format.ts` add `ticketStatusLabel(status)` returning `pendente`, `confirmado`, `recusado`, `cancelado`, `estornado` (contracts/interfaces.md), importing `TicketStatus` with `import type`. Test: none, because display-only, checked by contract item C17
 
 **Checkpoint**: types compile (`npx tsc --noEmit`).
 
@@ -189,3 +189,8 @@ items come back as new tasks appended to this file.
 
 (The implementer records here route ids, API differences and anything that deviates from the design
 documents.)
+
+- T001: baseline `./scripts/gates.sh` exit 0 before any change: Biome checked 29 files, tsc clean, 4 test files and 52 tests green.
+- T002: migration `drizzle/0001_abandoned_mimic.sql` (only `CREATE TYPE gateway_outcome`, two `ADD COLUMN`, partial index `tickets_gateway_due_idx`; no drop, no change to existing columns), snapshot `drizzle/meta/0001_snapshot.json`, journal entry idx 1. Generated with `MSYS_NO_PATHCONV=1 docker run --rm -v <repo>:/app -w /app node:24-slim npx drizzle-kit generate` (on Git Bash the `MSYS_NO_PATHCONV=1` prefix is needed, otherwise `-w /app` is rewritten to `C:/Program Files/Git/app`).
+- T003, T004: no deviation from the contract. `PurchasedTicket.status` is the literal `'pending'`, as in contracts/interfaces.md.
+- Gates at the end of the G1 group: `./scripts/gates.sh` exit 0 (Biome 30 files, tsc clean, 4 files and 52 tests green; `tests/setup.ts` applied migration 0001 on the throwaway Postgres). No test file was added or changed in G1, so no scoped test run was needed.
