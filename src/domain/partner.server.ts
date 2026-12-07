@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../db/client.server";
 import { partnerKeys } from "../db/schema";
 import { toIsoWithOffset } from "../lib/format";
-import { listEventsOnSale } from "./purchases.server";
+import { listEventsOnSale, purchaseTicket } from "./purchases.server";
 
 function jsonError(status: number, code: string): Response {
 	return Response.json({ error: code }, { status });
@@ -37,12 +37,42 @@ export async function handleListEvents(request: Request): Promise<Response> {
 
 export async function handlePurchase(
 	request: Request,
-	_eventId: string,
+	eventId: string,
 ): Promise<Response> {
 	if (!(await authenticatePartner(request))) {
 		return jsonError(401, "unauthorized");
 	}
-	return jsonError(501, "not_implemented");
+	let body: unknown;
+	try {
+		body = await request.json();
+	} catch {
+		return jsonError(422, "invalid_request");
+	}
+	const { buyerEmail, cardNumber } = (body ?? {}) as Record<string, unknown>;
+	if (typeof buyerEmail !== "string" || typeof cardNumber !== "string") {
+		return jsonError(422, "invalid_request");
+	}
+	const result = await purchaseTicket({
+		eventId,
+		cardNumber,
+		buyer: { channel: "partner", email: buyerEmail },
+	});
+	if (!result.ok) {
+		const status = {
+			invalid_request: 422,
+			event_not_available: 404,
+			sold_out: 409,
+		}[result.error];
+		return jsonError(status, result.error);
+	}
+	return Response.json(
+		{
+			ticketId: result.ticket.id,
+			code: result.ticket.code,
+			status: result.ticket.status,
+		},
+		{ status: 202 },
+	);
 }
 
 export async function handleGetTicket(
