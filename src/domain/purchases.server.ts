@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { asc, count, eq, sql } from "drizzle-orm";
+import { asc, count, desc, eq, sql } from "drizzle-orm";
 import { db } from "../db/client.server";
 import { events, tickets } from "../db/schema";
 import { occupiedSeats } from "./events.server";
@@ -143,4 +143,21 @@ export async function purchaseTicket(
 			if (attempt >= CODE_ATTEMPTS || !isCodeCollision(error)) throw error;
 		}
 	}
+}
+
+export async function listMyTickets(
+	participantId: string,
+): Promise<MyTicket[]> {
+	return db
+		.select({
+			id: tickets.id,
+			code: tickets.code,
+			status: tickets.status,
+			eventName: events.name,
+			createdAt: tickets.createdAt,
+		})
+		.from(tickets)
+		.innerJoin(events, eq(events.id, tickets.eventId))
+		.where(eq(tickets.participantId, participantId))
+		.orderBy(desc(tickets.createdAt));
 }

@@ -6,6 +6,7 @@ import { signUp } from "../src/domain/accounts.server";
 import { newId } from "../src/domain/ids";
 import {
 	listEventsOnSale,
+	listMyTickets,
 	purchaseTicket,
 } from "../src/domain/purchases.server";
 
@@ -219,4 +220,50 @@ describe("purchaseTicket", () => {
 			expect(await db.select().from(tickets)).toHaveLength(0);
 		},
 	);
+});
+
+describe("listMyTickets", () => {
+	it("returns only the participant's own tickets, newest first, with event name and code", async () => {
+		const organizerId = await makeUser("org@example.com", "organizer");
+		const p1 = await makeUser("p1@example.com", "participant");
+		const p2 = await makeUser("p2@example.com", "participant");
+		const eventId = await makeEvent(organizerId, {
+			status: "published",
+			capacity: 10,
+			priceCents: 1000,
+		});
+		const [{ name: eventName }] = await db
+			.select({ name: events.name })
+			.from(events)
+			.where(eq(events.id, eventId));
+		const buy = async (
+			buyer: Parameters<typeof purchaseTicket>[0]["buyer"],
+			now: Date,
+		) => {
+			const result = await purchaseTicket(
+				{ eventId, cardNumber: "4000000000000001", buyer },
+				now,
+			);
+			if (!result.ok) throw new Error("purchase failed");
+			return result.ticket.code;
+		};
+		const storefront = (participantId: string, email: string) =>
+			({ channel: "storefront", participantId, email }) as const;
+		const t0 = new Date("2030-01-01T12:00:00.000Z");
+		const older = await buy(storefront(p1, "p1@example.com"), t0);
+		const newer = await buy(
+			storefront(p1, "p1@example.com"),
+			new Date(t0.getTime() + 60_000),
+		);
+		const other = await buy(storefront(p2, "p2@example.com"), t0);
+		await buy({ channel: "partner", email: "partner@example.com" }, t0);
+
+		const mine = await listMyTickets(p1);
+		const theirs = await listMyTickets(p2);
+
+		expect(mine.map((ticket) => ticket.code)).toEqual([newer, older]);
+		expect(mine.every((ticket) => ticket.eventName === eventName)).toBe(true);
+		expect(mine.every((ticket) => ticket.status === "pending")).toBe(true);
+		expect(theirs.map((ticket) => ticket.code)).toEqual([other]);
+	});
 });

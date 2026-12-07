@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as OrganizerRouteImport } from './routes/_organizer'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as MeusIngressosRouteImport } from './routes/meus-ingressos'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as OrganizerOrganizadorIndexRouteImport } from './routes/_organizer/organizador.index'
 import { Route as OrganizerOrganizadorEventosIndexRouteImport } from './routes/_organizer/organizador.eventos.index'
@@ -36,6 +37,11 @@ const CadastroRoute = CadastroRouteImport.update({
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeusIngressosRoute = MeusIngressosRouteImport.update({
+  id: '/meus-ingressos',
+  path: '/meus-ingressos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cadastro': typeof CadastroRoute
   '/entrar': typeof EntrarRoute
+  '/meus-ingressos': typeof MeusIngressosRoute
   '/api/health': typeof ApiHealthRoute
   '/organizador/': typeof OrganizerOrganizadorIndexRoute
   '/organizador/eventos/$eventId': typeof OrganizerOrganizadorEventosEventIdRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cadastro': typeof CadastroRoute
   '/entrar': typeof EntrarRoute
+  '/meus-ingressos': typeof MeusIngressosRoute
   '/api/health': typeof ApiHealthRoute
   '/organizador': typeof OrganizerOrganizadorIndexRoute
   '/organizador/eventos/$eventId': typeof OrganizerOrganizadorEventosEventIdRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/_organizer': typeof OrganizerRouteWithChildren
   '/cadastro': typeof CadastroRoute
   '/entrar': typeof EntrarRoute
+  '/meus-ingressos': typeof MeusIngressosRoute
   '/api/health': typeof ApiHealthRoute
   '/_organizer/organizador/': typeof OrganizerOrganizadorIndexRoute
   '/_organizer/organizador/eventos/$eventId': typeof OrganizerOrganizadorEventosEventIdRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cadastro'
     | '/entrar'
+    | '/meus-ingressos'
     | '/api/health'
     | '/organizador/'
     | '/organizador/eventos/$eventId'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cadastro'
     | '/entrar'
+    | '/meus-ingressos'
     | '/api/health'
     | '/organizador'
     | '/organizador/eventos/$eventId'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/_organizer'
     | '/cadastro'
     | '/entrar'
+    | '/meus-ingressos'
     | '/api/health'
     | '/_organizer/organizador/'
     | '/_organizer/organizador/eventos/$eventId'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   OrganizerRoute: typeof OrganizerRouteWithChildren
   CadastroRoute: typeof CadastroRoute
   EntrarRoute: typeof EntrarRoute
+  MeusIngressosRoute: typeof MeusIngressosRoute
   ApiHealthRoute: typeof ApiHealthRoute
 }
 
@@ -170,6 +183,13 @@ declare module '@tanstack/react-router' {
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meus-ingressos': {
+      id: '/meus-ingressos'
+      path: '/meus-ingressos'
+      fullPath: '/meus-ingressos'
+      preLoaderRoute: typeof MeusIngressosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -234,6 +254,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrganizerRoute: OrganizerRouteWithChildren,
   CadastroRoute: CadastroRoute,
   EntrarRoute: EntrarRoute,
+  MeusIngressosRoute: MeusIngressosRoute,
   ApiHealthRoute: ApiHealthRoute,
 }
 export const routeTree = rootRouteImport
