@@ -1,0 +1,13 @@
+$ grep -rnE "update\(tickets\)" src
+src/domain/tickets.server.ts:29:		.update(tickets)
+$ grep -n -E "for\(|transitionTickets|transaction" src/domain/cancellation.server.ts
+4:import { transitionTickets } from "./tickets.server";
+13:	return db.transaction(async (tx) => {
+19:			.for("update");
+28:		const cancelled = await transitionTickets(
+34:		const refunded = await transitionTickets(
+$ grep -n -E "middleware|requireEventOwner|cancelEvent\(" src/domain/cancellation.functions.ts
+6:import { requireEventOwner } from "./events.server";
+9:	.middleware([organizerMiddleware])
+12:		await requireEventOwner(context.user, data.eventId);
+13:		const result = await cancelEvent(context.user.id, data.eventId);

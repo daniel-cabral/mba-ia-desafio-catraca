@@ -1,0 +1,143 @@
+[2026-12-07T16:26:13.137Z] ===== X01
+[2026-12-07T16:26:13.835Z] logged in organizador.a@catraca.test, at http://localhost:3000/
+[2026-12-07T16:26:14.472Z] created event Fim Rascunho (startsAt 2026-12-08T20:00, capacity 5, price 50) id=evt_uP7Mhe_xS3eQddb8 published=false
+[2026-12-07T16:26:15.206Z] created event Fim Show (startsAt 2026-12-08T20:00, capacity 5, price 50) id=evt_Udcl-zdynBxJiJ68 published=true
+[2026-12-07T16:26:15.405Z] $PSQL "select name, status, capacity, price_cents, starts_at from events where name like 'Fim %' order by name"
+Fim Rascunho|draft|5|5000|2026-12-08 23:00:00+00
+Fim Show|published|5|5000|2026-12-08 23:00:00+00
+[2026-12-07T16:26:15.972Z] management page x01-fim-rascunho (evt_uP7Mhe_xS3eQddb8): {"url":"http://localhost:3000/organizador/eventos/evt_uP7Mhe_xS3eQddb8","cancelButtons":0,"publishButtons":1,"saveButtons":1,"nameInputs":1,"forms":1} main text: Fim Rascunho 08/12/2026 20:00 Teatro Central 5 R$ 50,00 Rascunho Publicar NomeData e hora de inícioLocalLotaçãoPreço (R$)Salvar alterações
+[2026-12-07T16:26:16.553Z] management page x01-fim-show (evt_Udcl-zdynBxJiJ68): {"url":"http://localhost:3000/organizador/eventos/evt_Udcl-zdynBxJiJ68","cancelButtons":1,"publishButtons":0,"saveButtons":1,"nameInputs":1,"forms":1} main text: Fim Show 08/12/2026 20:00 Teatro Central 5 R$ 50,00 Publicado NomeData e hora de inícioLocalLotaçãoPreço (R$)Salvar alterações Cancelar evento
+[2026-12-07T16:26:16.595Z] ===== X02
+[2026-12-07T16:26:17.287Z] signed up p1.f06.1796660776595@catraca.test through /cadastro, landed on http://localhost:3000/
+[2026-12-07T16:26:17.889Z] purchase Fim Show card 4000000000000003: HTTP 200 body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T16:26:18.051Z] captured purchase request: {"url":"http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f","method":"POST","headers":{"accept-encoding":"gzip, deflate, br, zstd","connection":"keep-alive","content-length":"194","cookie":"catraca_session=zxIwNZVr...","host":"localhost:3000","origin":"http://localhost:3000","referer":"http://localhost:3000/","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-origin","user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36","accept":"application/x-tss-framed, application/x-ndjson, application/json","content-type":"application/json","sec-ch-ua":"\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"Linux\"","x-tsr-serverfn":"true"},"body":"{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"cardNumber\"],\"v\":[{\"t\":1,\"s\":\"evt_Udcl-zdynBxJiJ68\"},{\"t\":1,\"s\":\"4000000000000003\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}","status":200,"respBody":"{\"href\":\"/meus-ingressos\",\"statusCode\":307,\"isSerializedRedirect\":true}"}
+[2026-12-07T16:26:18.642Z] purchase Fim Show card 4000000000000001: HTTP 200 body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T16:26:19.389Z] purchase Fim Show card 4000000000000002: HTTP 200 body {"href":"/meus-ingressos","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T16:26:19.537Z] K5,K6,K7 = SE23T6QR PH2JU57M E6NKIZJY elapsed since K5 purchase: 1.65 s
+[2026-12-07T16:26:19.683Z] wait read +1.79s since K5: E6NKIZJY=pending, PH2JU57M=pending, SE23T6QR=pending
+[2026-12-07T16:26:20.330Z] wait read +2.44s since K5: E6NKIZJY=pending, PH2JU57M=pending, SE23T6QR=pending
+[2026-12-07T16:26:20.990Z] wait read +3.10s since K5: E6NKIZJY=pending, PH2JU57M=pending, SE23T6QR=pending
+[2026-12-07T16:26:21.638Z] wait read +3.75s since K5: E6NKIZJY=pending, PH2JU57M=pending, SE23T6QR=pending
+[2026-12-07T16:26:22.296Z] wait read +4.41s since K5: E6NKIZJY=pending, PH2JU57M=confirmed, SE23T6QR=pending
+[2026-12-07T16:26:22.950Z] wait read +5.06s since K5: E6NKIZJY=pending, PH2JU57M=confirmed, SE23T6QR=pending
+[2026-12-07T16:26:23.619Z] wait read +5.73s since K5: E6NKIZJY=declined, PH2JU57M=confirmed, SE23T6QR=pending
+[2026-12-07T16:26:23.776Z] $PSQL "select code, status, gateway_outcome, gateway_due_at from tickets where code in ('SE23T6QR','PH2JU57M','E6NKIZJY') order by created_at"
+SE23T6QR|pending|approved|2026-12-07 16:26:49.612+00
+PH2JU57M|confirmed|approved|2026-12-07 16:26:22.027+00
+E6NKIZJY|declined|declined|2026-12-07 16:26:23.343+00
+[2026-12-07T16:26:24.345Z] T0: pressed Cancelar evento at 2026-12-07T16:26:24.294Z, 6.41 s after the K5 purchase
+[2026-12-07T16:26:24.355Z] captured cancel request: {"url":"http://localhost:3000/_serverFn/e5eeeb46aec0ecf3961587e606ea90d9b298ecae09a761776ab7063cef3fd25d","method":"POST","headers":{"accept-encoding":"gzip, deflate, br, zstd","connection":"keep-alive","content-length":"150","cookie":"catraca_session=YoPbUzPg...","host":"localhost:3000","origin":"http://localhost:3000","referer":"http://localhost:3000/organizador/eventos/evt_Udcl-zdynBxJiJ68","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-origin","user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36","accept":"application/x-tss-framed, application/x-ndjson, application/json","content-type":"application/json","sec-ch-ua":"\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"Linux\"","x-tsr-serverfn":"true"},"body":"{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\"],\"v\":[{\"t\":1,\"s\":\"evt_Udcl-zdynBxJiJ68\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}","status":200,"respBody":"{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"ok\",\"refunded\",\"cancelled\"],\"v\":[{\"t\":2,\"s\":2},{\"t\":0,\"s\":1},{\"t\":0,\"s\":1}]},\"o\":0}]},\"o\":0}"}
+[2026-12-07T16:26:24.385Z] after cancel: Cancelar evento buttons: 0 ; main text: Fim Show 08/12/2026 20:00 Teatro Central 5 R$ 50,00 Cancelado
+[2026-12-07T16:26:24.571Z] $PSQL "select status from events where name='Fim Show'"
+cancelled
+[2026-12-07T16:26:24.572Z] ===== X03
+[2026-12-07T16:26:24.572Z] TIMING X03 K6 PH2JU57M:
++0.05s (returned +0.22s) refunded
+First 'refunded': read launched at +0.05s, returned +0.22s
+[2026-12-07T16:26:24.572Z] TIMING X03 K5 SE23T6QR:
++0.05s (returned +0.22s) cancelled
+First 'cancelled': read launched at +0.05s, returned +0.22s
+[2026-12-07T16:26:24.714Z] $PSQL "select status from tickets where code='E6NKIZJY'"
+declined
+[2026-12-07T16:26:25.247Z] P1 /meus-ingressos rows: ["Fim Show recusado E6NKIZJY","Fim Show estornado PH2JU57M","Fim Show cancelado SE23T6QR"]
+[2026-12-07T16:26:25.247Z] row of PH2JU57M contains 'estornado': true
+[2026-12-07T16:26:25.247Z] row of SE23T6QR contains 'cancelado': true
+[2026-12-07T16:26:25.247Z] row of E6NKIZJY contains 'recusado': true
+[2026-12-07T16:26:25.284Z] ===== X04
+[2026-12-07T16:26:25.857Z] logged-out storefront items: []
+[2026-12-07T16:26:25.874Z] Fim Show cards: 0 ; text 'Fim Show' occurrences: 0
+[2026-12-07T16:26:26.051Z] $PSQL "select count(*) from tickets t join events e on e.id=t.event_id where e.name='Fim Show'"
+3
+[2026-12-07T16:26:26.064Z] REPLAY X04 purchase replay for Fim Show as P1:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/0959cae50b0d2d039b69a7b8f80ec87ac5b37342aac7e9a9ad94643d7be76f1f" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "cookie: catraca_session=zxIwNZVr..." "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"cardNumber\"],\"v\":[{\"t\":1,\"s\":\"evt_Udcl-zdynBxJiJ68\"},{\"t\":1,\"s\":\"4000000000000003\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 16:26:26 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"event_not_available"}]},"o":0}]},"o":0}
+[2026-12-07T16:26:26.204Z] $PSQL "select count(*) from tickets t join events e on e.id=t.event_id where e.name='Fim Show'"
+3
+[2026-12-07T16:26:26.204Z] ===== X05
+[2026-12-07T16:26:26.741Z] management page x05-fim-show (evt_Udcl-zdynBxJiJ68): {"url":"http://localhost:3000/organizador/eventos/evt_Udcl-zdynBxJiJ68","cancelButtons":0,"publishButtons":0,"saveButtons":0,"nameInputs":0,"forms":0} main text: Fim Show 08/12/2026 20:00 Teatro Central 5 R$ 50,00 Cancelado
+[2026-12-07T16:26:27.340Z] captured save request (Fim Rascunho, unchanged values): {"url":"http://localhost:3000/_serverFn/f1bad8a42764dcbb8b52a5bcf0a5c4efc776855ad964e7ee95b589447bfc34be","method":"POST","headers":{"accept-encoding":"gzip, deflate, br, zstd","connection":"keep-alive","content-length":"321","cookie":"catraca_session=YoPbUzPg...","host":"localhost:3000","origin":"http://localhost:3000","referer":"http://localhost:3000/organizador/eventos/evt_uP7Mhe_xS3eQddb8","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-origin","user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36","accept":"application/x-tss-framed, application/x-ndjson, application/json","content-type":"application/json","sec-ch-ua":"\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"Linux\"","x-tsr-serverfn":"true"},"body":"{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"name\",\"startsAt\",\"location\",\"capacity\",\"price\"],\"v\":[{\"t\":1,\"s\":\"evt_uP7Mhe_xS3eQddb8\"},{\"t\":1,\"s\":\"Fim Rascunho\"},{\"t\":1,\"s\":\"2026-12-08T20:00\"},{\"t\":1,\"s\":\"Teatro Central\"},{\"t\":1,\"s\":\"5\"},{\"t\":1,\"s\":\"50,00\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}","status":200,"respBody":"{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"ok\",\"event\"],\"v\":[{\"t\":2,\"s\":2},{\"t\":10,\"i\":2,\"p\":{\"k\":[\"id\",\"organizerId\",\"name\",\"startsAt\",\"location\",\"capacity\",\"priceCents\",\"status\"],\"v\":[{\"t\":1,\"s\":\"evt_uP7Mhe_xS3eQddb8\"},{\"t\":1,\"s\":\"usr_62OQ4b3vPnWCbnDL\"},{\"t\":1,\"s\":\"Fim Rascunho\"},{\"t\":5,\"i\":3,\"s\":\"2026-12-08T23:00:00.000Z\"},{\"t\":1,\"s\":\"Teatro Central\"},{\"t\":0,\"s\":5},{\"t\":0,\""}
+[2026-12-07T16:26:27.356Z] REPLAY X05 save replay with Fim Show id and new name:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/f1bad8a42764dcbb8b52a5bcf0a5c4efc776855ad964e7ee95b589447bfc34be" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "cookie: catraca_session=YoPbUzPg..." "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_uP7Mhe_xS3eQddb8" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"name\",\"startsAt\",\"location\",\"capacity\",\"price\"],\"v\":[{\"t\":1,\"s\":\"evt_Udcl-zdynBxJiJ68\"},{\"t\":1,\"s\":\"Fim Show Editado\"},{\"t\":1,\"s\":\"2026-12-08T20:00\"},{\"t\":1,\"s\":\"Teatro Central\"},{\"t\":1,\"s\":\"5\"},{\"t\":1,\"s\":\"50,00\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 16:26:27 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"event_cancelled"}]},"o":0}]},"o":0}
+[2026-12-07T16:26:27.496Z] $PSQL "select name, status from events where name like 'Fim Show%'"
+Fim Show|cancelled
+[2026-12-07T16:26:27.496Z] ===== X06
+[2026-12-07T16:27:02.908Z] X06 read at +45.02 s after the K5 purchase
+[2026-12-07T16:27:03.048Z] $PSQL "select status, gateway_outcome, gateway_due_at, now() from tickets where code='SE23T6QR'"
+cancelled|approved|2026-12-07 16:26:49.612+00|2026-12-07 16:27:03.034212+00
+[2026-12-07T16:27:03.048Z] ===== X07
+[2026-12-07T16:27:03.799Z] logged in organizador.b@catraca.test, at http://localhost:3000/
+[2026-12-07T16:27:04.347Z] management page x07-organizer-b-fim-show (evt_Udcl-zdynBxJiJ68): {"url":"http://localhost:3000/organizador/eventos/evt_Udcl-zdynBxJiJ68","cancelButtons":0,"publishButtons":0,"saveButtons":0,"nameInputs":0,"forms":0} main text: Evento não encontrado
+[2026-12-07T16:27:04.371Z] X07 main text contains 'Fim Show': false ; contains 'Teatro Central': false
+[2026-12-07T16:27:04.371Z] ===== X08
+[2026-12-07T16:27:05.047Z] created event Fim Alvo (startsAt 2026-12-08T20:00, capacity 5, price 50) id=evt_BoiwFQbrowbFzWw7 published=true
+[2026-12-07T16:27:05.696Z] logged in participante@catraca.test, at http://localhost:3000/
+[2026-12-07T16:27:05.708Z] REPLAY X08 cancel Fim Alvo with organizer B cookie:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/e5eeeb46aec0ecf3961587e606ea90d9b298ecae09a761776ab7063cef3fd25d" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "cookie: catraca_session=hvH2D3T3..." "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_Udcl-zdynBxJiJ68" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\"],\"v\":[{\"t\":1,\"s\":\"evt_BoiwFQbrowbFzWw7\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 16:27:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["error"],"v":[{"t":10,"i":1,"p":{"k":["isNotFound"],"v":[{"t":2,"s":2}]},"o":0}]},"o":0}
+[2026-12-07T16:27:05.716Z] REPLAY X08 cancel Fim Alvo with seed participant cookie:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/e5eeeb46aec0ecf3961587e606ea90d9b298ecae09a761776ab7063cef3fd25d" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "cookie: catraca_session=u7Zslnlm..." "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_Udcl-zdynBxJiJ68" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\"],\"v\":[{\"t\":1,\"s\":\"evt_BoiwFQbrowbFzWw7\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+Date: Mon, 07 Dec 2026 16:27:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"href":"/","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T16:27:05.724Z] REPLAY X08 cancel Fim Alvo with no cookie:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/e5eeeb46aec0ecf3961587e606ea90d9b298ecae09a761776ab7063cef3fd25d" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_Udcl-zdynBxJiJ68" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\"],\"v\":[{\"t\":1,\"s\":\"evt_BoiwFQbrowbFzWw7\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+Date: Mon, 07 Dec 2026 16:27:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"href":"/entrar","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T16:27:05.869Z] $PSQL "select status from events where name='Fim Alvo'"
+published
+[2026-12-07T16:27:05.889Z] REPLAY X08 cancel Fim Rascunho as A:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/e5eeeb46aec0ecf3961587e606ea90d9b298ecae09a761776ab7063cef3fd25d" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "cookie: catraca_session=YoPbUzPg..." "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_Udcl-zdynBxJiJ68" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\"],\"v\":[{\"t\":1,\"s\":\"evt_uP7Mhe_xS3eQddb8\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 16:27:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","error"],"v":[{"t":2,"s":3},{"t":1,"s":"not_cancellable"}]},"o":0}]},"o":0}
+[2026-12-07T16:27:06.027Z] $PSQL "select status from events where name='Fim Rascunho'"
+draft
+[2026-12-07T16:27:06.027Z] CODES {"K5":"SE23T6QR","K6":"PH2JU57M","K7":"E6NKIZJY","P1mail":"p1.f06.1796660776595@catraca.test","idRasc":"evt_uP7Mhe_xS3eQddb8","idShow":"evt_Udcl-zdynBxJiJ68","idAlvo":"evt_BoiwFQbrowbFzWw7"}
