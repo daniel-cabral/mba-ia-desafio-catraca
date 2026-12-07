@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "../src/db/client.server";
 import { events, tickets, users } from "../src/db/schema";
 import { signUp } from "../src/domain/accounts.server";
+import { occupiedSeats, updateEvent } from "../src/domain/events.server";
 import { newId } from "../src/domain/ids";
 import {
 	listEventsOnSale,
@@ -266,4 +267,99 @@ describe("listMyTickets", () => {
 		expect(mine.every((ticket) => ticket.status === "pending")).toBe(true);
 		expect(theirs.map((ticket) => ticket.code)).toEqual([other]);
 	});
+});
+
+describe("concurrency", () => {
+	const rounds = [1, 2, 3, 4, 5];
+
+	it.each(rounds)(
+		"round %i: 30 simultaneous purchases of 5 seats sell exactly 5",
+		async () => {
+			const organizerId = await makeUser("org@example.com", "organizer");
+			const eventId = await makeEvent(organizerId, {
+				status: "published",
+				capacity: 5,
+				priceCents: 1000,
+			});
+
+			const results = await Promise.all(
+				Array.from({ length: 30 }, (_, index) =>
+					purchaseTicket({
+						eventId,
+						cardNumber: "4000000000000001",
+						buyer: { channel: "partner", email: `buyer${index}@example.com` },
+					}),
+				),
+			);
+
+			expect(results.filter((result) => result.ok)).toHaveLength(5);
+			expect(
+				results.filter((result) => !result.ok && result.error === "sold_out"),
+			).toHaveLength(25);
+			expect(await occupiedSeats(db, eventId)).toBe(5);
+		},
+	);
+
+	it.each(rounds)(
+		"round %i: purchases racing a capacity cut never leave more occupied seats than capacity",
+		async () => {
+			const organizerId = await makeUser("org@example.com", "organizer");
+			const eventId = await makeEvent(organizerId, {
+				status: "published",
+				capacity: 10,
+				priceCents: 1000,
+			});
+			await db.insert(tickets).values(
+				[0, 1, 2].map((index) => ({
+					id: newId("tkt"),
+					eventId,
+					code: `SEED000${index}`,
+					channel: "partner" as const,
+					participantId: null,
+					buyerEmail: "seed@example.com",
+					priceCents: 1000,
+					status: "pending" as const,
+				})),
+			);
+			const [current] = await db
+				.select()
+				.from(events)
+				.where(eq(events.id, eventId));
+			// startsAt is wall time in Brasilia (UTC-3).
+			const startsAt = new Date(current.startsAt.getTime() - 3 * 3_600_000)
+				.toISOString()
+				.slice(0, 16);
+
+			const [edit] = await Promise.all([
+				updateEvent(organizerId, eventId, {
+					name: current.name,
+					startsAt,
+					location: current.location,
+					capacity: "5",
+					price: "10,00",
+				}),
+				...Array.from({ length: 10 }, (_, index) =>
+					purchaseTicket({
+						eventId,
+						cardNumber: "4000000000000001",
+						buyer: { channel: "partner", email: `buyer${index}@example.com` },
+					}),
+				),
+			]);
+
+			const [after] = await db
+				.select()
+				.from(events)
+				.where(eq(events.id, eventId));
+			const occupied = await occupiedSeats(db, eventId);
+			expect(occupied).toBeLessThanOrEqual(after.capacity);
+			if (edit.ok) {
+				expect(after.capacity).toBe(5);
+				expect(occupied).toBeLessThanOrEqual(5);
+			} else {
+				expect(edit.error).toBe("capacity_below_occupied");
+				expect(after.capacity).toBe(10);
+			}
+		},
+	);
 });
