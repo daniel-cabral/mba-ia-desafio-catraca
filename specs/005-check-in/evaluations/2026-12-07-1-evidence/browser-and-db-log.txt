@@ -1,0 +1,110 @@
+[2026-12-07T16:31:46.431Z] ===== K01
+[2026-12-07T16:31:47.162Z] logged in organizador.a@catraca.test, at http://localhost:3000/
+[2026-12-07T16:31:47.854Z] created and published Porta (startsAt 2026-12-08T20:00, capacity 5, price 50) id=evt__xExrrOS7CRk8CRu
+[2026-12-07T16:31:48.632Z] signed up p1.f05.1796661106431@catraca.test through /cadastro, landed on http://localhost:3000/
+[2026-12-07T16:31:49.366Z] bought Porta with 4000000000000001 -> code 7NKNKYAH
+[2026-12-07T16:31:52.964Z] /meus-ingressos row for 7NKNKYAH: "Porta confirmado 7NKNKYAH" after 3.6 s
+[2026-12-07T16:31:53.690Z] bought Porta with 4000000000000004 -> code I9U6NSS6
+[2026-12-07T16:31:54.424Z] bought Porta with 4000000000000002 -> code O4OYMIRV
+[2026-12-07T16:31:54.571Z] $PSQL "select code, status, checked_in_at from tickets where code in ('7NKNKYAH','I9U6NSS6','O4OYMIRV') order by created_at"
+7NKNKYAH|confirmed|
+I9U6NSS6|pending|
+O4OYMIRV|pending|
+[2026-12-07T16:31:55.114Z] K01 Check-in sections: 1; label: "Código do ingresso"; input count 1; button "Validar"
+[2026-12-07T16:31:55.144Z] ===== K02
+[2026-12-07T16:31:55.201Z] CHECK "7NKNKYAH" on http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"admitted"}]},"o":0}]},"o":0} -> checkin-result "Entrada liberada"
+[2026-12-07T16:31:55.362Z] $PSQL "select status, checked_in_at is not null from tickets where code='7NKNKYAH'"
+confirmed|t
+[2026-12-07T16:31:55.498Z] $PSQL "select checked_in_at from tickets where code='7NKNKYAH'"
+2026-12-07 16:31:55.181+00
+[2026-12-07T16:31:55.498Z] ===== K03
+[2026-12-07T16:31:55.566Z] CHECK "7NKNKYAH" on http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"already_used"}]},"o":0}]},"o":0} -> checkin-result "Ingresso já utilizado"
+[2026-12-07T16:31:55.664Z] CHECK " 7nknkyah " on http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"already_used"}]},"o":0}]},"o":0} -> checkin-result "Ingresso já utilizado"
+[2026-12-07T16:31:55.827Z] $PSQL "select checked_in_at from tickets where code='7NKNKYAH'"
+2026-12-07 16:31:55.181+00
+[2026-12-07T16:31:55.827Z] K03 checked_in_at unchanged: true
+[2026-12-07T16:31:55.827Z] ===== K04
+[2026-12-07T16:31:55.827Z] K04 C2 age at check: 2.1 s after purchase
+[2026-12-07T16:31:55.964Z] $PSQL "select status from tickets where code='I9U6NSS6'"
+pending
+[2026-12-07T16:31:56.030Z] CHECK "I9U6NSS6" on http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"not_confirmed"}]},"o":0}]},"o":0} -> checkin-result "Ingresso não confirmado"
+[2026-12-07T16:31:56.196Z] $PSQL "select status from tickets where code='I9U6NSS6'"
+pending
+[2026-12-07T16:31:56.196Z] K04 C2 age after check: 2.5 s
+[2026-12-07T16:31:58.261Z] /meus-ingressos row for O4OYMIRV: "Porta recusado O4OYMIRV" after 2.1 s
+[2026-12-07T16:31:58.313Z] CHECK "O4OYMIRV" on http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"not_confirmed"}]},"o":0}]},"o":0} -> checkin-result "Ingresso não confirmado"
+[2026-12-07T16:31:58.479Z] $PSQL "select status from tickets where code='O4OYMIRV'"
+declined
+[2026-12-07T16:31:58.479Z] ===== K05
+[2026-12-07T16:31:58.530Z] CHECK "ZZZZZZZZ" on http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"invalid_ticket"}]},"o":0}]},"o":0} -> checkin-result "Ingresso inválido para este evento"
+[2026-12-07T16:31:59.215Z] logged in organizador.b@catraca.test, at http://localhost:3000/
+[2026-12-07T16:31:59.902Z] created and published Outra Porta (startsAt 2026-12-08T20:00, capacity 1, price 20) id=evt_9BzbuHgmT1DbvHWO
+[2026-12-07T16:32:00.631Z] bought Outra Porta with 4000000000000001 -> code NJYT00ZU
+[2026-12-07T16:32:04.227Z] /meus-ingressos row for NJYT00ZU: "Outra Porta confirmado NJYT00ZU" after 3.6 s
+[2026-12-07T16:32:04.815Z] CHECK "NJYT00ZU" on http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"invalid_ticket"}]},"o":0}]},"o":0} -> checkin-result "Ingresso inválido para este evento"
+[2026-12-07T16:32:04.981Z] $PSQL "select status, checked_in_at is null from tickets where code='NJYT00ZU'"
+confirmed|t
+[2026-12-07T16:32:04.981Z] ===== K06
+[2026-12-07T16:32:05.124Z] $PSQL "update events set status='cancelled' where name='Porta'"
+UPDATE 1
+[2026-12-07T16:32:05.266Z] $PSQL "update tickets set status='refunded' where code='7NKNKYAH'"
+UPDATE 1
+[2026-12-07T16:32:05.798Z] K06 after reload: Check-in sections 1, inputs 1
+[2026-12-07T16:32:05.882Z] CHECK "7NKNKYAH" on http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"event_cancelled"}]},"o":0}]},"o":0} -> checkin-result "Evento cancelado"
+[2026-12-07T16:32:05.964Z] CHECK "NJYT00ZU" on http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"invalid_ticket"}]},"o":0}]},"o":0} -> checkin-result "Ingresso inválido para este evento"
+[2026-12-07T16:32:06.128Z] $PSQL "select code, status, checked_in_at is null from tickets where code in ('7NKNKYAH','NJYT00ZU')"
+NJYT00ZU|confirmed|t
+7NKNKYAH|refunded|f
+[2026-12-07T16:32:06.128Z] ===== K07
+[2026-12-07T16:32:06.665Z] K07 B at http://localhost:3000/organizador/eventos/evt__xExrrOS7CRk8CRu HTTP 404; Check-in sections 0; 'Código do ingresso' count 0; inputs 0; body text: "CatracaÁrea do organizadorSair Evento não encontrado"
+[2026-12-07T16:32:06.666Z] K07 body mentions 'Porta': false; html has event id: false
+[2026-12-07T16:32:06.690Z] ===== K08
+[2026-12-07T16:32:07.368Z] created and published Porta 2 (startsAt 2026-12-08T20:00, capacity 1, price 50) id=evt_l01S988yfdAHjEXB
+[2026-12-07T16:32:08.079Z] bought Porta 2 with 4000000000000001 -> code 2TW19UGD
+[2026-12-07T16:32:11.673Z] /meus-ingressos row for 2TW19UGD: "Porta 2 confirmado 2TW19UGD" after 3.6 s
+[2026-12-07T16:32:12.265Z] CHECK "ZZZZZZZZ" on http://localhost:3000/organizador/eventos/evt_l01S988yfdAHjEXB: HTTP 200 body {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["result"],"v":[{"t":1,"s":"invalid_ticket"}]},"o":0}]},"o":0} -> checkin-result "Ingresso inválido para este evento"
+[2026-12-07T16:32:12.294Z] K08 captured request: POST http://localhost:3000/_serverFn/1efc475767c51bc9880551eff19e5ff4a91731a0cc122e941547a80fbd4a5173
+headers {"accept-encoding":"gzip, deflate, br, zstd","connection":"keep-alive","content-length":"180","cookie":"catraca_session=Gs_Fp0xN...","host":"localhost:3000","origin":"http://localhost:3000","referer":"http://localhost:3000/organizador/eventos/evt_l01S988yfdAHjEXB","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-origin","user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36","accept":"application/x-tss-framed, application/x-ndjson, application/json","content-type":"application/json","sec-ch-ua":"\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"Linux\"","x-tsr-serverfn":"true"}
+body {"t":{"t":10,"i":0,"p":{"k":["data"],"v":[{"t":10,"i":1,"p":{"k":["eventId","code"],"v":[{"t":1,"s":"evt_l01S988yfdAHjEXB"},{"t":1,"s":"ZZZZZZZZ"}]},"o":0}]},"o":0},"f":127,"m":[]}
+[2026-12-07T16:32:12.294Z] K08 replay body: {"t":{"t":10,"i":0,"p":{"k":["data"],"v":[{"t":10,"i":1,"p":{"k":["eventId","code"],"v":[{"t":1,"s":"evt_l01S988yfdAHjEXB"},{"t":1,"s":"2TW19UGD"}]},"o":0}]},"o":0},"f":127,"m":[]}
+[2026-12-07T16:32:12.931Z] logged in participante@catraca.test, at http://localhost:3000/
+[2026-12-07T16:32:12.942Z] REPLAY B cookie:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/1efc475767c51bc9880551eff19e5ff4a91731a0cc122e941547a80fbd4a5173" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_l01S988yfdAHjEXB" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "-H" "cookie: catraca_session=B4T0WMLN..." "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"code\"],\"v\":[{\"t\":1,\"s\":\"evt_l01S988yfdAHjEXB\"},{\"t\":1,\"s\":\"2TW19UGD\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+x-tss-serialized: true
+Date: Mon, 07 Dec 2026 16:32:12 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"t":10,"i":0,"p":{"k":["error"],"v":[{"t":10,"i":1,"p":{"k":["isNotFound"],"v":[{"t":2,"s":2}]},"o":0}]},"o":0}
+[2026-12-07T16:32:12.942Z] REPLAY B cookie: R10 result/message present in answer: []
+[2026-12-07T16:32:12.951Z] REPLAY seed participant cookie:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/1efc475767c51bc9880551eff19e5ff4a91731a0cc122e941547a80fbd4a5173" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_l01S988yfdAHjEXB" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "-H" "cookie: catraca_session=FKpiLsL6..." "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"code\"],\"v\":[{\"t\":1,\"s\":\"evt_l01S988yfdAHjEXB\"},{\"t\":1,\"s\":\"2TW19UGD\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+Date: Mon, 07 Dec 2026 16:32:12 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"href":"/","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T16:32:12.951Z] REPLAY seed participant cookie: R10 result/message present in answer: []
+[2026-12-07T16:32:12.958Z] REPLAY no cookie:
+$ curl "-s" "-i" "-X" "POST" "http://localhost:3000/_serverFn/1efc475767c51bc9880551eff19e5ff4a91731a0cc122e941547a80fbd4a5173" "-H" "accept-encoding: gzip, deflate, br, zstd" "-H" "connection: keep-alive" "-H" "host: localhost:3000" "-H" "origin: http://localhost:3000" "-H" "referer: http://localhost:3000/organizador/eventos/evt_l01S988yfdAHjEXB" "-H" "sec-fetch-dest: empty" "-H" "sec-fetch-mode: cors" "-H" "sec-fetch-site: same-origin" "-H" "user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36" "-H" "accept: application/x-tss-framed, application/x-ndjson, application/json" "-H" "content-type: application/json" "-H" "sec-ch-ua: \"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"" "-H" "sec-ch-ua-mobile: ?0" "-H" "sec-ch-ua-platform: \"Linux\"" "-H" "x-tsr-serverfn: true" "--data-binary" "{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"code\"],\"v\":[{\"t\":1,\"s\":\"evt_l01S988yfdAHjEXB\"},{\"t\":1,\"s\":\"2TW19UGD\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"
+--- response ---
+HTTP/1.1 200 
+content-type: application/json
+Date: Mon, 07 Dec 2026 16:32:12 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"href":"/entrar","statusCode":307,"isSerializedRedirect":true}
+[2026-12-07T16:32:12.958Z] REPLAY no cookie: R10 result/message present in answer: []
+[2026-12-07T16:32:13.095Z] $PSQL "select checked_in_at is null from tickets where code='2TW19UGD'"
+t
+[2026-12-07T16:32:13.095Z] RESULTS {"C1":"7NKNKYAH","C2":"I9U6NSS6","C3":"O4OYMIRV","idPorta":"evt__xExrrOS7CRk8CRu","K02":"Entrada liberada","K03a":"Ingresso já utilizado","K03b":"Ingresso já utilizado","K04a":"Ingresso não confirmado","K04b":"Ingresso não confirmado","K05a":"Ingresso inválido para este evento","C4":"NJYT00ZU","K05b":"Ingresso inválido para este evento","K06a":"Evento cancelado","K06b":"Ingresso inválido para este evento","C5":"2TW19UGD"}
