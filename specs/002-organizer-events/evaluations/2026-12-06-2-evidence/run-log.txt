@@ -1,0 +1,229 @@
+login organizador.a@catraca.test -> http://localhost:3000/
+login organizador.b@catraca.test -> http://localhost:3000/
+login participante@catraca.test -> http://localhost:3000/
+
+== C01
+url http://localhost:3000/organizador/eventos
+has empty text true
+screenshot C01-empty-list.png
+
+== C02 / C08
+C08 create form controls []
+C08 form html <form novalidate=""><label>Nome<input type="text" value="" name="name"></label><label>Data e hora de início<input type="datetime-local" value="" name="startsAt"></label><label>Local<input type="text" value="" name="location"></label><label>Lotação<input type="text" value="" name="capacity"></label><label>Preço (R$)<input type="text" value="" name="price"></label><button type="submit">Criar evento</button></form>
+screenshot C08-create-form.png
+C08 create request {"url":"http://localhost:3000/_serverFn/3fe4e8b43141d1d61b411de80caecfc53c45ed08dbbf191355e87c1e2c87eb46","method":"POST","body":"{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"name\",\"startsAt\",\"location\",\"capacity\",\"price\"],\"v\":[{\"t\":1,\"s\":\"Show A\"},{\"t\":1,\"s\":\"2026-12-07T20:00\"},{\"t\":1,\"s\":\"Teatro\"},{\"t\":1,\"s\":\"10\"},{\"t\":1,\"s\":\"49,90\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}","status":200}
+C02 url http://localhost:3000/organizador/eventos/evt_cfyMQGziBv4phqDU
+C02 text CatracaÁrea do organizadorSair
+Show A
+
+07/12/2026 20:00 Teatro 10 R$ 49,90 Rascunho
+
+Publicar
+NomeData e hora de inícioLocalLotaçãoPreço (R$)Salvar alterações
+C02 Rascunho true R$ 49,90 true
+screenshot C02-management-show-a.png
+
+== C03
+PSQL> select status, price_cents, capacity from events where name='Show A'
+draft|4990|10
+
+== C04
+C04 row Show A 07/12/2026 20:00 Teatro 10 R$ 49,90 Rascunho
+C04 href /organizador/eventos/evt_cfyMQGziBv4phqDU
+screenshot C04-list-show-a.png
+
+== C05
+PSQL> select count(*) from events
+1
+C05 past start=2026-12-06T20:52 status=200 url=http://localhost:3000/organizador/eventos/novo startsAt alert= A data de início precisa estar no futuro all alerts ["A data de início precisa estar no futuro"]
+screenshot C05-past.png
+C05 current-minute start=2026-12-06T21:02 status=200 url=http://localhost:3000/organizador/eventos/novo startsAt alert= A data de início precisa estar no futuro all alerts ["A data de início precisa estar no futuro"]
+screenshot C05-current-minute.png
+PSQL> select count(*) from events
+1
+C05 count before 1
+
+== C06
+PSQL> select count(*) from events
+1
+C06 empty-name field=name value="" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= Informe o nome do evento all alerts ["Informe o nome do evento"]
+screenshot C06-empty-name.png
+C06 spaces-name field=name value="   " status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= Informe o nome do evento all alerts ["Informe o nome do evento"]
+screenshot C06-spaces-name.png
+C06 empty-location field=location value="" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= Informe o local all alerts ["Informe o local"]
+screenshot C06-empty-location.png
+C06 capacity-0 field=capacity value="0" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= A lotação deve ser um número inteiro maior ou igual a 1 all alerts ["A lotação deve ser um número inteiro maior ou igual a 1"]
+screenshot C06-capacity-0.png
+C06 capacity-1.5 field=capacity value="1.5" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= A lotação deve ser um número inteiro maior ou igual a 1 all alerts ["A lotação deve ser um número inteiro maior ou igual a 1"]
+screenshot C06-capacity-1.5.png
+C06 capacity-abc field=capacity value="abc" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= A lotação deve ser um número inteiro maior ou igual a 1 all alerts ["A lotação deve ser um número inteiro maior ou igual a 1"]
+screenshot C06-capacity-abc.png
+C06 price-0 field=price value="0" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= O preço deve ser um valor em reais maior que zero all alerts ["O preço deve ser um valor em reais maior que zero"]
+screenshot C06-price-0.png
+C06 price-neg5 field=price value="-5" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= O preço deve ser um valor em reais maior que zero all alerts ["O preço deve ser um valor em reais maior que zero"]
+screenshot C06-price-neg5.png
+C06 price-1.000,00 field=price value="1.000,00" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= O preço deve ser um valor em reais maior que zero all alerts ["O preço deve ser um valor em reais maior que zero"]
+screenshot C06-price-1.000,00.png
+C06 price-10,999 field=price value="10,999" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= O preço deve ser um valor em reais maior que zero all alerts ["O preço deve ser um valor em reais maior que zero"]
+screenshot C06-price-10,999.png
+C06 empty-start field=startsAt value="" status=200 url=http://localhost:3000/organizador/eventos/novo fieldAlert= Informe a data e hora de início all alerts ["Informe a data e hora de início"]
+screenshot C06-empty-start.png
+PSQL> select count(*) from events
+1
+C06 count before 1
+
+== C07
+C07 Show P50 price=50 -> http://localhost:3000/organizador/eventos/evt_ezF3eHj5Cb5ooMIf
+screenshot C07-Show-P50.png
+C07 Show P125 price=12.5 -> http://localhost:3000/organizador/eventos/evt_pSLSsoDdoTuTWuZS
+screenshot C07-Show-P125.png
+PSQL> select name, price_cents, status from events where name in ('Show P50','Show P125') order by name
+Show P125|1250|draft
+Show P50|5000|draft
+PSQL> select status, count(*) from events group by status
+draft|3
+C08 all statuses draft|3
+
+== C09
+login organizador.a@catraca.test -> http://localhost:3000/
+C09 status 200 h1 Show A testid 1
+C09 text CatracaÁrea do organizadorSair
+Show A
+
+07/12/2026 20:00 Teatro 10 R$ 49,90 Rascunho
+
+Publicar
+NomeData e hora de inícioLocalLotaçãoPreço (R$)Salvar alterações
+screenshot C09-new-session-show-a.png
+
+== C10
+C10 status 200 alerts ["Alterações salvas"]
+C10 page text CatracaÁrea do organizadorSair
+Show A
+
+07/12/2026 20:00 Teatro Municipal 10 R$ 49,90 Rascunho
+
+Publicar
+NomeData e hora de inícioLocalLotaçãoPreço (R$)
+
+Alterações salvas
+
+Salvar alterações
+screenshot C10-saved.png
+C10 list row Show A 07/12/2026 20:00 Teatro Municipal 10 R$ 49,90 Rascunho
+screenshot C10-list.png
+PSQL> select location, starts_at from events where name='Show A'
+Teatro Municipal|2026-12-07 23:00:00+00
+
+== C11
+C11 past start: status 200 startsAt alert A data de início precisa estar no futuro all ["A data de início precisa estar no futuro"]
+screenshot C11-past-start.png
+C11 empty name: status 200 name alert Informe o nome do evento all ["Informe o nome do evento"]
+screenshot C11-empty-name.png
+PSQL> select location, starts_at from events where name='Show A'
+Teatro Municipal|2026-12-07 23:00:00+00
+C11 unchanged true
+
+== C12
+C12 publish request {"url":"http://localhost:3000/_serverFn/69b868abadec15307c0b704777932984ea57348420fc4277dac573d0c32db9f8","method":"POST","headers":{"accept-encoding":"gzip, deflate, br, zstd","connection":"keep-alive","content-length":"150","cookie":"catraca_session=0BODiwND2dv0cVk79JV6xIhV2MWHlPVqbMWtb4bRssY","host":"localhost:3000","origin":"http://localhost:3000","referer":"http://localhost:3000/organizador/eventos/evt_cfyMQGziBv4phqDU","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-origin","user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36","accept":"application/x-tss-framed, application/x-ndjson, application/json","content-type":"application/json","sec-ch-ua":"\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"Linux\"","x-tsr-serverfn":"true"},"body":"{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\"],\"v\":[{\"t\":1,\"s\":\"evt_cfyMQGziBv4phqDU\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"} status 200
+C12 Publicado true Publicar buttons 0
+screenshot C12-published.png
+PSQL> select status from events where name='Show A'
+published
+
+== C13
+C13 status 200 alerts ["Alterações salvas"]
+C13 Publicado true R$ 60,00 true
+screenshot C13-price-60.png
+PSQL> select status, price_cents from events where name='Show A'
+published|6000
+
+== C14
+PSQL> insert into tickets (id,event_id,code,channel,buyer_email,price_cents,status) select 'tkt_e'||g, e.id, 'code_e'||g, 'partner', 'x@example.com', 6000, s::ticket_status from events e, (values (1,'pending'),(2,'pending'),(3,'confirmed'),(4,'declined'),(5,'cancelled'),(6,'refunded')) v(g,s) where e.name='Show A'
+INSERT 0 6
+C14 status 200 alerts ["A lotação não pode ficar abaixo das vagas ocupadas (3)"]
+screenshot C14-capacity-2.png
+PSQL> select capacity from events where name='Show A'
+10
+
+== C15
+C15 capacity 3 status 200 alerts ["Alterações salvas"]
+screenshot C15-capacity-3.png
+PSQL> select capacity from events where name='Show A'
+3
+C15 capacity 20 status 200 alerts ["Alterações salvas"]
+screenshot C15-capacity-20.png
+PSQL> select capacity from events where name='Show A'
+20
+PSQL> select name, location, capacity, price_cents, status from events where name in ('Show A','Hacked')
+Show A|Teatro Municipal|20|6000|published
+
+== C16
+C16 Show C url http://localhost:3000/organizador/eventos/evt_PwxOISVs5taXd8E3
+C16 second page (loaded while draft) Publicar buttons 1
+PSQL> update events set status='cancelled' where name='Show C'
+UPDATE 1
+PSQL> select * from events where name='Show C'
+evt_PwxOISVs5taXd8E3|usr_pGvCQaiBoOiy3zHO|Show C|2026-12-08 00:00:00+00|Arena|5|1000|cancelled|2026-12-07 00:03:18.331131+00
+C16 edit status 200 alerts ["Evento cancelado não pode ser alterado"]
+screenshot C16-edit-cancelled.png
+C16 publish status 200 alerts ["Evento cancelado não pode ser alterado"]
+screenshot C16-publish-cancelled.png
+C16 reloaded page text CatracaÁrea do organizadorSair
+Show C
+
+07/12/2026 21:00 Arena 5 R$ 10,00 Cancelado
+
+NomeData e hora de inícioLocalLotaçãoPreço (R$)Salvar alterações Publicar buttons 0
+screenshot C16-cancelled-reloaded.png
+PSQL> select * from events where name='Show C'
+evt_PwxOISVs5taXd8E3|usr_pGvCQaiBoOiy3zHO|Show C|2026-12-08 00:00:00+00|Arena|5|1000|cancelled|2026-12-07 00:03:18.331131+00
+C16 unchanged after edit true
+
+== C17
+C17 B list text CatracaÁrea do organizadorSair
+Meus eventos
+Novo evento
+
+Você ainda não tem eventos. Show A false Show C false
+screenshot C17-b-list.png
+
+== C18
+C18 url=http://localhost:3000/organizador/eventos/evt_cfyMQGziBv4phqDU status=404 text= CatracaÁrea do organizadorSair
+Evento não encontrado
+C18 'Evento não encontrado' in text true testid in DOM 0 testid in HTML false
+C18 needles in page text {"6000":false,"Show A":false,"Teatro Municipal":false,"Teatro":false,"R$ 60,00":false,"Publicado":false,"2026-12-07":false,"07/12/2026":false}
+C18 needles in raw HTML {"6000":false,"Show A":false,"Teatro Municipal":false,"Teatro":false,"R$ 60,00":false,"Publicado":false,"2026-12-07":false,"07/12/2026":false}
+screenshot C18-b-view.png
+
+== C19
+C19 url=http://localhost:3000/organizador/eventos/evt_doesnotexist status=404 text= CatracaÁrea do organizadorSair
+Evento não encontrado
+C19 'Evento não encontrado' in text true testid in DOM 0 testid in HTML false
+C19 needles in page text {"6000":false,"Show A":false,"Teatro Municipal":false,"Teatro":false,"R$ 60,00":false,"Publicado":false,"2026-12-07":false,"07/12/2026":false}
+C19 needles in raw HTML {"6000":false,"Show A":false,"Teatro Municipal":false,"Teatro":false,"R$ 60,00":false,"Publicado":false,"2026-12-07":false,"07/12/2026":false}
+screenshot C19-b-view.png
+C18 vs C19 same status true same text true
+
+== C20
+C20 captured edit {"url":"http://localhost:3000/_serverFn/f1bad8a42764dcbb8b52a5bcf0a5c4efc776855ad964e7ee95b589447bfc34be","method":"POST","headers":{"accept-encoding":"gzip, deflate, br, zstd","connection":"keep-alive","content-length":"318","cookie":"catraca_session=0BODiwND2dv0cVk79JV6xIhV2MWHlPVqbMWtb4bRssY","host":"localhost:3000","origin":"http://localhost:3000","referer":"http://localhost:3000/organizador/eventos/evt_cfyMQGziBv4phqDU","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-origin","user-agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36","accept":"application/x-tss-framed, application/x-ndjson, application/json","content-type":"application/json","sec-ch-ua":"\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"Linux\"","x-tsr-serverfn":"true"},"body":"{\"t\":{\"t\":10,\"i\":0,\"p\":{\"k\":[\"data\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"eventId\",\"name\",\"startsAt\",\"location\",\"capacity\",\"price\"],\"v\":[{\"t\":1,\"s\":\"evt_cfyMQGziBv4phqDU\"},{\"t\":1,\"s\":\"Show A\"},{\"t\":1,\"s\":\"2026-12-07T20:00\"},{\"t\":1,\"s\":\"Teatro Municipal\"},{\"t\":1,\"s\":\"20\"},{\"t\":1,\"s\":\"60,00\"}]},\"o\":0}]},\"o\":0},\"f\":127,\"m\":[]}"}
+C20 hacked edit body {"t":{"t":10,"i":0,"p":{"k":["data"],"v":[{"t":10,"i":1,"p":{"k":["eventId","name","startsAt","location","capacity","price"],"v":[{"t":1,"s":"evt_cfyMQGziBv4phqDU"},{"t":1,"s":"Hacked"},{"t":1,"s":"2026-12-07T20:00"},{"t":1,"s":"Teatro Municipal"},{"t":1,"s":"20"},{"t":1,"s":"60,00"}]},"o":0}]},"o":0},"f":127,"m":[]}
+C20 replay edit as B: status=200 body={"t":10,"i":0,"p":{"k":["error"],"v":[{"t":10,"i":1,"p":{"k":["isNotFound"],"v":[{"t":2,"s":2}]},"o":0}]},"o":0}
+C20 replay publish as B: status=200 body={"t":10,"i":0,"p":{"k":["error"],"v":[{"t":10,"i":1,"p":{"k":["isNotFound"],"v":[{"t":2,"s":2}]},"o":0}]},"o":0}
+PSQL> select name, location, capacity, price_cents, status from events where name in ('Show A','Hacked')
+Show A|Teatro Municipal|20|6000|published
+C20 unchanged from C15 after B replays true
+C20 replay edit as A (control): status=200 body={"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","event"],"v":[{"t":2,"s":2},{"t":10,"i":2,"p":{"k":["id","organizerId","name","startsAt","location","capacity","priceCents","status"],"v":[{"t":1,"s":"evt_cfyMQGziBv4phqDU"},{"t":1,"s":"usr_pGvCQaiBoOiy3zHO"},{"t":1,"s":"Hacked"},{"t":5,"i":3,"s":"2026-12-07T23:00:00.000Z"},{"t":1,"s":"Teatro Municipal"},{"t":0,"s":20},{"t":0,"s":6000},{"t":1,"s":"published"}]},"o":0}]},"o":0}]},"o":0}
+C20 replay publish as A (control): status=200 body={"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["ok","event"],"v":[{"t":2,"s":2},{"t":10,"i":2,"p":{"k":["id","organizerId","name","startsAt","location","capacity","priceCents","status"],"v":[{"t":1,"s":"evt_cfyMQGziBv4phqDU"},{"t":1,"s":"usr_pGvCQaiBoOiy3zHO"},{"t":1,"s":"Hacked"},{"t":5,"i":3,"s":"2026-12-07T23:00:00.000Z"},{"t":1,"s":"Teatro Municipal"},{"t":0,"s":20},{"t":0,"s":6000},{"t":1,"s":"published"}]},"o":0}]},"o":0}]},"o":0}
+PSQL> select name, location, capacity, price_cents, status from events where name in ('Show A','Hacked')
+Hacked|Teatro Municipal|20|6000|published
+
+== C21
+C21 participant final url http://localhost:3000/ status 200 text CatracaMeus ingressosSair
+Catraca
+
+Olá, Participante
+C21 participant testid 0 Teatro Municipal in text false Hacked in text false Teatro Municipal in html false organizer-area in html false
+screenshot C21-participant.png
+
+DONE
