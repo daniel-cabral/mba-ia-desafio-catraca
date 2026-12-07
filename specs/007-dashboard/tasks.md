@@ -41,10 +41,12 @@ carries a declaration line.
 - Interface text in PT-BR, code and comments in English. No new dependency, no schema change.
 - **Serial lock for heavy processes**: `./scripts/gates.sh`, `./scripts/up.sh` (until the matching
   `./scripts/down.sh`) and any image build use fixed Compose project names, image tags and port 3000
-  shared by the four worktrees. Wrap each such run in the wave lock:
-  `until mkdir "$HOME/.catraca-wave4.lock" 2>/dev/null; do sleep 15; done` before, and
-  `rmdir "$HOME/.catraca-wave4.lock"` after (also on failure). Scoped `docker run` test runs with an
-  unnamed throwaway Postgres do not need the lock.
+  shared by the four worktrees. Run them under the wave lock helper (outside the repo):
+  `bash ~/.catraca-wave4/lock.sh run ./scripts/gates.sh` for a single command; for a bring-up that
+  spans several commands, `bash ~/.catraca-wave4/lock.sh acquire <feature>` before `./scripts/up.sh`
+  and `bash ~/.catraca-wave4/lock.sh release` after `./scripts/down.sh` (also on failure). The helper
+  waits while another worktree holds the lock. Scoped `docker run` test runs with an unnamed
+  throwaway Postgres do not need the lock.
 - The product runs only through `./scripts/up.sh`; every task that brings it up ends with
   `./scripts/down.sh`.
 
