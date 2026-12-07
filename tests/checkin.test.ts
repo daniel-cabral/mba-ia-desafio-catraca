@@ -143,3 +143,22 @@ describe("checkIn", () => {
 		expect(second.checkedInAt).toEqual(now);
 	});
 });
+
+describe("concurrency", () => {
+	it.each([1, 2, 3])(
+		"round %i: ten simultaneous attempts admit exactly one",
+		async () => {
+			await makeEvents("published");
+			await insertTicket("evt_main", "confirmed");
+
+			const results = await Promise.all(
+				Array.from({ length: 10 }, () => checkIn("evt_main", "ABCD2345")),
+			);
+
+			const count = (outcome: string) =>
+				results.filter((result) => result === outcome).length;
+			expect(count("admitted")).toBe(1);
+			expect(count("already_used")).toBe(9);
+		},
+	);
+});
