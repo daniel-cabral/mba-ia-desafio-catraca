@@ -28,33 +28,33 @@
       "id": "F04",
       "name": "Partner API",
       "wave": 4,
-      "status": "pending",
-      "specDir": null,
-      "latestReport": null
+      "status": "completed",
+      "specDir": "specs/004-partner-api",
+      "latestReport": "specs/004-partner-api/evaluations/2026-12-07-1.md"
     },
     {
       "id": "F05",
       "name": "Check-in",
       "wave": 4,
-      "status": "pending",
-      "specDir": null,
-      "latestReport": null
+      "status": "completed",
+      "specDir": "specs/005-check-in",
+      "latestReport": "specs/005-check-in/evaluations/2026-12-07-1.md"
     },
     {
       "id": "F06",
       "name": "Cancellation",
       "wave": 4,
-      "status": "pending",
-      "specDir": null,
-      "latestReport": null
+      "status": "completed",
+      "specDir": "specs/006-cancellation",
+      "latestReport": "specs/006-cancellation/evaluations/2026-12-07-1.md"
     },
     {
       "id": "F07",
       "name": "Dashboard",
       "wave": 4,
-      "status": "pending",
-      "specDir": null,
-      "latestReport": null
+      "status": "completed",
+      "specDir": "specs/007-dashboard",
+      "latestReport": "specs/007-dashboard/evaluations/2026-12-07-1.md"
     },
     {
       "id": "F08",
