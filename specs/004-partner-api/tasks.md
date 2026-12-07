@@ -54,7 +54,7 @@ touching tests carries a declaration line.
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the worktree is on branch `004-partner-api` and `./scripts/gates.sh` (under the wave lock) exits 0 before any change; record file and test counts in the notes
+- [x] T001 Confirm the worktree is on branch `004-partner-api` and `./scripts/gates.sh` (under the wave lock) exits 0 before any change; record file and test counts in the notes
 
 ---
 
@@ -62,8 +62,8 @@ touching tests carries a declaration line.
 
 **Purpose**: the key check every route uses, and the date format of the listing.
 
-- [ ] T002 [P] In `src/lib/format.ts` add `toIsoWithOffset(date)` per contracts/interfaces.md and research R4 (`America/Sao_Paulo`, `YYYY-MM-DDTHH:mm:ss-03:00`, reuse the existing `Intl.DateTimeFormat` parts pattern with seconds). Test: new, because distinct contract (API date format); `tests/partner.test.ts`, describe `toIsoWithOffset`, one `it` with literal expectations: `2026-12-06T00:00:00.000Z` gives `2026-12-05T21:00:00-03:00`, and `2026-01-01T02:30:05.000Z` gives `2025-12-31T23:30:05-03:00`
-- [ ] T003 Create `src/domain/partner.server.ts` with `authenticatePartner(request)` (research R2; reads `partner_keys.key` per data-model.md) and a private `jsonError(status, code)` helper returning `Response.json({ error: code }, { status })`. Test: none, because locked by T004's `401` table, which calls the real handlers
+- [x] T002 [P] In `src/lib/format.ts` add `toIsoWithOffset(date)` per contracts/interfaces.md and research R4 (`America/Sao_Paulo`, `YYYY-MM-DDTHH:mm:ss-03:00`, reuse the existing `Intl.DateTimeFormat` parts pattern with seconds). Test: new, because distinct contract (API date format); `tests/partner.test.ts`, describe `toIsoWithOffset`, one `it` with literal expectations: `2026-12-06T00:00:00.000Z` gives `2026-12-05T21:00:00-03:00`, and `2026-01-01T02:30:05.000Z` gives `2025-12-31T23:30:05-03:00`
+- [x] T003 Create `src/domain/partner.server.ts` with `authenticatePartner(request)` (research R2; reads `partner_keys.key` per data-model.md) and a private `jsonError(status, code)` helper returning `Response.json({ error: code }, { status })`. Test: none, because locked by T004's `401` table, which calls the real handlers
 
 **Checkpoint**: format helper test green.
 
@@ -178,3 +178,6 @@ with [contract.md](contract.md); failed items come back as new tasks appended to
 
 (The implementer records here route ids, API differences and anything that deviates from the design
 documents.)
+- T001: branch `004-partner-api`, `./scripts/gates.sh` under the wave lock before any change: exit 0; Biome 34 files clean, tsc clean, 7 test files and 100 tests passed.
+- T002: `tests/partner.test.ts` created with describe `toIsoWithOffset` (one `it`, the two literal cases), red first (`toIsoWithOffset is not a function`), then green with `npx vitest run tests/partner.test.ts` (1 test) on a throwaway `postgres:17-alpine` plus `catraca-gates-app` with `src`, `tests`, `drizzle` and `scripts` mounted. `toIsoWithOffset` reuses `parts()`; `second: "2-digit"` was added to the existing `dateTimeFormat` (the other helpers read only their own parts, so their output is unchanged).
+- T003: `src/domain/partner.server.ts` has `authenticatePartner` (empty or missing `X-Api-Key` is false, else one `select` on `partner_keys.key` with `limit 1`) and the private `jsonError`. `jsonError` has no caller until T005, so `tsc --noEmit` (`noUnusedLocals`) fails between T003 and T005; typecheck is left to the final gate.

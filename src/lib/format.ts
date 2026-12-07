@@ -8,6 +8,7 @@ const dateTimeFormat = new Intl.DateTimeFormat("pt-BR", {
 	year: "numeric",
 	hour: "2-digit",
 	minute: "2-digit",
+	second: "2-digit",
 	hourCycle: "h23",
 });
 
@@ -54,4 +55,10 @@ export function ticketStatusLabel(status: TicketStatus): string {
 export function toDateTimeLocal(date: Date): string {
 	const p = parts(date);
 	return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+// Brazil has no daylight saving time since 2019, so the offset is fixed.
+export function toIsoWithOffset(date: Date): string {
+	const p = parts(date);
+	return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}-03:00`;
 }
