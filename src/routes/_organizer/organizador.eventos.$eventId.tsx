@@ -75,45 +75,47 @@ function EventManagementPage() {
 					Publicar
 				</button>
 			)}
-			<EventForm
-				initial={{
-					name: event.name,
-					startsAt: toDateTimeLocal(startsAt),
-					location: event.location,
-					capacity: String(event.capacity),
-					price: (event.priceCents / 100).toFixed(2).replace(".", ","),
-				}}
-				submitLabel="Salvar alterações"
-				fields={fields}
-				message={message}
-				pending={pending}
-				onSubmit={async (input) => {
-					setPending(true);
-					try {
-						const result = await updateEvent({
-							data: { eventId: event.id, ...input },
-						});
-						if (result.ok) {
-							setFields(undefined);
-							setMessage("Alterações salvas");
-						} else if (result.error === "invalid_input") {
-							setFields(result.fields);
-							setMessage(undefined);
-						} else if (result.error === "capacity_below_occupied") {
-							setFields(undefined);
-							setMessage(
-								`A lotação não pode ficar abaixo das vagas ocupadas (${result.occupied})`,
-							);
-						} else {
-							setFields(undefined);
-							setMessage(cancelledMessage);
+			{event.status !== "cancelled" && (
+				<EventForm
+					initial={{
+						name: event.name,
+						startsAt: toDateTimeLocal(startsAt),
+						location: event.location,
+						capacity: String(event.capacity),
+						price: (event.priceCents / 100).toFixed(2).replace(".", ","),
+					}}
+					submitLabel="Salvar alterações"
+					fields={fields}
+					message={message}
+					pending={pending}
+					onSubmit={async (input) => {
+						setPending(true);
+						try {
+							const result = await updateEvent({
+								data: { eventId: event.id, ...input },
+							});
+							if (result.ok) {
+								setFields(undefined);
+								setMessage("Alterações salvas");
+							} else if (result.error === "invalid_input") {
+								setFields(result.fields);
+								setMessage(undefined);
+							} else if (result.error === "capacity_below_occupied") {
+								setFields(undefined);
+								setMessage(
+									`A lotação não pode ficar abaixo das vagas ocupadas (${result.occupied})`,
+								);
+							} else {
+								setFields(undefined);
+								setMessage(cancelledMessage);
+							}
+							await router.invalidate();
+						} finally {
+							setPending(false);
 						}
-						await router.invalidate();
-					} finally {
-						setPending(false);
-					}
-				}}
-			/>
+					}}
+				/>
+			)}
 			<CheckInSection event={event} />
 			<CancelSection event={event} />
 			<DashboardSection event={event} />
