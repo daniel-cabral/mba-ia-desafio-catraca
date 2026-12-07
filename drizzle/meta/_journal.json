@@ -8,6 +8,13 @@
       "when": 1796595338425,
       "tag": "0000_motionless_stingray",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796652466636,
+      "tag": "0001_abandoned_mimic",
+      "breakpoints": true
     }
   ]
 }

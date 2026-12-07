@@ -24,6 +24,10 @@ export const ticketStatus = pgEnum("ticket_status", [
 	"cancelled",
 	"refunded",
 ]);
+export const gatewayOutcome = pgEnum("gateway_outcome", [
+	"approved",
+	"declined",
+]);
 
 const createdAt = () =>
 	timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -89,6 +93,8 @@ export const tickets = pgTable(
 		priceCents: integer("price_cents").notNull(),
 		status: ticketStatus("status").notNull().default("pending"),
 		checkedInAt: timestamp("checked_in_at", { withTimezone: true }),
+		gatewayOutcome: gatewayOutcome("gateway_outcome"),
+		gatewayDueAt: timestamp("gateway_due_at", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
 	(t) => [
@@ -99,5 +105,8 @@ export const tickets = pgTable(
 		),
 		index("tickets_event_id_status_idx").on(t.eventId, t.status),
 		index("tickets_participant_id_idx").on(t.participantId),
+		index("tickets_gateway_due_idx")
+			.on(t.gatewayDueAt)
+			.where(sql`${t.status} = 'pending'`),
 	],
 );
