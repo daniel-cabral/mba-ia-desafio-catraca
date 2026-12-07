@@ -19,19 +19,22 @@ export async function getEventDashboard(event: {
 }): Promise<EventDashboard> {
 	const [row] = await db
 		.select({
-			confirmed: sql<number>`count(*) filter (where ${tickets.status} = 'confirmed')`.mapWith(
-				Number,
-			),
-			pending: sql<number>`count(*) filter (where ${tickets.status} = 'pending')`.mapWith(
-				Number,
-			),
+			confirmed:
+				sql<number>`count(*) filter (where ${tickets.status} = 'confirmed')`.mapWith(
+					Number,
+				),
+			pending:
+				sql<number>`count(*) filter (where ${tickets.status} = 'pending')`.mapWith(
+					Number,
+				),
 			checkIns:
 				sql<number>`count(*) filter (where ${tickets.status} = 'confirmed' and ${tickets.checkedInAt} is not null)`.mapWith(
 					Number,
 				),
-			refunded: sql<number>`count(*) filter (where ${tickets.status} = 'refunded')`.mapWith(
-				Number,
-			),
+			refunded:
+				sql<number>`count(*) filter (where ${tickets.status} = 'refunded')`.mapWith(
+					Number,
+				),
 			revenueCents:
 				sql<number>`coalesce(sum(${tickets.priceCents}) filter (where ${tickets.status} = 'confirmed'), 0)`.mapWith(
 					Number,

@@ -14,6 +14,7 @@ export function DashboardSection({ event }: { event: OrganizerEvent }) {
 	});
 	const [dashboard, setDashboard] = useState<EventDashboard>();
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: updatedAt is a refetch trigger, bumped when route mutations invalidate the page
 	useEffect(() => {
 		let current = true;
 		getDashboard({ data: { eventId: event.id } }).then((result) => {
