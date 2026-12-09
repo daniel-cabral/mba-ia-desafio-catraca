@@ -1,0 +1,10 @@
+(2026-12-09T10:48:46-03:00, right after ./scripts/gates.sh exit 0)
+$ ./scripts/down.sh ; echo exit   -> down exit=0
+$ curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:3000/
+curl: (7) Failed to connect to localhost port 3000 after 0 ms: Could not connect to server
+000   (curl exit=7)
+$ docker ps --filter label=com.docker.compose.project=catraca --format "{{.Names}}"
+(empty)
+$ docker ps -a --filter label=com.docker.compose.project=catraca --format "{{.Names}} {{.Status}}"
+(empty)
+(2026-12-09T10:48:50-03:00) $ ./scripts/up.sh  -> up2 exit=0 in 10 s, "Catraca is up at http://localhost:3000"

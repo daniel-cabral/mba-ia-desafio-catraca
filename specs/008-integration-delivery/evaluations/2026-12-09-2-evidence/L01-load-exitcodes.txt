@@ -1,0 +1,57 @@
+=== run 1 2026-12-09T11:09:52-03:00
+ Container catraca-app-run-c5a8ab02c395 Creating 
+ Container catraca-app-run-c5a8ab02c395 Created 
+burst 1: 202=5 409=195 other=0 PASS
+burst 2: 202=5 409=195 other=0 PASS
+burst 3: 202=5 409=195 other=0 PASS
+burst 4: 202=5 409=195 other=0 PASS
+burst 5: 202=5 409=195 other=0 PASS
+spread 1: 202=20 409=30 confirmed=20/20 slowest=4632 ms PASS
+spread 2: 202=20 409=30 confirmed=20/20 slowest=4497 ms PASS
+spread 3: 202=20 409=30 confirmed=20/20 slowest=4339 ms PASS
+spread 4: 202=20 409=30 confirmed=20/20 slowest=4232 ms PASS
+spread 10: 202=20 409=30 confirmed=20/20 slowest=3429 ms PASS
+spread 6: 202=20 409=30 confirmed=20/20 slowest=4219 ms PASS
+spread 7: 202=20 409=30 confirmed=20/20 slowest=4096 ms PASS
+spread 8: 202=20 409=30 confirmed=20/20 slowest=3950 ms PASS
+spread 9: 202=20 409=30 confirmed=20/20 slowest=3779 ms PASS
+spread 5: 202=20 409=30 confirmed=20/20 slowest=4612 ms PASS
+exit=0
+=== run 2 2026-12-09T11:10:03-03:00
+ Container catraca-app-run-c9d15eafce6d Creating 
+ Container catraca-app-run-c9d15eafce6d Created 
+burst 1: 202=5 409=195 other=0 PASS
+burst 2: 202=5 409=195 other=0 PASS
+burst 3: 202=5 409=195 other=0 PASS
+burst 4: 202=5 409=195 other=0 PASS
+burst 5: 202=5 409=195 other=0 PASS
+spread 3: 202=20 409=30 confirmed=20/20 slowest=4093 ms PASS
+spread 2: 202=20 409=30 confirmed=20/20 slowest=4449 ms PASS
+spread 8: 202=20 409=30 confirmed=20/20 slowest=3656 ms PASS
+spread 1: 202=20 409=30 confirmed=20/20 slowest=4807 ms PASS
+spread 4: 202=20 409=30 confirmed=20/20 slowest=4449 ms PASS
+spread 10: 202=20 409=30 confirmed=20/20 slowest=3568 ms PASS
+spread 5: 202=20 409=30 confirmed=20/20 slowest=4555 ms PASS
+spread 6: 202=20 409=30 confirmed=20/20 slowest=4423 ms PASS
+spread 7: 202=20 409=30 confirmed=20/20 slowest=4233 ms PASS
+spread 9: 202=20 409=30 confirmed=20/20 slowest=4015 ms PASS
+exit=0
+=== run 3 2026-12-09T11:10:13-03:00
+ Container catraca-app-run-371227453569 Creating 
+ Container catraca-app-run-371227453569 Created 
+burst 1: 202=5 409=195 other=0 PASS
+burst 2: 202=5 409=195 other=0 PASS
+burst 3: 202=5 409=195 other=0 PASS
+burst 4: 202=5 409=195 other=0 PASS
+burst 5: 202=5 409=195 other=0 PASS
+spread 1: 202=20 409=30 confirmed=20/20 slowest=4392 ms PASS
+spread 3: 202=20 409=30 confirmed=20/20 slowest=4109 ms PASS
+spread 2: 202=20 409=30 confirmed=20/20 slowest=4514 ms PASS
+spread 4: 202=20 409=30 confirmed=20/20 slowest=4239 ms PASS
+spread 5: 202=20 409=30 confirmed=20/20 slowest=4123 ms PASS
+spread 6: 202=20 409=30 confirmed=20/20 slowest=3952 ms PASS
+spread 7: 202=20 409=30 confirmed=20/20 slowest=3840 ms PASS
+spread 8: 202=20 409=30 confirmed=20/20 slowest=3929 ms PASS
+spread 9: 202=20 409=30 confirmed=20/20 slowest=3787 ms PASS
+spread 10: 202=20 409=30 confirmed=20/20 slowest=3911 ms PASS
+exit=0

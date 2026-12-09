@@ -1,0 +1,7 @@
+2026-12-09T11:11:06-03:00
+ Container catraca-worker-1 Healthy 
+ Container catraca-db-1 Healthy 
+ Container catraca-app-1 Healthy 
+Catraca is up at http://localhost:3000
+up exit=0
+2026-12-09T11:11:16-03:00

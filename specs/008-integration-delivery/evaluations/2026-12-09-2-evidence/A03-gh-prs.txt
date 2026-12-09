@@ -1,0 +1,8 @@
+== PR 4
+{"count":6,"first":"2026-12-07T15:51:37Z","firstAuthored":"2026-12-07T15:51:37Z","last":"2026-12-07T16:23:44Z","lastAuthored":"2026-12-07T16:23:44Z","mergedAt":"2026-12-07T16:38:40Z","n":4,"state":"MERGED","title":"F07: painel do evento"}
+== PR 5
+{"count":8,"first":"2026-12-07T15:51:06Z","firstAuthored":"2026-12-07T15:51:06Z","last":"2026-12-07T16:29:21Z","lastAuthored":"2026-12-07T16:29:21Z","mergedAt":"2026-12-07T16:38:36Z","n":5,"state":"MERGED","title":"F06: cancelamento de evento"}
+== PR 6
+{"count":9,"first":"2026-12-07T16:05:00Z","firstAuthored":"2026-12-07T16:05:00Z","last":"2026-12-07T16:33:45Z","lastAuthored":"2026-12-07T16:33:45Z","mergedAt":"2026-12-07T16:38:32Z","n":6,"state":"MERGED","title":"F05: check-in"}
+== PR 7
+{"count":11,"first":"2026-12-07T15:53:10Z","firstAuthored":"2026-12-07T15:53:10Z","last":"2026-12-07T16:38:15Z","lastAuthored":"2026-12-07T16:38:15Z","mergedAt":"2026-12-07T16:38:27Z","n":7,"state":"MERGED","title":"F04: API de parceiros"}

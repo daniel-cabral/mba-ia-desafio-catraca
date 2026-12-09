@@ -1,0 +1,21 @@
+2026-12-09T11:09:10-03:00
+## header: [none]
+$ http://localhost:3000/api/partner/events
+{"error":"unauthorized"}  HTTP 401
+$ -X POST -H Content-Type: application/json -d {"buyerEmail":"x@example.com","cardNumber":"4000000000000001"} http://localhost:3000/api/partner/events/evt_a-eJ735bFF6LqYZt/purchases
+{"error":"unauthorized"}  HTTP 401
+$ http://localhost:3000/api/partner/tickets/tkt_1XoGawV8QIvPS6QO
+{"error":"unauthorized"}  HTTP 401
+## header: [X-Api-Key: wrong-key]
+$ -H X-Api-Key: wrong-key http://localhost:3000/api/partner/events
+{"error":"unauthorized"}  HTTP 401
+$ -H X-Api-Key: wrong-key -X POST -H Content-Type: application/json -d {"buyerEmail":"x@example.com","cardNumber":"4000000000000001"} http://localhost:3000/api/partner/events/evt_a-eJ735bFF6LqYZt/purchases
+{"error":"unauthorized"}  HTTP 401
+$ -H X-Api-Key: wrong-key http://localhost:3000/api/partner/tickets/tkt_1XoGawV8QIvPS6QO
+{"error":"unauthorized"}  HTTP 401
+## card 123
+$ -X POST -H X-Api-Key: pk_test_catraca_parceiro -H Content-Type: application/json -d {"buyerEmail":"x@example.com","cardNumber":"123"} http://localhost:3000/api/partner/events/evt_a-eJ735bFF6LqYZt/purchases
+{"error":"invalid_request"}  HTTP 422
+## unknown ticket
+$ -H X-Api-Key: pk_test_catraca_parceiro http://localhost:3000/api/partner/tickets/tkt_naoexiste123
+{"error":"ticket_not_found"}  HTTP 404

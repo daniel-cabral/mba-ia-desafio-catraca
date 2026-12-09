@@ -1,0 +1,51 @@
+=== run 1 2026-12-09T11:09:13-03:00
+burst 1: 202=5 409=195 other=0 PASS
+burst 2: 202=5 409=195 other=0 PASS
+burst 3: 202=5 409=195 other=0 PASS
+burst 4: 202=5 409=195 other=0 PASS
+burst 5: 202=5 409=195 other=0 PASS
+spread 7: 202=20 409=30 confirmed=20/20 slowest=3593 ms PASS
+spread 1: 202=20 409=30 confirmed=20/20 slowest=4668 ms PASS
+spread 2: 202=20 409=30 confirmed=20/20 slowest=4524 ms PASS
+spread 3: 202=20 409=30 confirmed=20/20 slowest=4420 ms PASS
+spread 4: 202=20 409=30 confirmed=20/20 slowest=4265 ms PASS
+spread 6: 202=20 409=30 confirmed=20/20 slowest=3998 ms PASS
+spread 5: 202=20 409=30 confirmed=20/20 slowest=4377 ms PASS
+spread 8: 202=20 409=30 confirmed=20/20 slowest=3963 ms PASS
+spread 9: 202=20 409=30 confirmed=20/20 slowest=3841 ms PASS
+spread 10: 202=20 409=30 confirmed=20/20 slowest=3909 ms PASS
+exit=0
+=== run 2 2026-12-09T11:09:24-03:00
+burst 1: 202=5 409=195 other=0 PASS
+burst 2: 202=5 409=195 other=0 PASS
+burst 3: 202=5 409=195 other=0 PASS
+burst 4: 202=5 409=195 other=0 PASS
+burst 5: 202=5 409=195 other=0 PASS
+spread 1: 202=20 409=30 confirmed=20/20 slowest=4607 ms PASS
+spread 4: 202=20 409=30 confirmed=20/20 slowest=4226 ms PASS
+spread 9: 202=20 409=30 confirmed=20/20 slowest=3491 ms PASS
+spread 2: 202=20 409=30 confirmed=20/20 slowest=4737 ms PASS
+spread 3: 202=20 409=30 confirmed=20/20 slowest=4604 ms PASS
+spread 6: 202=20 409=30 confirmed=20/20 slowest=4407 ms PASS
+spread 7: 202=20 409=30 confirmed=20/20 slowest=4283 ms PASS
+spread 8: 202=20 409=30 confirmed=20/20 slowest=4120 ms PASS
+spread 10: 202=20 409=30 confirmed=20/20 slowest=3885 ms PASS
+spread 5: 202=20 409=30 confirmed=20/20 slowest=4794 ms PASS
+exit=0
+=== run 3 2026-12-09T11:09:36-03:00
+burst 1: 202=5 409=195 other=0 PASS
+burst 2: 202=5 409=195 other=0 PASS
+burst 3: 202=5 409=195 other=0 PASS
+burst 4: 202=5 409=195 other=0 PASS
+burst 5: 202=5 409=195 other=0 PASS
+spread 3: 202=20 409=30 confirmed=20/20 slowest=4091 ms PASS
+spread 10: 202=20 409=30 confirmed=20/20 slowest=3115 ms PASS
+spread 1: 202=20 409=30 confirmed=20/20 slowest=4586 ms PASS
+spread 2: 202=20 409=30 confirmed=20/20 slowest=4454 ms PASS
+spread 9: 202=20 409=30 confirmed=20/20 slowest=3506 ms PASS
+spread 4: 202=20 409=30 confirmed=20/20 slowest=4470 ms PASS
+spread 7: 202=20 409=30 confirmed=20/20 slowest=4026 ms PASS
+spread 8: 202=20 409=30 confirmed=20/20 slowest=3904 ms PASS
+spread 5: 202=20 409=30 confirmed=20/20 slowest=4532 ms PASS
+spread 6: 202=20 409=30 confirmed=20/20 slowest=4385 ms PASS
+exit=0

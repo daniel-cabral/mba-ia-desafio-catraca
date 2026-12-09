@@ -1,0 +1,2 @@
+2026-12-09T14:11:30.566Z organizador.a@catraca.test -> http://localhost:3000/ | CatracaÁrea do organizadorSair Catraca Olá, Organizador A Carga rajada 4 08/01/2027 11:09 Carga R$ 10,00 Vagas disponíveis: 0 Ingressos esgotados Carga espalhad
+2026-12-09T14:11:31.699Z participante@catraca.test -> http://localhost:3000/ | CatracaMeus ingressosSair Catraca Olá, Participante Carga rajada 4 08/01/2027 11:09 Carga R$ 10,00 Vagas disponíveis: 0 Ingressos esgotados Carga espalhada 4 08

@@ -33,11 +33,27 @@ Valores de teste, apenas para o ambiente local.
 
 - `ENUNCIADO.md`: the brief.
 - `docs/prd.md`: product requirements and feature list.
-- `docs/state.json`: feature status.
-- `specs/<NNN>-<name>/`: `spec.md`, `plan.md`, `tasks.md`, `contract.md` and `evaluations/`.
-- `.specify/memory/constitution.md`: the constitution.
+- `docs/state.json`: feature status and latest evaluation report of each feature.
 - `AGENTS.md`: guide for coding agents.
+- `.specify/memory/constitution.md`: the constitution.
+- Feature folders, each with `spec.md`, `plan.md`, `tasks.md`, `contract.md` and `evaluations/` (reports):
+  - `specs/001-foundation/`
+  - `specs/002-organizer-events/`
+  - `specs/003-storefront-purchase-gateway/`
+  - `specs/004-partner-api/`
+  - `specs/005-check-in/`
+  - `specs/006-cancellation/`
+  - `specs/007-dashboard/`
+  - `specs/008-integration-delivery/`
+- Wave 4 pull requests (parallel features):
+  - F04, partner API: https://github.com/daniel-cabral/mba-ia-desafio-catraca/pull/7
+  - F05, check-in: https://github.com/daniel-cabral/mba-ia-desafio-catraca/pull/6
+  - F06, event cancellation: https://github.com/daniel-cabral/mba-ia-desafio-catraca/pull/5
+  - F07, event dashboard: https://github.com/daniel-cabral/mba-ia-desafio-catraca/pull/4
 
 ## Decisões
 
-## PRs da onda 4
+- **Stack and why**: a single full-stack TypeScript project on PostgreSQL, run by Docker Compose. Reasons and alternatives: `docs/prd.md`, section 2.
+- **R07 under concurrency**: every purchase, from the storefront or the partner API, goes through one operation that locks the event row inside the purchase transaction, so the capacity check and the ticket insert cannot interleave. Proven by the 30-purchase test and `./scripts/load.sh`. See `specs/003-storefront-purchase-gateway/research.md` (R1).
+- **Asynchronous gateway answer**: the purchase decides the outcome and its due time at once and answers `pending`. A separate worker container polls due tickets and applies the outcome; terminal statuses are never overwritten. See `specs/003-storefront-purchase-gateway/research.md` (R3 to R5).
+- **Evaluation isolation**: one subagent implements from `tasks.md`; a different, new subagent with empty context evaluates, receiving only the contract and the repository. Each run writes one immutable report under `evaluations/`. See `docs/prd.md` (process decisions) and `AGENTS.md`.

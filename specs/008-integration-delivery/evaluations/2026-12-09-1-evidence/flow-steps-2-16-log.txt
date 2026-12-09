@@ -1,0 +1,346 @@
+[2026-12-09T13:45:15.095Z] logged in organizador.a@catraca.test, at http://localhost:3000/
+[2026-12-09T13:45:15.095Z] ===== STEP 2
+[2026-12-09T13:45:15.702Z] create "Show E1 F08 14284" startsAt=2027-01-15T20:00 cap=2 price=100,00 -> url http://localhost:3000/organizador/eventos/evt_yBS1hxLDC68_vxpV id evt_yBS1hxLDC68_vxpV
+[2026-12-09T13:45:15.726Z] E1 management header: 15/01/2027 20:00 Teatro Central 2 R$ 100,00 Rascunho
+[2026-12-09T13:45:15.774Z] screenshot s02-e1-draft.png
+[2026-12-09T13:45:16.351Z] screenshot s02-storefront-loggedout.png
+[2026-12-09T13:45:16.351Z] CHECK I02: logged-out storefront does not contain "Show E1 F08 14284" -> OK
+[2026-12-09T13:45:16.412Z] step2 curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/events
+  -> 200 []
+[2026-12-09T13:45:16.412Z] CHECK I02: API listing has no E1 -> OK
+[2026-12-09T13:45:16.542Z] $PSQL "select status, capacity, price_cents from events where id='evt_yBS1hxLDC68_vxpV'"
+draft|2|10000
+[2026-12-09T13:45:16.543Z] ===== STEP 3
+[2026-12-09T13:45:25.141Z] create "Ontem F08 14284" startsAt=2026-12-08T20:00 cap=2 price=100,00 -> url http://localhost:3000/organizador/eventos/novo id null
+[2026-12-09T13:45:25.157Z] step3 url http://localhost:3000/organizador/eventos/novo alerts ["A data de início precisa estar no futuro"]
+[2026-12-09T13:45:25.186Z] screenshot s03-yesterday-rejected.png
+[2026-12-09T13:45:25.186Z] CHECK I03: creation with yesterday's date stays on form with an error -> OK
+[2026-12-09T13:45:25.320Z] $PSQL "select count(*) from events where name='Ontem F08 14284'"
+0
+[2026-12-09T13:45:25.320Z] CHECK I03: no event created -> OK
+[2026-12-09T13:45:25.320Z] ===== STEP 4
+[2026-12-09T13:45:25.914Z] published, header: 15/01/2027 20:00 Teatro Central 2 R$ 100,00 Publicado
+[2026-12-09T13:45:25.974Z] screenshot s04-e1-published.png
+[2026-12-09T13:45:26.506Z] storefront E1 card: Show E1 F08 14284 15/01/2027 20:00 Teatro Central R$ 100,00 Vagas disponíveis: 2Entre para comprar
+[2026-12-09T13:45:26.536Z] screenshot s04-storefront.png
+[2026-12-09T13:45:26.536Z] CHECK I04: E1 in storefront -> OK
+[2026-12-09T13:45:26.546Z] step4 curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/events
+  -> 200 [{"id":"evt_yBS1hxLDC68_vxpV","name":"Show E1 F08 14284","startsAt":"2027-01-15T20:00:00-03:00","priceCents":10000,"availableSeats":2}]
+[2026-12-09T13:45:26.547Z] CHECK I04: E1 in listing with availableSeats 2 and priceCents 10000 -> OK
+[2026-12-09T13:45:26.547Z] ===== STEP 5
+[2026-12-09T13:45:27.201Z] signed up p1.f08.14284@example.com via /cadastro, at http://localhost:3000/
+[2026-12-09T13:45:27.808Z] step5 Meus ingressos first view (+0.1 s): Show E1 F08 14284 pendente 42S3KBC0
+[2026-12-09T13:45:27.835Z] screenshot s05-pending.png
+[2026-12-09T13:45:27.835Z] CHECK I05: ticket appears pending first -> OK
+[2026-12-09T13:45:30.924Z] step5 after reload: Show E1 F08 14284 confirmado 42S3KBC0 at +3.2 s
+[2026-12-09T13:45:30.951Z] screenshot s05-confirmed.png
+[2026-12-09T13:45:30.951Z] CHECK I05: confirmed within 5 s (reloading) -> OK
+[2026-12-09T13:45:30.951Z] C1 = 42S3KBC0
+[2026-12-09T13:45:30.951Z] CHECK I05: row shows event name and code -> OK
+[2026-12-09T13:45:30.951Z] ===== STEP 6
+[2026-12-09T13:45:30.951Z] T6 timestamp 2026-12-09T13:45:30.951Z
+[2026-12-09T13:45:30.970Z] step6 curl -X POST http://localhost:3000/api/partner/events/evt_yBS1hxLDC68_vxpV/purchases -H 'X-Api-Key: pk_test_catraca_parceiro' -H 'Content-Type: application/json' -d '{"buyerEmail":"t2@example.com","cardNumber":"4000000000000004"}'
+  -> 202 {"ticketId":"tkt_PEjgrvpaYdIdupKx","code":"UPAMIU7V","status":"pending"}
+[2026-12-09T13:45:30.970Z] CHECK I06: 202 with pending -> OK
+[2026-12-09T13:45:30.978Z] step6 curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/events
+  -> 200 [{"id":"evt_yBS1hxLDC68_vxpV","name":"Show E1 F08 14284","startsAt":"2027-01-15T20:00:00-03:00","priceCents":10000,"availableSeats":0}]
+[2026-12-09T13:45:30.978Z] CHECK I06: listing E1 availableSeats 0 -> OK
+[2026-12-09T13:45:30.978Z] ===== STEP 7
+[2026-12-09T13:45:30.989Z] step7 curl -X POST http://localhost:3000/api/partner/events/evt_yBS1hxLDC68_vxpV/purchases -H 'X-Api-Key: pk_test_catraca_parceiro' -H 'Content-Type: application/json' -d '{"buyerEmail":"t2b@example.com","cardNumber":"4000000000000001"}'
+  -> 409 {"error":"sold_out"}
+[2026-12-09T13:45:30.989Z] CHECK I07: 409 sold_out at +0.0 s from step 6 -> OK
+[2026-12-09T13:45:31.518Z] step7 participant storefront E1 card at +0.6 s: Show E1 F08 14284 15/01/2027 20:00 Teatro Central R$ 100,00 Vagas disponíveis: 0 Ingressos esgotados
+[2026-12-09T13:45:31.553Z] screenshot s07-esgotados.png
+[2026-12-09T13:45:31.553Z] CHECK I07: storefront shows Ingressos esgotados to the step 5 participant before 30 s -> OK
+[2026-12-09T13:45:31.553Z] ===== STEP 8
+[2026-12-09T13:45:31.553Z] waiting 44.4 s until 45 s after step 6
+[2026-12-09T13:46:15.985Z] step8 (+45.0 s) curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_PEjgrvpaYdIdupKx
+  -> 200 {"ticketId":"tkt_PEjgrvpaYdIdupKx","code":"UPAMIU7V","eventId":"evt_yBS1hxLDC68_vxpV","status":"declined","checkedIn":false}
+[2026-12-09T13:46:15.985Z] CHECK I08: T2 declined after 45 s -> OK
+[2026-12-09T13:46:15.994Z] step8 curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/events
+  -> 200 [{"id":"evt_yBS1hxLDC68_vxpV","name":"Show E1 F08 14284","startsAt":"2027-01-15T20:00:00-03:00","priceCents":10000,"availableSeats":1}]
+[2026-12-09T13:46:15.994Z] CHECK I08: E1 availableSeats 1 -> OK
+[2026-12-09T13:46:16.006Z] step8 T3 curl -X POST http://localhost:3000/api/partner/events/evt_yBS1hxLDC68_vxpV/purchases -H 'X-Api-Key: pk_test_catraca_parceiro' -H 'Content-Type: application/json' -d '{"buyerEmail":"t3@example.com","cardNumber":"4000000000000001"}'
+  -> 202 {"ticketId":"tkt_clL5_l8PsmyQq7sQ","code":"K2M8131K","status":"pending"}
+[2026-12-09T13:46:16.014Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_clL5_l8PsmyQq7sQ
+  -> 200 {"ticketId":"tkt_clL5_l8PsmyQq7sQ","code":"K2M8131K","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:16.423Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_clL5_l8PsmyQq7sQ
+  -> 200 {"ticketId":"tkt_clL5_l8PsmyQq7sQ","code":"K2M8131K","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:16.833Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_clL5_l8PsmyQq7sQ
+  -> 200 {"ticketId":"tkt_clL5_l8PsmyQq7sQ","code":"K2M8131K","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:17.244Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_clL5_l8PsmyQq7sQ
+  -> 200 {"ticketId":"tkt_clL5_l8PsmyQq7sQ","code":"K2M8131K","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:17.654Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_clL5_l8PsmyQq7sQ
+  -> 200 {"ticketId":"tkt_clL5_l8PsmyQq7sQ","code":"K2M8131K","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:18.064Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_clL5_l8PsmyQq7sQ
+  -> 200 {"ticketId":"tkt_clL5_l8PsmyQq7sQ","code":"K2M8131K","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:18.473Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_clL5_l8PsmyQq7sQ
+  -> 200 {"ticketId":"tkt_clL5_l8PsmyQq7sQ","code":"K2M8131K","eventId":"evt_yBS1hxLDC68_vxpV","status":"confirmed","checkedIn":false}
+[2026-12-09T13:46:18.474Z] ticket tkt_clL5_l8PsmyQq7sQ reached confirmed at 2026-12-09T13:46:18.473Z (+2.5 s)
+[2026-12-09T13:46:18.474Z] CHECK I08: T3 202 and confirmed within 5 s -> OK
+[2026-12-09T13:46:18.474Z] ===== STEP 9
+[2026-12-09T13:46:19.090Z] capacity 1 -> "A lotação não pode ficar abaixo das vagas ocupadas (2)"
+[2026-12-09T13:46:19.139Z] screenshot s09-capacity1-rejected.png
+[2026-12-09T13:46:19.274Z] $PSQL "select capacity, price_cents from events where id='evt_yBS1hxLDC68_vxpV'"
+2|10000
+[2026-12-09T13:46:19.274Z] CHECK I09: capacity 1 rejected -> OK
+[2026-12-09T13:46:19.907Z] capacity 3 + price 150,00 -> "Alterações salvas"
+[2026-12-09T13:46:19.957Z] screenshot s09-saved.png
+[2026-12-09T13:46:20.087Z] $PSQL "select capacity, price_cents from events where id='evt_yBS1hxLDC68_vxpV'"
+3|15000
+[2026-12-09T13:46:20.087Z] CHECK I09: R$ 150,00 and 3 accepted -> OK
+[2026-12-09T13:46:20.102Z] step9 T4 curl -X POST http://localhost:3000/api/partner/events/evt_yBS1hxLDC68_vxpV/purchases -H 'X-Api-Key: pk_test_catraca_parceiro' -H 'Content-Type: application/json' -d '{"buyerEmail":"t4@example.com","cardNumber":"4000000000000001"}'
+  -> 202 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","status":"pending"}
+[2026-12-09T13:46:20.109Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:20.518Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:20.927Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:21.336Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:21.746Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:22.156Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:22.566Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:22.976Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:23.386Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:23.796Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:24.206Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:24.615Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"pending","checkedIn":false}
+[2026-12-09T13:46:25.026Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_rW403oNEzDfYoHxP
+  -> 200 {"ticketId":"tkt_rW403oNEzDfYoHxP","code":"1U1RPZKS","eventId":"evt_yBS1hxLDC68_vxpV","status":"confirmed","checkedIn":false}
+[2026-12-09T13:46:25.026Z] ticket tkt_rW403oNEzDfYoHxP reached confirmed at 2026-12-09T13:46:25.026Z (+4.9 s)
+[2026-12-09T13:46:25.026Z] CHECK I09: T4 confirmed -> OK
+[2026-12-09T13:46:25.593Z] dashboard: Confirmados=3, Pendentes=0, Check-ins=0, Vagas disponíveis=0, Receita=R$ 350,00, Estornados=0
+[2026-12-09T13:46:25.638Z] screenshot s09-dashboard.png
+[2026-12-09T13:46:25.638Z] CHECK I09: dashboard 3,0,0,0,R$ 350,00,0 -> OK
+[2026-12-09T13:46:25.774Z] $PSQL "select t.status, t.checked_in_at is not null, t.price_cents from tickets t join events e on e.id=t.event_id where e.name='Show E1 F08 14284'"
+confirmed|f|10000
+declined|f|10000
+confirmed|f|10000
+confirmed|f|15000
+[2026-12-09T13:46:25.774Z] ===== STEP 10
+[2026-12-09T13:46:26.371Z] check-in "42S3KBC0" at 2026-12-09T13:46:26.322Z -> "Entrada liberada"
+[2026-12-09T13:46:26.449Z] check-in "42S3KBC0" at 2026-12-09T13:46:26.378Z -> "Ingresso já utilizado"
+[2026-12-09T13:46:26.516Z] check-in "UPAMIU7V" at 2026-12-09T13:46:26.455Z -> "Ingresso não confirmado"
+[2026-12-09T13:46:26.582Z] check-in "ZZZZZZZZ" at 2026-12-09T13:46:26.521Z -> "Ingresso inválido para este evento"
+[2026-12-09T13:46:26.639Z] screenshot s10-checkins.png
+[2026-12-09T13:46:26.639Z] CHECK I10: four messages in order -> OK
+[2026-12-09T13:46:27.207Z] dashboard: Confirmados=3, Pendentes=0, Check-ins=1, Vagas disponíveis=0, Receita=R$ 350,00, Estornados=0
+[2026-12-09T13:46:27.256Z] screenshot s10-dashboard.png
+[2026-12-09T13:46:27.256Z] CHECK I10: dashboard Check-ins 1 with Confirmados 3 -> OK
+[2026-12-09T13:46:27.256Z] copied management URL: http://localhost:3000/organizador/eventos/evt_yBS1hxLDC68_vxpV
+[2026-12-09T13:46:27.390Z] $PSQL "select id from tickets where code='42S3KBC0'"
+tkt_8LQUob27Mx16vXrO
+[2026-12-09T13:46:27.401Z] step10 C1 ticket route curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_8LQUob27Mx16vXrO
+  -> 200 {"ticketId":"tkt_8LQUob27Mx16vXrO","code":"42S3KBC0","eventId":"evt_yBS1hxLDC68_vxpV","status":"confirmed","checkedIn":true}
+[2026-12-09T13:46:27.401Z] CHECK I10: ticket route checkedIn: true -> OK
+[2026-12-09T13:46:27.538Z] $PSQL "select t.status, t.checked_in_at is not null, t.price_cents from tickets t join events e on e.id=t.event_id where e.name='Show E1 F08 14284'"
+declined|f|10000
+confirmed|f|10000
+confirmed|f|15000
+confirmed|t|10000
+[2026-12-09T13:46:27.539Z] ===== STEP 11
+[2026-12-09T13:46:28.195Z] logged in organizador.b@catraca.test, at http://localhost:3000/
+[2026-12-09T13:46:28.733Z] B list: CatracaÁrea do organizadorSair Meus eventos Novo evento Você ainda não tem eventos.
+[2026-12-09T13:46:28.766Z] screenshot s11-b-list.png
+[2026-12-09T13:46:28.766Z] CHECK I11: B's list has no E1 -> OK
+[2026-12-09T13:46:29.299Z] orgB opens E1 URL -> http://localhost:3000/organizador/eventos/evt_yBS1hxLDC68_vxpV | text: CatracaÁrea do organizadorSair Evento não encontrado
+[2026-12-09T13:46:29.336Z] screenshot s11-orgB-e1url.png
+[2026-12-09T13:46:29.338Z] CHECK I11: E1 URL shows no E1 data to B -> OK
+[2026-12-09T13:46:29.932Z] create "Show E2 F08 14284" startsAt=2027-01-15T20:00 cap=1 price=20,00 -> url http://localhost:3000/organizador/eventos/evt_uDC6GEO3J_IOWrM_ id evt_uDC6GEO3J_IOWrM_
+[2026-12-09T13:46:30.010Z] published, header: 15/01/2027 20:00 Teatro Central 1 R$ 20,00 Publicado
+[2026-12-09T13:46:30.019Z] step11 curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/events
+  -> 200 [{"id":"evt_uDC6GEO3J_IOWrM_","name":"Show E2 F08 14284","startsAt":"2027-01-15T20:00:00-03:00","priceCents":2000,"availableSeats":1},{"id":"evt_yBS1hxLDC68_vxpV","name":"Show E1 F08 14284","startsAt":"2027-01-15T20:00:00-03:00","priceCents":15000,"availableSeats":0}]
+[2026-12-09T13:46:30.019Z] E2 id from listing: evt_uDC6GEO3J_IOWrM_
+[2026-12-09T13:46:30.030Z] step11 C3 curl -X POST http://localhost:3000/api/partner/events/evt_uDC6GEO3J_IOWrM_/purchases -H 'X-Api-Key: pk_test_catraca_parceiro' -H 'Content-Type: application/json' -d '{"buyerEmail":"c3@example.com","cardNumber":"4000000000000001"}'
+  -> 202 {"ticketId":"tkt_pf1_ksEkUjy7xLLy","code":"V9ZNYTVO","status":"pending"}
+[2026-12-09T13:46:30.031Z] CHECK I11: E2 bought by API (C3) -> OK
+[2026-12-09T13:46:30.780Z] logged in participante@catraca.test, at http://localhost:3000/
+[2026-12-09T13:46:31.321Z] seedParticipant opens E1 URL -> http://localhost:3000/ | text: CatracaMeus ingressosSair Catraca Olá, Participante Show E2 F08 14284 15/01/2027 20:00 Teatro Central R$ 20,00 Vagas disponíveis: 0 Ingressos esgotados Show E1 F08 14284 15/01/2027 20:00 Teatro Central R$ 150,00 Vagas disponíveis: 0 Ingressos esgotados
+[2026-12-09T13:46:31.351Z] screenshot s11-seedParticipant-e1url.png
+[2026-12-09T13:46:31.881Z] visitor opens E1 URL -> http://localhost:3000/entrar?redirect=%2Forganizador%2Feventos%2Fevt_yBS1hxLDC68_vxpV | text: CatracaEntrarCriar conta Entrar E-mailSenhaEntrar
+[2026-12-09T13:46:31.915Z] screenshot s11-visitor-e1url.png
+[2026-12-09T13:46:31.916Z] CHECK I11: E1 URL gives no organizer area / management data to seed participant (url http://localhost:3000/; mgmt=0; leaked []; storefront-listed name present=true) -> OK
+[2026-12-09T13:46:31.916Z] CHECK I11: E1 URL gives no organizer area / management data to visitor (url http://localhost:3000/entrar?redirect=%2Forganizador%2Feventos%2Fevt_yBS1hxLDC68_vxpV; mgmt=0; leaked []; storefront-listed name present=false) -> OK
+[2026-12-09T13:46:32.518Z] check-in "V9ZNYTVO" at 2026-12-09T13:46:32.463Z -> "Ingresso inválido para este evento"
+[2026-12-09T13:46:32.571Z] screenshot s11-c3-at-e1.png
+[2026-12-09T13:46:32.571Z] CHECK I11: C3 at E1's check-in -> Ingresso inválido para este evento -> OK
+[2026-12-09T13:46:32.571Z] ===== STEP 12
+[2026-12-09T13:46:33.165Z] create "Show E3 F08 14284" startsAt=2027-01-15T20:00 cap=5 price=50,00 -> url http://localhost:3000/organizador/eventos/evt_1CfBxxj0nCOqcGxn id evt_1CfBxxj0nCOqcGxn
+[2026-12-09T13:46:33.243Z] published, header: 15/01/2027 20:00 Teatro Central 5 R$ 50,00 Publicado
+[2026-12-09T13:46:33.256Z] step12 T5 curl -X POST http://localhost:3000/api/partner/events/evt_1CfBxxj0nCOqcGxn/purchases -H 'X-Api-Key: pk_test_catraca_parceiro' -H 'Content-Type: application/json' -d '{"buyerEmail":"t5@example.com","cardNumber":"4000000000000003"}'
+  -> 202 {"ticketId":"tkt__7HqfkKNxt7VHYoa","code":"XXAKOONF","status":"pending"}
+[2026-12-09T13:46:33.256Z] T5 timestamp 2026-12-09T13:46:33.256Z
+[2026-12-09T13:46:33.268Z] step12 T6 curl -X POST http://localhost:3000/api/partner/events/evt_1CfBxxj0nCOqcGxn/purchases -H 'X-Api-Key: pk_test_catraca_parceiro' -H 'Content-Type: application/json' -d '{"buyerEmail":"t6@example.com","cardNumber":"4000000000000001"}'
+  -> 202 {"ticketId":"tkt_67HTfBeYeRzi6YZO","code":"S4YRSY1R","status":"pending"}
+[2026-12-09T13:46:33.268Z] CHECK I12: T5 and T6 accepted -> OK
+[2026-12-09T13:46:33.275Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_67HTfBeYeRzi6YZO
+  -> 200 {"ticketId":"tkt_67HTfBeYeRzi6YZO","code":"S4YRSY1R","eventId":"evt_1CfBxxj0nCOqcGxn","status":"pending","checkedIn":false}
+[2026-12-09T13:46:33.683Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_67HTfBeYeRzi6YZO
+  -> 200 {"ticketId":"tkt_67HTfBeYeRzi6YZO","code":"S4YRSY1R","eventId":"evt_1CfBxxj0nCOqcGxn","status":"pending","checkedIn":false}
+[2026-12-09T13:46:34.093Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_67HTfBeYeRzi6YZO
+  -> 200 {"ticketId":"tkt_67HTfBeYeRzi6YZO","code":"S4YRSY1R","eventId":"evt_1CfBxxj0nCOqcGxn","status":"pending","checkedIn":false}
+[2026-12-09T13:46:34.502Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_67HTfBeYeRzi6YZO
+  -> 200 {"ticketId":"tkt_67HTfBeYeRzi6YZO","code":"S4YRSY1R","eventId":"evt_1CfBxxj0nCOqcGxn","status":"pending","checkedIn":false}
+[2026-12-09T13:46:34.911Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_67HTfBeYeRzi6YZO
+  -> 200 {"ticketId":"tkt_67HTfBeYeRzi6YZO","code":"S4YRSY1R","eventId":"evt_1CfBxxj0nCOqcGxn","status":"pending","checkedIn":false}
+[2026-12-09T13:46:35.319Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_67HTfBeYeRzi6YZO
+  -> 200 {"ticketId":"tkt_67HTfBeYeRzi6YZO","code":"S4YRSY1R","eventId":"evt_1CfBxxj0nCOqcGxn","status":"pending","checkedIn":false}
+[2026-12-09T13:46:35.730Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_67HTfBeYeRzi6YZO
+  -> 200 {"ticketId":"tkt_67HTfBeYeRzi6YZO","code":"S4YRSY1R","eventId":"evt_1CfBxxj0nCOqcGxn","status":"confirmed","checkedIn":false}
+[2026-12-09T13:46:35.730Z] ticket tkt_67HTfBeYeRzi6YZO reached confirmed at 2026-12-09T13:46:35.730Z (+2.5 s)
+[2026-12-09T13:46:35.730Z] CHECK I12: T6 confirmed -> OK
+[2026-12-09T13:46:35.775Z] E3 cancelled at 2026-12-09T13:46:35.751Z, +2.5 s from T5
+[2026-12-09T13:46:35.802Z] screenshot s12-e3-cancelled.png
+[2026-12-09T13:46:35.946Z] $PSQL "select status from events where id='evt_1CfBxxj0nCOqcGxn'"
+cancelled
+[2026-12-09T13:46:35.947Z] CHECK I12: E3 cancelled before 30 s from T5 -> OK
+[2026-12-09T13:46:35.947Z] ===== STEP 13
+[2026-12-09T13:46:36.504Z] screenshot s13-storefront.png
+[2026-12-09T13:46:36.514Z] step13 curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/events
+  -> 200 [{"id":"evt_uDC6GEO3J_IOWrM_","name":"Show E2 F08 14284","startsAt":"2027-01-15T20:00:00-03:00","priceCents":2000,"availableSeats":0},{"id":"evt_yBS1hxLDC68_vxpV","name":"Show E1 F08 14284","startsAt":"2027-01-15T20:00:00-03:00","priceCents":15000,"availableSeats":0}]
+[2026-12-09T13:46:36.515Z] CHECK I13: E3 absent from storefront and listing -> OK
+[2026-12-09T13:46:36.526Z] step13 curl -X POST http://localhost:3000/api/partner/events/evt_1CfBxxj0nCOqcGxn/purchases -H 'X-Api-Key: pk_test_catraca_parceiro' -H 'Content-Type: application/json' -d '{"buyerEmail":"t7@example.com","cardNumber":"4000000000000001"}'
+  -> 404 {"error":"event_not_available"}
+[2026-12-09T13:46:36.526Z] CHECK I13: API purchase 404 event_not_available -> OK
+[2026-12-09T13:46:36.534Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_67HTfBeYeRzi6YZO
+  -> 200 {"ticketId":"tkt_67HTfBeYeRzi6YZO","code":"S4YRSY1R","eventId":"evt_1CfBxxj0nCOqcGxn","status":"refunded","checkedIn":false}
+[2026-12-09T13:46:36.534Z] ticket tkt_67HTfBeYeRzi6YZO reached refunded at 2026-12-09T13:46:36.534Z (+0.8 s)
+[2026-12-09T13:46:36.542Z] poll curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt__7HqfkKNxt7VHYoa
+  -> 200 {"ticketId":"tkt__7HqfkKNxt7VHYoa","code":"XXAKOONF","eventId":"evt_1CfBxxj0nCOqcGxn","status":"cancelled","checkedIn":false}
+[2026-12-09T13:46:36.542Z] ticket tkt__7HqfkKNxt7VHYoa reached cancelled at 2026-12-09T13:46:36.542Z (+0.8 s)
+[2026-12-09T13:46:36.542Z] CHECK I13: within 10 s T6 refunded and T5 cancelled -> OK
+[2026-12-09T13:46:37.120Z] screenshot s13-e3-management.png
+[2026-12-09T13:46:37.122Z] E3 management text: CatracaÁrea do organizadorSair Show E3 F08 14284 15/01/2027 20:00 Teatro Central 5 R$ 50,00 Cancelado Check-in Código do ingressoValidar Painel Confirmados 0 Pendentes 0 Check-ins 0 Vagas disponíveis 0 Receita R$ 0,00 Estornados 1 | edit controls: 0
+[2026-12-09T13:46:37.122Z] CHECK I13: E3 management page offers no edit -> OK
+[2026-12-09T13:46:37.122Z] ===== STEP 14
+[2026-12-09T13:46:37.122Z] waiting 41.1 s until 45 s after T5
+[2026-12-09T13:47:18.297Z] step14 (+45.0 s from T5) curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt__7HqfkKNxt7VHYoa
+  -> 200 {"ticketId":"tkt__7HqfkKNxt7VHYoa","code":"XXAKOONF","eventId":"evt_1CfBxxj0nCOqcGxn","status":"cancelled","checkedIn":false}
+[2026-12-09T13:47:18.297Z] CHECK I14: T5 still cancelled after 45 s -> OK
+[2026-12-09T13:47:18.901Z] check-in "S4YRSY1R" at 2026-12-09T13:47:18.845Z -> "Evento cancelado"
+[2026-12-09T13:47:18.934Z] screenshot s14-c6-checkin.png
+[2026-12-09T13:47:18.934Z] CHECK I14: C6 at E3's check-in -> Evento cancelado -> OK
+[2026-12-09T13:47:19.492Z] dashboard: Confirmados=0, Pendentes=0, Check-ins=0, Vagas disponíveis=0, Receita=R$ 0,00, Estornados=1
+[2026-12-09T13:47:19.518Z] screenshot s14-dashboard.png
+[2026-12-09T13:47:19.518Z] CHECK I14: dashboard 0,0,0,0,R$ 0,00,1 -> OK
+[2026-12-09T13:47:19.651Z] $PSQL "select t.status, t.checked_in_at is not null, t.price_cents from tickets t join events e on e.id=t.event_id where e.name='Show E3 F08 14284'"
+cancelled|f|5000
+refunded|f|5000
+[2026-12-09T13:47:19.651Z] ===== STEP 15 E4
+[2026-12-09T13:47:20.246Z] create "Carga E4 F08 14284" startsAt=2027-01-15T20:00 cap=5 price=10,00 -> url http://localhost:3000/organizador/eventos/evt_lOjF2cLN75V_IfSy id evt_lOjF2cLN75V_IfSy
+[2026-12-09T13:47:20.325Z] published, header: 15/01/2027 20:00 Teatro Central 5 R$ 10,00 Publicado
+[2026-12-09T13:47:20.493Z] E4=evt_lOjF2cLN75V_IfSy burst at 2026-12-09T13:47:20.325Z:
+seq 30 | xargs -P 30 -I{} curl -s -o /dev/null -w "%{http_code}\n" -X POST "$API/api/partner/events/$EV/purchases" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"buyerEmail":"carga{}@example.com","cardNumber":"4000000000000001"}' | sort | uniq -c
+      5 202
+     25 409
+
+[2026-12-09T13:47:20.493Z] CHECK I15: E4: exactly 5 202 and 25 409 -> OK
+[2026-12-09T13:47:21.055Z] dashboard: Confirmados=0, Pendentes=5, Check-ins=0, Vagas disponíveis=0, Receita=R$ 0,00, Estornados=0
+[2026-12-09T13:47:22.117Z] dashboard: Confirmados=0, Pendentes=5, Check-ins=0, Vagas disponíveis=0, Receita=R$ 0,00, Estornados=0
+[2026-12-09T13:47:23.181Z] dashboard: Confirmados=1, Pendentes=4, Check-ins=0, Vagas disponíveis=0, Receita=R$ 10,00, Estornados=0
+[2026-12-09T13:47:24.244Z] dashboard: Confirmados=2, Pendentes=3, Check-ins=0, Vagas disponíveis=0, Receita=R$ 20,00, Estornados=0
+[2026-12-09T13:47:25.316Z] dashboard: Confirmados=5, Pendentes=0, Check-ins=0, Vagas disponíveis=0, Receita=R$ 50,00, Estornados=0
+[2026-12-09T13:47:25.371Z] screenshot s15-E4-dashboard.png
+[2026-12-09T13:47:25.371Z] CHECK I15: E4: dashboard Confirmados 5 and Vagas 0 within 10 s (at +5.0 s) -> OK
+[2026-12-09T13:47:25.514Z] $PSQL "select t.status, count(*) from tickets t join events e on e.id=t.event_id where e.id='evt_lOjF2cLN75V_IfSy' group by 1"
+confirmed|5
+[2026-12-09T13:47:25.514Z] ===== STEP 15 E5
+[2026-12-09T13:47:26.113Z] create "Carga E5 F08 14284" startsAt=2027-01-15T20:00 cap=5 price=10,00 -> url http://localhost:3000/organizador/eventos/evt_ogxsJECWb9uyaoUI id evt_ogxsJECWb9uyaoUI
+[2026-12-09T13:47:26.190Z] published, header: 15/01/2027 20:00 Teatro Central 5 R$ 10,00 Publicado
+[2026-12-09T13:47:26.317Z] E5=evt_ogxsJECWb9uyaoUI burst at 2026-12-09T13:47:26.190Z:
+seq 30 | xargs -P 30 -I{} curl -s -o /dev/null -w "%{http_code}\n" -X POST "$API/api/partner/events/$EV/purchases" -H "X-Api-Key: $KEY" -H "Content-Type: application/json" -d '{"buyerEmail":"carga{}@example.com","cardNumber":"4000000000000001"}' | sort | uniq -c
+      5 202
+     25 409
+
+[2026-12-09T13:47:26.317Z] CHECK I15: E5: exactly 5 202 and 25 409 -> OK
+[2026-12-09T13:47:26.880Z] dashboard: Confirmados=0, Pendentes=5, Check-ins=0, Vagas disponíveis=0, Receita=R$ 0,00, Estornados=0
+[2026-12-09T13:47:27.947Z] dashboard: Confirmados=0, Pendentes=5, Check-ins=0, Vagas disponíveis=0, Receita=R$ 0,00, Estornados=0
+[2026-12-09T13:47:29.007Z] dashboard: Confirmados=0, Pendentes=5, Check-ins=0, Vagas disponíveis=0, Receita=R$ 0,00, Estornados=0
+[2026-12-09T13:47:30.070Z] dashboard: Confirmados=2, Pendentes=3, Check-ins=0, Vagas disponíveis=0, Receita=R$ 20,00, Estornados=0
+[2026-12-09T13:47:31.135Z] dashboard: Confirmados=5, Pendentes=0, Check-ins=0, Vagas disponíveis=0, Receita=R$ 50,00, Estornados=0
+[2026-12-09T13:47:31.185Z] screenshot s15-E5-dashboard.png
+[2026-12-09T13:47:31.185Z] CHECK I15: E5: dashboard Confirmados 5 and Vagas 0 within 10 s (at +4.9 s) -> OK
+[2026-12-09T13:47:31.320Z] $PSQL "select t.status, count(*) from tickets t join events e on e.id=t.event_id where e.id='evt_ogxsJECWb9uyaoUI' group by 1"
+confirmed|5
+[2026-12-09T13:47:31.320Z] ===== STEP 16
+[2026-12-09T13:47:31.329Z] step16 GET events no header curl http://localhost:3000/api/partner/events
+  -> 401 {"error":"unauthorized"}
+[2026-12-09T13:47:31.337Z] step16 GET events wrong key curl -H 'X-Api-Key: wrong-key' http://localhost:3000/api/partner/events
+  -> 401 {"error":"unauthorized"}
+[2026-12-09T13:47:31.337Z] CHECK I16: GET events: 401 unauthorized without header and with wrong key -> OK
+[2026-12-09T13:47:31.344Z] step16 POST purchases no header curl -X POST http://localhost:3000/api/partner/events/evt_yBS1hxLDC68_vxpV/purchases -H 'Content-Type: application/json' -d '{"buyerEmail":"x@example.com","cardNumber":"4000000000000001"}'
+  -> 401 {"error":"unauthorized"}
+[2026-12-09T13:47:31.351Z] step16 POST purchases wrong key curl -X POST http://localhost:3000/api/partner/events/evt_yBS1hxLDC68_vxpV/purchases -H 'X-Api-Key: wrong-key' -H 'Content-Type: application/json' -d '{"buyerEmail":"x@example.com","cardNumber":"4000000000000001"}'
+  -> 401 {"error":"unauthorized"}
+[2026-12-09T13:47:31.351Z] CHECK I16: POST purchases: 401 unauthorized without header and with wrong key -> OK
+[2026-12-09T13:47:31.358Z] step16 GET ticket no header curl http://localhost:3000/api/partner/tickets/tkt_PEjgrvpaYdIdupKx
+  -> 401 {"error":"unauthorized"}
+[2026-12-09T13:47:31.364Z] step16 GET ticket wrong key curl -H 'X-Api-Key: wrong-key' http://localhost:3000/api/partner/tickets/tkt_PEjgrvpaYdIdupKx
+  -> 401 {"error":"unauthorized"}
+[2026-12-09T13:47:31.364Z] CHECK I16: GET ticket: 401 unauthorized without header and with wrong key -> OK
+[2026-12-09T13:47:31.371Z] step16 card 123 curl -X POST http://localhost:3000/api/partner/events/evt_yBS1hxLDC68_vxpV/purchases -H 'X-Api-Key: pk_test_catraca_parceiro' -H 'Content-Type: application/json' -d '{"buyerEmail":"x@example.com","cardNumber":"123"}'
+  -> 422 {"error":"invalid_request"}
+[2026-12-09T13:47:31.371Z] CHECK I16: card 123 -> 422 invalid_request -> OK
+[2026-12-09T13:47:31.378Z] step16 unknown ticket curl -H 'X-Api-Key: pk_test_catraca_parceiro' http://localhost:3000/api/partner/tickets/tkt_nao_existe_123
+  -> 404 {"error":"ticket_not_found"}
+[2026-12-09T13:47:31.378Z] CHECK I16: unknown ticketId -> 404 ticket_not_found -> OK
+[2026-12-09T13:47:31.379Z] IDS {"E1":"evt_yBS1hxLDC68_vxpV","E2":"evt_uDC6GEO3J_IOWrM_","E3":"evt_1CfBxxj0nCOqcGxn","C1":"42S3KBC0","C2":"UPAMIU7V","C3":"V9ZNYTVO","C6":"S4YRSY1R","T2":"tkt_PEjgrvpaYdIdupKx","T3":"tkt_clL5_l8PsmyQq7sQ","T4":"tkt_rW403oNEzDfYoHxP","T5":"tkt__7HqfkKNxt7VHYoa","T6":"tkt_67HTfBeYeRzi6YZO","names":{"E1N":"Show E1 F08 14284","E2N":"Show E2 F08 14284","E3N":"Show E3 F08 14284","E4N":"Carga E4 F08 14284","E5N":"Carga E5 F08 14284"},"timestamps":{"s5":"2026-12-09T13:45:27.741Z","s6":"2026-12-09T13:45:30.951Z","s7":"2026-12-09T13:45:30.978Z","t3":"2026-12-09T13:46:16.006Z","t4":"2026-12-09T13:46:20.102Z","t5":"2026-12-09T13:46:33.256Z","t6":"2026-12-09T13:46:33.268Z","cancel":"2026-12-09T13:46:35.751Z"}}
+[2026-12-09T13:47:31.379Z] SUMMARY {"I02":true,"I03":true,"I04":true,"I05":true,"I06":true,"I07":true,"I08":true,"I09":true,"I10":true,"I11":true,"I12":true,"I13":true,"I14":true,"I15":true,"I16":true}
+[2026-12-09T13:47:31.379Z]   I02 OK   logged-out storefront does not contain "Show E1 F08 14284"
+[2026-12-09T13:47:31.379Z]   I02 OK   API listing has no E1
+[2026-12-09T13:47:31.379Z]   I03 OK   creation with yesterday's date stays on form with an error
+[2026-12-09T13:47:31.379Z]   I03 OK   no event created
+[2026-12-09T13:47:31.379Z]   I04 OK   E1 in storefront
+[2026-12-09T13:47:31.379Z]   I04 OK   E1 in listing with availableSeats 2 and priceCents 10000
+[2026-12-09T13:47:31.379Z]   I05 OK   ticket appears pending first
+[2026-12-09T13:47:31.379Z]   I05 OK   confirmed within 5 s (reloading)
+[2026-12-09T13:47:31.379Z]   I05 OK   row shows event name and code
+[2026-12-09T13:47:31.379Z]   I06 OK   202 with pending
+[2026-12-09T13:47:31.379Z]   I06 OK   listing E1 availableSeats 0
+[2026-12-09T13:47:31.379Z]   I07 OK   409 sold_out at +0.0 s from step 6
+[2026-12-09T13:47:31.379Z]   I07 OK   storefront shows Ingressos esgotados to the step 5 participant before 30 s
+[2026-12-09T13:47:31.379Z]   I08 OK   T2 declined after 45 s
+[2026-12-09T13:47:31.379Z]   I08 OK   E1 availableSeats 1
+[2026-12-09T13:47:31.379Z]   I08 OK   T3 202 and confirmed within 5 s
+[2026-12-09T13:47:31.379Z]   I09 OK   capacity 1 rejected
+[2026-12-09T13:47:31.379Z]   I09 OK   R$ 150,00 and 3 accepted
+[2026-12-09T13:47:31.379Z]   I09 OK   T4 confirmed
+[2026-12-09T13:47:31.379Z]   I09 OK   dashboard 3,0,0,0,R$ 350,00,0
+[2026-12-09T13:47:31.379Z]   I10 OK   four messages in order
+[2026-12-09T13:47:31.379Z]   I10 OK   dashboard Check-ins 1 with Confirmados 3
+[2026-12-09T13:47:31.379Z]   I10 OK   ticket route checkedIn: true
+[2026-12-09T13:47:31.379Z]   I11 OK   B's list has no E1
+[2026-12-09T13:47:31.379Z]   I11 OK   E1 URL shows no E1 data to B
+[2026-12-09T13:47:31.379Z]   I11 OK   E2 bought by API (C3)
+[2026-12-09T13:47:31.379Z]   I11 OK   E1 URL gives no organizer area / management data to seed participant (url http://localhost:3000/; mgmt=0; leaked []; storefront-listed name present=true)
+[2026-12-09T13:47:31.379Z]   I11 OK   E1 URL gives no organizer area / management data to visitor (url http://localhost:3000/entrar?redirect=%2Forganizador%2Feventos%2Fevt_yBS1hxLDC68_vxpV; mgmt=0; leaked []; storefront-listed name present=false)
+[2026-12-09T13:47:31.379Z]   I11 OK   C3 at E1's check-in -> Ingresso inválido para este evento
+[2026-12-09T13:47:31.379Z]   I12 OK   T5 and T6 accepted
+[2026-12-09T13:47:31.379Z]   I12 OK   T6 confirmed
+[2026-12-09T13:47:31.379Z]   I12 OK   E3 cancelled before 30 s from T5
+[2026-12-09T13:47:31.379Z]   I13 OK   E3 absent from storefront and listing
+[2026-12-09T13:47:31.379Z]   I13 OK   API purchase 404 event_not_available
+[2026-12-09T13:47:31.379Z]   I13 OK   within 10 s T6 refunded and T5 cancelled
+[2026-12-09T13:47:31.379Z]   I13 OK   E3 management page offers no edit
+[2026-12-09T13:47:31.379Z]   I14 OK   T5 still cancelled after 45 s
+[2026-12-09T13:47:31.379Z]   I14 OK   C6 at E3's check-in -> Evento cancelado
+[2026-12-09T13:47:31.379Z]   I14 OK   dashboard 0,0,0,0,R$ 0,00,1
+[2026-12-09T13:47:31.379Z]   I15 OK   E4: exactly 5 202 and 25 409
+[2026-12-09T13:47:31.379Z]   I15 OK   E4: dashboard Confirmados 5 and Vagas 0 within 10 s (at +5.0 s)
+[2026-12-09T13:47:31.379Z]   I15 OK   E5: exactly 5 202 and 25 409
+[2026-12-09T13:47:31.379Z]   I15 OK   E5: dashboard Confirmados 5 and Vagas 0 within 10 s (at +4.9 s)
+[2026-12-09T13:47:31.379Z]   I16 OK   GET events: 401 unauthorized without header and with wrong key
+[2026-12-09T13:47:31.379Z]   I16 OK   POST purchases: 401 unauthorized without header and with wrong key
+[2026-12-09T13:47:31.379Z]   I16 OK   GET ticket: 401 unauthorized without header and with wrong key
+[2026-12-09T13:47:31.379Z]   I16 OK   card 123 -> 422 invalid_request
+[2026-12-09T13:47:31.379Z]   I16 OK   unknown ticketId -> 404 ticket_not_found

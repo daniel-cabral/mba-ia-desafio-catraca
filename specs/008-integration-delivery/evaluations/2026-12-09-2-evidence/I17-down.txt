@@ -1,0 +1,29 @@
+2026-12-09T11:10:58-03:00
+ Container catraca-worker-1 Stopping 
+ Container catraca-app-1 Stopping 
+ Container catraca-worker-1 Stopped 
+ Container catraca-worker-1 Removing 
+ Container catraca-worker-1 Removed 
+ Container catraca-app-1 Stopped 
+ Container catraca-app-1 Removing 
+ Container catraca-app-1 Removed 
+ Container catraca-setup-1 Stopping 
+ Container catraca-setup-1 Stopped 
+ Container catraca-setup-1 Removing 
+ Container catraca-setup-1 Removed 
+ Container catraca-db-1 Stopping 
+ Container catraca-db-1 Stopped 
+ Container catraca-db-1 Removing 
+ Container catraca-db-1 Removed 
+ Network catraca_default Removing 
+ Network catraca_default Removed 
+down exit=0
+2026-12-09T11:11:03-03:00
+--- curl :3000
+000
+curl exit=7
+--- docker ps (running, label catraca)
+--- docker ps all running
+fluiggers-local-web-1
+fluiggers-local-db-1
+fluiggers-local-redis-1

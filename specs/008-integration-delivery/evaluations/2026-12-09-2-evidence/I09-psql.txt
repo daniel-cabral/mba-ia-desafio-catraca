@@ -1,0 +1,9 @@
+2026-12-09T11:07:23-03:00
+I09 query E1
+confirmed|f|10000
+declined|f|10000
+confirmed|f|10000
+confirmed|f|15000
+events named like past event:
+0
+E1 Jazz F08v2 140610|3|15000|published

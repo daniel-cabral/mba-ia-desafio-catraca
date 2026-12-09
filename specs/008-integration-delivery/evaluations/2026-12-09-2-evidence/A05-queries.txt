@@ -1,0 +1,11 @@
+2026-12-09T11:12:13-03:00
+D09 query, name=E4 Carga F08v2 140610:
+confirmed|f|1000
+confirmed|f|1000
+confirmed|f|1000
+confirmed|f|1000
+confirmed|f|1000
+exit=0
+P11 query, name=E5 Carga F08v2 140610:
+confirmed|5
+exit=0

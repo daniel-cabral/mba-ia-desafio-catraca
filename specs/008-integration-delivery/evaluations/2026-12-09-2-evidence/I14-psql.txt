@@ -1,0 +1,7 @@
+2026-12-09T11:08:49-03:00
+I09 query for E3:
+cancelled|f|5000
+refunded|f|5000
+E3 gateway fields:
+PV9SAB2I|cancelled|approved|2026-12-09 14:08:35.996+00|2026-12-09 14:07:57.936803+00
+Q7UV1J10|refunded|approved|2026-12-09 14:08:00.156+00|2026-12-09 14:07:57.952059+00

@@ -60,9 +60,9 @@
       "id": "F08",
       "name": "Integration and delivery",
       "wave": 5,
-      "status": "pending",
-      "specDir": null,
-      "latestReport": null
+      "status": "completed",
+      "specDir": "specs/008-integration-delivery",
+      "latestReport": "specs/008-integration-delivery/evaluations/2026-12-09-2.md"
     }
   ]
 }

@@ -1,0 +1,2 @@
+2026-12-09T13:49:16.152Z organizador.a@catraca.test -> http://localhost:3000/organizador/eventos | CatracaÁrea do organizadorSair Meus eventos Novo evento Carga espalhada 3 08/01/2027 10:47 Carga 20 R$ 10,00 Publicado Carga espalhada 6 08/01/2027 10:47 Carga 2
+2026-12-09T13:49:16.943Z participante@catraca.test -> http://localhost:3000/ | CatracaMeus ingressosSair Catraca Olá, Participante Carga espalhada 4 08/01/2027 10:47 Carga R$ 10,00 Vagas disponíveis: 0 Ingressos esgotados Carga espalhada 5 08/01/2027 10:47 Car

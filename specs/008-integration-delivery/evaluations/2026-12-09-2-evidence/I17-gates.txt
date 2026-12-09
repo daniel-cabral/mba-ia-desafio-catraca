@@ -1,0 +1,96 @@
+2026-12-09T11:10:28-03:00
+ Image catraca-gates-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 520B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 228B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:24-slim
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 94B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#5 resolve docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 4.49kB done
+#6 DONE 0.0s
+
+#7 [3/6] COPY package.json package-lock.json ./
+#7 CACHED
+
+#8 [4/6] RUN npm ci
+#8 CACHED
+
+#9 [5/6] COPY . .
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] RUN npx vite build
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers done
+#12 exporting manifest sha256:98e9a84d7be3420932a734156ac0bc4ae78ea35664c7db8fe5446cc9d85543e5 0.0s done
+#12 exporting config sha256:2ca0fa06d4ad0fe300a05348d8470ab9d2824cc508f7f6a4a7b94a9642eb07d7 0.0s done
+#12 exporting attestation manifest sha256:3a3a2079e54989c3b8351183f8ffcac2f69a2a0fb6574f7bfdf1bdae485a2fda
+#12 exporting attestation manifest sha256:3a3a2079e54989c3b8351183f8ffcac2f69a2a0fb6574f7bfdf1bdae485a2fda 0.0s done
+#12 exporting manifest list sha256:86a6d8b2070fcaf06f5db1f5286478729d66002bf632c843ed475e1dcb01d462 0.0s done
+#12 naming to docker.io/library/catraca-gates-app:latest done
+#12 unpacking to docker.io/library/catraca-gates-app:latest 0.0s done
+#12 DONE 0.2s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image catraca-gates-app Built 
+ Network catraca-gates_default Creating 
+ Network catraca-gates_default Created 
+ Container catraca-gates-db-1 Creating 
+ Container catraca-gates-db-1 Created 
+ Container catraca-gates-db-1 Starting 
+ Container catraca-gates-db-1 Started 
+ Container catraca-gates-db-1 Waiting 
+ Container catraca-gates-db-1 Healthy 
+ Container catraca-gates-gates-run-535c4deae90b Creating 
+ Container catraca-gates-gates-run-535c4deae90b Created 
+==> Lint (biome check)
+Checked 44 files in 15ms. No fixes applied.
+==> Typecheck (tsc --noEmit)
+==> Tests (vitest run)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/app[39m
+
+ [32m✓[39m tests/purchases.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1966[2mms[22m[39m
+ [32m✓[39m tests/partner.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 1017[2mms[22m[39m
+ [32m✓[39m tests/events.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 801[2mms[22m[39m
+ [32m✓[39m tests/cancellation.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 441[2mms[22m[39m
+ [32m✓[39m tests/checkin.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 499[2mms[22m[39m
+ [32m✓[39m tests/tickets.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 348[2mms[22m[39m
+ [32m✓[39m tests/auth.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 488[2mms[22m[39m
+ [32m✓[39m tests/dashboard.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 141[2mms[22m[39m
+ [32m✓[39m tests/accounts.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 283[2mms[22m[39m
+ [32m✓[39m tests/gateway.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 260[2mms[22m[39m
+ [32m✓[39m tests/seed.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 320[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[32m150 passed[39m[22m[90m (150)[39m
+[2m   Start at [22m 14:10:38
+[2m   Duration [22m 12.53s[2m (tests 57%, setup 33%, import 7%, transform 2%)[22m
+
+[2m    Isolate [22m [33m11 workers spawned[39m[2m · ~80ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~798ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+==> Gates passed
+exit=0
+2026-12-09T11:10:55-03:00
