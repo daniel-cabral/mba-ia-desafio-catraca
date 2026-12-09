@@ -1,0 +1,118 @@
+ Image catraca-app Building 
+ Image catraca-app Building 
+ Image catraca-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.33kB done
+#1 DONE 0.0s
+
+#2 [worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 228B done
+#2 DONE 0.0s
+
+#3 [app internal] load metadata for docker.io/library/node:24-slim
+#3 DONE 0.0s
+
+#4 [worker internal] load .dockerignore
+#4 transferring context: 94B done
+#4 DONE 0.0s
+
+#5 [worker 1/6] FROM docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#5 resolve docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#5 DONE 0.0s
+
+#6 [app internal] load build context
+#6 transferring context: 4.49kB done
+#6 DONE 0.0s
+
+#7 [setup 3/6] COPY package.json package-lock.json ./
+#7 CACHED
+
+#8 [setup 4/6] RUN npm ci
+#8 CACHED
+
+#9 [setup 2/6] WORKDIR /app
+#9 CACHED
+
+#10 [setup 5/6] COPY . .
+#10 CACHED
+
+#11 [worker 6/6] RUN npx vite build
+#11 CACHED
+
+#12 [worker] exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:1b8c579b092627c3a9d181a4b84b015dd639fed360fb3218af180f888a6c87c5 0.0s done
+#12 exporting config sha256:1c3c591b7098ec8ab168918db28a67c234017faed544905ed8083a5e4cf271a6 0.0s done
+#12 exporting attestation manifest sha256:3395969b5d21de4a5191122640366f5af6f72bde3c15fcc71a269fca6d50b7b1
+#12 exporting attestation manifest sha256:3395969b5d21de4a5191122640366f5af6f72bde3c15fcc71a269fca6d50b7b1 0.1s done
+#12 exporting manifest list sha256:6dbfc2c2ec9671f60353bdc6563454c0af9d87fac7078d2bcf026e2c468fd357 0.1s done
+#12 naming to docker.io/library/catraca-app:latest
+#12 naming to docker.io/library/catraca-app:latest 0.0s done
+#12 unpacking to docker.io/library/catraca-app:latest 0.1s done
+#12 DONE 0.4s
+
+#13 [app] exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:8b38dfc2c68ac1e6abac9b9a6bbce285765ac7fd955eaa3935822be154d547f8 0.0s done
+#13 exporting config sha256:4845f35902e31a854e7fdb58eca48eb8b310c2eddccef702b1978ceef4920c8c 0.1s done
+#13 exporting attestation manifest sha256:83035281d50e95c5e3716ce220fb71a91da1a0e02e1c628bfd24ff06311c3f12 0.1s done
+#13 exporting manifest list sha256:ded75a4907eb013c3c4df319b9da52d624f67b0e8fe20dca40d650abca6779f8 0.1s done
+#13 naming to docker.io/library/catraca-app:latest 0.0s done
+#13 unpacking to docker.io/library/catraca-app:latest 0.1s done
+#13 DONE 0.5s
+
+#14 [setup] exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:0636a87dbeaa372fbd64fce67c3f5fac5a488a8a2415ac9423f040528a18f0ad 0.0s done
+#14 exporting config sha256:b078589b3e9d95a3b99c4a191cbe520707a281295b36d992c21dcd60e4483997 0.0s done
+#14 exporting attestation manifest sha256:0340c50a21d03a4d0a84a68cb9719a1ebbd526ccbe751c2890f05b8df6b349c5 0.1s done
+#14 exporting manifest list sha256:fe57e4a3d6c76191fdac443da2dce953d716a0986c96e3877ee60aefef34086e 0.1s done
+#14 naming to docker.io/library/catraca-app:latest 0.0s done
+#14 unpacking to docker.io/library/catraca-app:latest 0.0s done
+#14 DONE 0.4s
+
+#15 [worker] resolving provenance for metadata file
+#15 ...
+
+#16 [setup] resolving provenance for metadata file
+#16 DONE 0.1s
+
+#15 [worker] resolving provenance for metadata file
+#15 DONE 0.1s
+
+#17 [app] resolving provenance for metadata file
+#17 DONE 0.0s
+ Image catraca-app Built 
+ Image catraca-app Built 
+ Image catraca-app Built 
+ Network catraca_default Creating 
+ Network catraca_default Created 
+ Container catraca-db-1 Creating 
+ Container catraca-db-1 Created 
+ Container catraca-setup-1 Creating 
+ Container catraca-setup-1 Created 
+ Container catraca-worker-1 Creating 
+ Container catraca-app-1 Creating 
+ Container catraca-worker-1 Created 
+ Container catraca-app-1 Created 
+ Container catraca-db-1 Starting 
+ Container catraca-db-1 Started 
+ Container catraca-db-1 Waiting 
+ Container catraca-db-1 Healthy 
+ Container catraca-setup-1 Starting 
+ Container catraca-setup-1 Started 
+ Container catraca-setup-1 Waiting 
+ Container catraca-setup-1 Exited 
+ Container catraca-worker-1 Starting 
+ Container catraca-app-1 Starting 
+ Container catraca-worker-1 Started 
+ Container catraca-app-1 Started 
+ Container catraca-setup-1 Waiting 
+ Container catraca-app-1 Waiting 
+ Container catraca-worker-1 Waiting 
+ Container catraca-db-1 Waiting 
+ Container catraca-setup-1 Exited 
+ Container catraca-db-1 Healthy 
+ Container catraca-worker-1 Healthy 
+ Container catraca-app-1 Healthy 
+Catraca is up at http://localhost:3000

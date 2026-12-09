@@ -1,0 +1,10 @@
+(run in ~/eval-catraca-f08 with the stack up, after the second ./scripts/up.sh; PSQL="docker compose -p catraca exec -T db psql -U catraca -d catraca -At -c")
+$ $PSQL "select t.status, t.checked_in_at is not null, t.price_cents from tickets t join events e on e.id=t.event_id where e.name='Show E1 F08 14284'"   # D09 query, event name substituted
+confirmed|t|10000
+declined|f|10000
+confirmed|f|10000
+confirmed|f|15000
+exit=0
+$ $PSQL "select t.status, count(*) from tickets t join events e on e.id=t.event_id where e.name='Carga E4 F08 14284' group by t.status"   # P11 query, event name substituted
+confirmed|5
+exit=0

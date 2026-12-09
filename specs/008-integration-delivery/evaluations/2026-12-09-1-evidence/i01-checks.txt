@@ -1,0 +1,20 @@
+Prerequisites (before the clone, in WSL):
+$ docker ps -a --filter label=com.docker.compose.project=catraca   -> (empty)
+$ docker volume ls --filter label=com.docker.compose.project=catraca -q   -> (empty)
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/   -> 000 (port 3000 free)
+
+Clone:
+$ mkdir -p ~/eval-catraca-f08 && cd ~/eval-catraca-f08 && git clone -q https://github.com/daniel-cabral/mba-ia-desafio-catraca.git . \
+    && git checkout -q 0b89491708275c7751a8e631c049e5b9ce51ad0b && git log -1 --oneline
+0b89491 docs: registra execução da F08 nas tasks
+$ git status --short   -> (empty)
+
+Step 1 (2026-12-09T10:42:51-03:00 to 10:43:03-03:00):
+$ ./scripts/up.sh   -> exit=0 elapsed=12.1 s, last line "Catraca is up at http://localhost:3000" (full output: i01-up.txt)
+$ curl -s -o /dev/null -w "WEB %{http_code}" http://localhost:3000/   -> WEB 200
+$ curl -s -H "X-Api-Key: pk_test_catraca_parceiro" http://localhost:3000/api/partner/events   -> []
+$ $PSQL "select email, role from users order by email"
+organizador.a@catraca.test|organizer
+organizador.b@catraca.test|organizer
+participante@catraca.test|participant
+No other step was run between up.sh and these checks.

@@ -1,0 +1,192 @@
+{
+  "features": [
+    {
+      "id": "F01",
+      "name": "Foundation: harness, schema, seed, accounts",
+      "wave": 1,
+      "status": "completed",
+      "specDir": "specs/001-foundation",
+      "latestReport": "specs/001-foundation/evaluations/2026-12-06-2.md"
+    },
+    {
+      "id": "F02",
+      "name": "Organizer events",
+      "wave": 2,
+      "status": "completed",
+      "specDir": "specs/002-organizer-events",
+      "latestReport": "specs/002-organizer-events/evaluations/2026-12-06-2.md"
+    },
+    {
+      "id": "F03",
+      "name": "Storefront, purchase and gateway",
+      "wave": 3,
+      "status": "completed",
+      "specDir": "specs/003-storefront-purchase-gateway",
+      "latestReport": "specs/003-storefront-purchase-gateway/evaluations/2026-12-07-1.md"
+    },
+    {
+      "id": "F04",
+      "name": "Partner API",
+      "wave": 4,
+      "status": "completed",
+      "specDir": "specs/004-partner-api",
+      "latestReport": "specs/004-partner-api/evaluations/2026-12-07-1.md"
+    },
+    {
+      "id": "F05",
+      "name": "Check-in",
+      "wave": 4,
+      "status": "completed",
+      "specDir": "specs/005-check-in",
+      "latestReport": "specs/005-check-in/evaluations/2026-12-07-1.md"
+    },
+    {
+      "id": "F06",
+      "name": "Cancellation",
+      "wave": 4,
+      "status": "completed",
+      "specDir": "specs/006-cancellation",
+      "latestReport": "specs/006-cancellation/evaluations/2026-12-07-1.md"
+    },
+    {
+      "id": "F07",
+      "name": "Dashboard",
+      "wave": 4,
+      "status": "completed",
+      "specDir": "specs/007-dashboard",
+      "latestReport": "specs/007-dashboard/evaluations/2026-12-07-1.md"
+    },
+    {
+      "id": "F08",
+      "name": "Integration and delivery",
+      "wave": 5,
+      "status": "pending",
+      "specDir": null,
+      "latestReport": null
+    }
+  ]
+}
+== specs/001-foundation/evaluations/2026-12-06-2.md exists=yes
+16:| C01 | PASS | `./scripts/up.sh` exit 0 in clean clone |
+17:| C02 | PASS | `/` 200, `/api/health` `{"status":"ok"}` |
+18:| C03 | PASS | grep finds nothing; compose env only holds
+19:| C04 | PASS | 3 seed logins succeed; organizers see and 
+20:| C05 | PASS | Sign-up lands on `/` with `Olá, <name>`, `
+21:| C06 | PASS | `Sair` shows `Entrar`/`Criar conta`; re-lo
+22:| C07 | PASS | Both cases show `E-mail ou senha inválidos
+23:| C08 | PASS | Duplicate shows `E-mail já cadastrado`; ot
+24:| C09 | PASS | Sign-up has only name/email/password; no o
+25:| C10 | PASS | grep count `0`; final URL `/entrar?redirec
+26:| C11 | PASS | Participant gets 307 to `/`; no `organizer
+27:| C12 | PASS | `/organizador` shows `Organizador` / `Olá,
+28:| C13 | PASS | Output shows Lint, Typecheck, Tests (21 pa
+29:| C14 | PASS | Broken assertion: test fails, exit 1; file
+30:| C15 | PASS | down exit 0; 0 containers; curl `000` |
+31:| C16 | PASS | up exit 0; 200 and `{"status":"ok"}` |
+32:| C17 | PASS | Organizer A and C05 account log in after r
+33:| C18 | PASS | `participant 1`, `organizer 2` |
+34:| C19 | PASS | down, down, up, up all exit 0; product ans
+35:| C20 | PASS | Three commands, project rules, artifact ma
+36:| C21 | PASS | `CLAUDE.md` contains `@AGENTS.md` |
+37:| C22 | PASS | Valid JSON, F01..F08, each with `status` a
+38:| C23 | PASS | `scrypt$<16-byte salt hex>$<hash hex>`, al
+== specs/002-organizer-events/evaluations/2026-12-06-2.md exists=yes
+17:| C01 | PASS | `Meus eventos` lands on `/organizador/even
+18:| C02 | PASS | Create redirects to `/organizador/eventos/
+19:| C03 | PASS | `draft\|4990\|10` |
+20:| C04 | PASS | Row `Show A 07/12/2026 20:00 Teatro 10 R$ 
+21:| C05 | PASS | Past and current-minute starts rejected wi
+22:| C06 | PASS | All 11 cases rejected with the field's mes
+23:| C07 | PASS | `price_cents` 5000 and 1250 |
+24:| C08 | PASS | Form has only the 5 fields; request body h
+25:| C09 | PASS | New session as A shows the same event |
+26:| C10 | PASS | `Alterações salvas`; page and list show `T
+27:| C11 | PASS | Both rejected with field messages; DB row 
+28:| C12 | PASS | `Publicado` after reload, no `Publicar`, D
+29:| C13 | PASS | Accepted, still `Publicado`, `price_cents 
+30:| C14 | PASS | Insert ran (`INSERT 0 6`); capacity 2 reje
+31:| C15 | PASS | Capacity 3 and 20 accepted (`Alterações sa
+32:| C16 | PASS | Edit and publish both show `Evento cancela
+33:| C17 | PASS | B's list shows only the empty state |
+34:| C18 | PASS | HTTP 404, `Evento não encontrado`, no even
+35:| C19 | PASS | HTTP 404 and identical page text to C18 |
+36:| C20 | PASS | B's edit and publish replays return `isNot
+37:| C21 | PASS | Participant sent to `/` with no organizer 
+38:| C22 | PASS | Page renders the three sections, each in i
+39:| C23 | PASS | All 5 exported server functions attach `or
+40:| C24 | PASS | Lint, typecheck and 52 tests (31 in `tests
+== specs/003-storefront-purchase-gateway/evaluations/2026-12-07-1.md exists=yes
+28:| C01 | PASS | Rows `draft`, `published`, `cancelled` for
+29:| C02 | PASS | Only `Loja Show` listed with start, locati
+30:| C03 | PASS | Organizer sees `Loja Show`, 0 `Número do c
+31:| C04 | PASS | Response in 54 ms (server 9.6 ms); `/meus-
+32:| C05 | PASS | First non-pending read `confirmed` at +2.5
+33:| C06 | PASS | `/` shows `Vagas disponíveis: 0` and `Ingr
+34:| C07 | PASS | `A lotação não pode ficar abaixo das vagas
+35:| C08 | PASS | Replay answered `sold_out`; storefront `In
+36:| C09 | PASS | Pending at every read up to +31.00 s, `dec
+37:| C10 | PASS | Edits saved (`3\|15000`); K1 10000, K3 150
+38:| C11 | PASS | K4 `declined` +2.50 s, K5 `declined` +3.00
+39:| C12 | PASS | All five rejected with `Informe os 16 dígi
+40:| C13 | PASS | Both replays answered `event_not_available
+41:| C14 | PASS | Organizer cookie: redirect to `/`; no cook
+42:| C15 | PASS | P1 sees K1 to K6, not K7; P2 sees only `Lo
+43:| C16 | PASS | `307 .../entrar?redirect=%2Fmeus-ingressos
+44:| C17 | PASS | `pendente`, `confirmado`, `recusado`, `can
+45:| C18 | PASS | K8 `cancelled` at +45.00 s (gateway due at
+46:| C19 | PASS | Worker restarted at +1.20 s; K9 `confirmed
+47:| C20 | PASS | `Rajada 1` and `Rajada 2`: 5 created, 25 `
+48:| C21 | PASS | `21\|21`; `0` |
+49:| C22 | PASS | Insert only in `purchases.server.ts`, upda
+50:| C23 | PASS | Both functions attach `participantMiddlewa
+51:| C24 | PASS | `worker running`; after down `0`; up again
+52:| C25 | PASS | 5 rounds of 30 vs capacity 5 (5 ok, 25 `so
+== specs/004-partner-api/evaluations/2026-12-07-1.md exists=yes
+29:| P01 | PASS | All 9 calls (3 routes x no header, `-H "X-
+30:| P02 | PASS | With `$KEY`: `GET /events` `200`, `POST /e
+31:| P03 | PASS | `$PSQL` shows `Api Cancelada|cancelled`, `
+32:| P04 | PASS | Edit saved (`Alterações salvas`, `screensh
+33:| P05 | PASS | `202` `{"ticketId":"tkt_dgziGA2h1Eqz0OiU",
+34:| P06 | PASS | P1 signed up via `/cadastro`, bought `Api 
+35:| P07 | PASS | `Api Recusa` (capacity 1) bought via API w
+36:| P08 | PASS | All 7 calls (6 bodies on `$E1`, first body
+37:| P09 | PASS | `nope`, `Api Rascunho` id and `Api Cancela
+38:| P10 | PASS | `GET /tickets/nope`: `404 {"error":"ticket
+39:| P11 | PASS | Contract command fix: the `$PSQL` query fa
+40:| P12 | PASS | `./scripts/load.sh` printed 5 burst lines 
+41:| P13 | PASS | Both responses (`401` on `/events` without
+42:| P14 | PASS | `src/domain/partner.server.ts` `handlePurc
+43:| P15 | PASS | `./scripts/gates.sh`: biome clean, `tsc --
+== specs/005-check-in/evaluations/2026-12-07-1.md exists=yes
+29:| K01 | PASS | `Porta` created and published (tomorrow 20
+30:| K02 | PASS | `checkin-result` = `Entrada liberada` (ser
+31:| K03 | PASS | `7NKNKYAH` gave `Ingresso já utilizado`. `
+32:| K04 | PASS | C2 was checked 2.1 s after purchase, with 
+33:| K05 | PASS | `ZZZZZZZZ` gave `Ingresso inválido para es
+34:| K06 | PASS | Both updates returned `UPDATE 1`. After re
+35:| K07 | PASS | Organizer B on `/organizador/eventos/evt__
+36:| K08 | PASS | `Porta 2` (capacity 1, `50`) was created a
+37:| K09 | PASS | See K09 below. The five checks follow the 
+38:| K10 | PASS | `./scripts/gates.sh` exited `0`: lint, typ
+== specs/006-cancellation/evaluations/2026-12-07-1.md exists=yes
+29:| X01 | PASS | `Fim Rascunho` (draft): 0 `Cancelar evento
+30:| X02 | PASS | Cancel pressed 6.41 s after K5; page then 
+31:| X03 | PASS | K6 `refunded` and K5 `cancelled` at the fi
+32:| X04 | PASS | Logged-out `/` lists no `Fim Show`; replay
+33:| X05 | PASS | Cancelled page has 0 forms, 0 name inputs,
+34:| X06 | PASS | At +45.02 s from the K5 purchase: `cancell
+35:| X07 | PASS | Organizer B sees only `Evento não encontra
+36:| X08 | PASS | B cookie: serialized `isNotFound`; partici
+37:| X09 | PASS | `for("update")` on the owner-filtered even
+38:| X10 | PASS | `./scripts/gates.sh` exit 0; 8 files, 108 
+== specs/007-dashboard/evaluations/2026-12-07-1.md exists=yes
+30:| D01 | PASS | A created `Painel Show` (2026-12-08 20:00,
+31:| D02 | PASS | P1 signed up via `/cadastro`, bought on `/
+32:| D03 | PASS | P1 bought K2 (`...0001`) and K3 (`...0004`
+33:| D04 | PASS | `update tickets set checked_in_at=now() wh
+34:| D05 | PASS | K3 became `declined` 38.8 s after its purc
+35:| D06 | PASS | `update events set status='cancelled' ...`
+36:| D07 | PASS | Organizer B opened the management URL; who
+37:| D08 | PASS | The D01 request replayed with curl, all ca
+38:| D09 | PASS | Each read of D03 to D06 equals the R12 com
+39:| D10 | PASS | `./scripts/gates.sh; echo $?` (run after `
