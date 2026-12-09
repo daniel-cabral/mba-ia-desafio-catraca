@@ -201,3 +201,11 @@ appears in exactly one commit and its header has date, evaluated commit, tool an
 
 Open points for the coordinator: leftover Docker volume `catraca_catraca-data` is removed and no
 `catraca` container remains. `docs/state.json` and evaluations were not touched.
+
+**Fix after evaluation (flow step 11)**: a logged-in participant opening an organizer-area URL was sent
+to `/`, where the storefront lists the event name. `src/routes/_organizer.tsx` now redirects a
+non-organizer user to `/meus-ingressos`; visitor (`/entrar`) and organizer B behaviour unchanged. No
+test added: the guard is a route `beforeLoad` and no existing test reaches it. `./scripts/gates.sh`
+exit 0 (11 files, 150 tests). Manual check with `up.sh`: seed participant session (row inserted in
+`sessions`), `GET /organizador/eventos/<id>` and `/organizador` both end at `/meus-ingressos` (200),
+no event name from the database in the HTML; `down.sh` ran, no `catraca` container left.
