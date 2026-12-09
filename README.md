@@ -4,7 +4,7 @@ Ticketing platform built for the MBA challenge (`ENUNCIADO.md`).
 
 ## Como rodar
 
-Prerequisites: Docker (with Compose v2), Git and bash. Port 3000 free.
+Prerequisites: Docker (with Compose v2; tested with Compose v5.7.1), Git and bash. Port 3000 free.
 
 ```bash
 ./scripts/up.sh      # brings the product up (database, migrate, seed, app)
@@ -17,6 +17,12 @@ Prerequisites: Docker (with Compose v2), Git and bash. Port 3000 free.
 - `$WEB` = `http://localhost:3000`
 - `$API` = `http://localhost:3000`
 
+To follow the evaluator flow in a shell:
+
+```bash
+export WEB=http://localhost:3000 API=http://localhost:3000 KEY=pk_test_catraca_parceiro
+```
+
 ## Credenciais
 
 | Conta | E-mail | Senha |
@@ -25,7 +31,7 @@ Prerequisites: Docker (with Compose v2), Git and bash. Port 3000 free.
 | Organizador B | `organizador.b@catraca.test` | `organizador-b` |
 | Participante | `participante@catraca.test` | `participante-1` |
 
-Chave do parceiro (header `X-Api-Key`, usada a partir da F04): `pk_test_catraca_parceiro`.
+Chave do parceiro (`$KEY`, header `X-Api-Key`): `pk_test_catraca_parceiro`.
 
 Valores de teste, apenas para o ambiente local.
 
