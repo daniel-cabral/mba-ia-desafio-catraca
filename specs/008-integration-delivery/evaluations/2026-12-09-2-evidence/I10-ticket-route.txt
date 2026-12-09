@@ -1,0 +1,8 @@
+2026-12-09T11:07:54-03:00
+C1 id=tkt_1XoGawV8QIvPS6QO
+{"ticketId":"tkt_1XoGawV8QIvPS6QO","code":"8IIYWBYT","eventId":"evt_a-eJ735bFF6LqYZt","status":"confirmed","checkedIn":true} HTTP 200
+I09 query E1 after step 10:
+declined|f|10000
+confirmed|f|10000
+confirmed|f|15000
+confirmed|t|10000

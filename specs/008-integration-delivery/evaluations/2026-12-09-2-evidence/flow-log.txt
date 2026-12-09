@@ -1,0 +1,63 @@
+2026-12-09T14:06:11.687Z [step2] E1 created {"id":"evt_a-eJ735bFF6LqYZt","url":"http://localhost:3000/organizador/eventos/evt_a-eJ735bFF6LqYZt","page":"CatracaÁrea do organizadorSair Novo evento NomeData e hora de inícioLocalLotaçãoPreço (R$)Criar evento"}
+2026-12-09T14:06:12.293Z [step2] storefront logged out contains E1? false
+2026-12-09T14:06:12.338Z [step2] API listing contains E1? {"found":false,"listing":[]}
+2026-12-09T14:06:15.437Z [step3] after submit yesterday {"url":"http://localhost:3000/organizador/eventos/novo","alerts":["A data de início precisa estar no futuro"]}
+2026-12-09T14:06:15.998Z [step3] organizer list contains past event? false
+2026-12-09T14:06:16.614Z [step4] published "CatracaÁrea do organizadorSair E1 Jazz F08v2 140610 15/01/2027 20:00 Porao 2 R$ 100,00 Publicado NomeData e hora de inícioLocalLotaçãoPreço (R$)Salvar alterações Check-in Código do ingressoValidar Can"
+2026-12-09T14:06:17.200Z [step4] storefront contains E1? true
+2026-12-09T14:06:17.226Z [step4] API listing E1 {"id":"evt_a-eJ735bFF6LqYZt","name":"E1 Jazz F08v2 140610","startsAt":"2027-01-15T20:00:00-03:00","priceCents":10000,"availableSeats":2}
+2026-12-09T14:06:17.886Z [step5] signed up {"url":"http://localhost:3000/","hello":"CatracaEntrarCriar conta Criar conta NomeE-mailSenhaCriar conta"}
+2026-12-09T14:06:17.925Z [step5] click Comprar
+2026-12-09T14:06:17.990Z [step5] first view of Meus ingressos {"afterMs":65,"ticket":"E1 Jazz F08v2 140610 pendente 8IIYWBYT"}
+2026-12-09T14:06:21.113Z [step5] confirmed view {"afterMs":3188,"ticket":"E1 Jazz F08v2 140610 confirmado 8IIYWBYT"}
+2026-12-09T14:06:21.152Z [step6] T2 purchase {"status":202,"body":{"ticketId":"tkt_2863TQwHHxqFr4wy","code":"URCXHK96","status":"pending"}}
+2026-12-09T14:06:21.155Z [step6] listing E1 {"id":"evt_a-eJ735bFF6LqYZt","name":"E1 Jazz F08v2 140610","startsAt":"2027-01-15T20:00:00-03:00","priceCents":10000,"availableSeats":0}
+2026-12-09T14:06:21.161Z [step7] purchase while full {"status":409,"body":{"error":"sold_out"},"secondsSinceStep6":0.009}
+2026-12-09T14:06:21.688Z [step7] participant storefront E1 item {"text":"E1 Jazz F08v2 140610 15/01/2027 20:00 Porao R$ 100,00 Vagas disponíveis: 0 Ingressos esgotados","secondsSinceStep6":0.536}
+2026-12-09T14:06:21.720Z [step8] waiting 44432 ms
+2026-12-09T14:07:06.181Z [step8] T2 after 45s {"t2":{"ticketId":"tkt_2863TQwHHxqFr4wy","code":"URCXHK96","eventId":"evt_a-eJ735bFF6LqYZt","status":"declined","checkedIn":false},"secondsSinceStep6":45.029}
+2026-12-09T14:07:06.184Z [step8] listing E1 {"id":"evt_a-eJ735bFF6LqYZt","name":"E1 Jazz F08v2 140610","startsAt":"2027-01-15T20:00:00-03:00","priceCents":10000,"availableSeats":1}
+2026-12-09T14:07:06.191Z [step8] T3 purchase {"status":202,"body":{"ticketId":"tkt_cK6qKoSmPA7VkWac","code":"KV0Z8282","status":"pending"}}
+2026-12-09T14:07:09.228Z [step8] ticket tkt_cK6qKoSmPA7VkWac reached {"status":"confirmed","afterMs":3037}
+2026-12-09T14:07:11.819Z [step9] capacity 1 {"alerts":["A lotação não pode ficar abaixo das vagas ocupadas (2)"]}
+2026-12-09T14:07:12.414Z [step9] capacity input after reload "2"
+2026-12-09T14:07:14.473Z [step9] price 150 cap 3 {"alerts":["Alterações salvas"],"header":"15/01/2027 20:00 Porao 3 R$ 150,00 Publicado"}
+2026-12-09T14:07:14.530Z [step9] T4 purchase {"status":202,"body":{"ticketId":"tkt_VTlghRvmgcNj_YR7","code":"BEI6M8Y7","status":"pending"}}
+2026-12-09T14:07:17.567Z [step9] ticket tkt_VTlghRvmgcNj_YR7 reached {"status":"confirmed","afterMs":3036}
+2026-12-09T14:07:18.129Z [step9] dashboard E1 {"confirmed":"3","pending":"0","checkIns":"0","available":"0","revenue":"R$ 350,00","refunded":"0"}
+2026-12-09T14:07:28.884Z [step10] check-in C1 (8IIYWBYT) "Entrada liberada"
+2026-12-09T14:07:30.226Z [step10] check-in C1 again (8IIYWBYT) "Ingresso já utilizado"
+2026-12-09T14:07:31.577Z [step10] check-in C2 (URCXHK96) "Ingresso não confirmado"
+2026-12-09T14:07:32.925Z [step10] check-in ZZZZZZZZ (ZZZZZZZZ) "Ingresso inválido para este evento"
+2026-12-09T14:07:33.543Z [step10] dashboard E1 {"confirmed":"3","pending":"0","checkIns":"1","available":"0","revenue":"R$ 350,00","refunded":"0"}
+2026-12-09T14:07:33.588Z [step10] copied URL "http://localhost:3000/organizador/eventos/evt_a-eJ735bFF6LqYZt"
+2026-12-09T14:07:34.806Z [step11] B list {"containsE1":false,"text":"CatracaÁrea do organizadorSair Meus eventos Novo evento Você ainda não tem eventos."}
+2026-12-09T14:07:36.870Z [step11] orgB opens copied URL {"finalUrl":"http://localhost:3000/organizador/eventos/evt_a-eJ735bFF6LqYZt","markers":{"name":false,"checkin":false,"painel":false,"revenue":false,"price":false,"C1":false,"C2":false,"porao":false},"text":"CatracaÁrea do organizadorSair Evento não encontrado"}
+2026-12-09T14:07:37.656Z [step11] E2 in listing {"id":"evt_6ukT5v6SuP9kf4oZ","name":"E2 Meetup B F08v2 140610","startsAt":"2027-01-15T20:00:00-03:00","priceCents":2000,"availableSeats":1}
+2026-12-09T14:07:37.666Z [step11] E2 purchase {"status":202,"body":{"ticketId":"tkt_d7l_vYLY-M_dECtj","code":"N7WBVNLP","status":"pending"}}
+2026-12-09T14:07:40.458Z [step11] seed participant opens copied URL {"finalUrl":"http://localhost:3000/meus-ingressos","markers":{"name":false,"checkin":false,"painel":false,"revenue":false,"price":false,"C1":false,"C2":false,"porao":false},"text":"CatracaMeus ingressosSair Meus ingressos Você ainda não tem ingressos."}
+2026-12-09T14:07:42.570Z [step11] visitor opens copied URL {"finalUrl":"http://localhost:3000/entrar?redirect=%2Forganizador%2Feventos%2Fevt_a-eJ735bFF6LqYZt","markers":{"name":false,"checkin":false,"painel":false,"revenue":false,"price":false,"C1":false,"C2":false,"porao":false},"text":"CatracaEntrarCriar conta Entrar E-mailSenhaEntrar"}
+2026-12-09T14:07:44.511Z [step11] A check-in C3 (N7WBVNLP) at E1 "Ingresso inválido para este evento"
+2026-12-09T14:07:57.858Z [step12] E3 published "evt_L9P-14jGGROaAgn6"
+2026-12-09T14:07:57.949Z [step12] T5 purchase {"status":202,"body":{"ticketId":"tkt_ShtLm-zytL4aN7Kb","code":"PV9SAB2I","status":"pending"}}
+2026-12-09T14:07:57.956Z [step12] T6 purchase {"status":202,"body":{"ticketId":"tkt_eXzrqUIU_ngCV2SD","code":"Q7UV1J10","status":"pending"}}
+2026-12-09T14:08:00.485Z [step12] ticket tkt_eXzrqUIU_ngCV2SD reached {"status":"confirmed","afterMs":2529}
+2026-12-09T14:08:00.501Z [step12] clicked Cancelar evento {"secondsSinceT5":2.551}
+2026-12-09T14:08:00.524Z [step12] cancel applied {"secondsSinceT5":2.575}
+2026-12-09T14:08:01.091Z [step13] storefront contains E3? false
+2026-12-09T14:08:01.120Z [step13] listing contains E3? false
+2026-12-09T14:08:01.126Z [step13] purchase E3 {"status":404,"body":{"error":"event_not_available"}}
+2026-12-09T14:08:01.130Z [step13] T6/T5 after cancel {"T6":{"ticketId":"tkt_eXzrqUIU_ngCV2SD","code":"Q7UV1J10","eventId":"evt_L9P-14jGGROaAgn6","status":"refunded","checkedIn":false},"T5":{"ticketId":"tkt_ShtLm-zytL4aN7Kb","code":"PV9SAB2I","eventId":"evt_L9P-14jGGROaAgn6","status":"cancelled","checkedIn":false},"secondsSinceCancelClick":0.63}
+2026-12-09T14:08:01.691Z [step13] E3 management page {"inputsName":0,"saveButtons":0,"publishButtons":0,"cancelButtons":0,"text":"CatracaÁrea do organizadorSair E3 Workshop F08v2 140610 15/01/2027 20:00 Sala 3 5 R$ 50,00 Cancelado Check-in Código do ingressoValidar Painel Confirmados 0 Pendentes 0 Check-ins 0 Vagas disponíveis 0 Receita R$ 0,00 Estornados 1"}
+2026-12-09T14:08:01.733Z [step14] waiting 41216 ms
+2026-12-09T14:08:42.969Z [step14] T5 after 45s {"T5":{"ticketId":"tkt_ShtLm-zytL4aN7Kb","code":"PV9SAB2I","eventId":"evt_L9P-14jGGROaAgn6","status":"cancelled","checkedIn":false},"secondsSinceT5":45.02}
+2026-12-09T14:08:44.325Z [step14] check-in C6 (Q7UV1J10) at E3 "Evento cancelado"
+2026-12-09T14:08:44.925Z [step14] dashboard E3 {"confirmed":"0","pending":"0","checkIns":"0","available":"0","revenue":"R$ 0,00","refunded":"1"}
+2026-12-09T14:08:53.523Z [step15] E4 published "evt_Q5qznaJcGS-5GrdR"
+2026-12-09T14:08:53.523Z [step15] E4 burst command "seq 30 | xargs -P 30 -I{} curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST \"http://localhost:3000/api/partner/events/evt_Q5qznaJcGS-5GrdR/purchases\" -H \"X-Api-Key: pk_test_catraca_parceiro\" -H \"Content-Type: application/json\" -d '{\"buyerEmail\":\"carga{}@example.com\",\"cardNumber\":\"4000000000000001\"}' | sort | uniq -c"
+2026-12-09T14:08:53.756Z [step15] E4 burst output "      5 202\n     25 409\n"
+2026-12-09T14:08:58.580Z [step15] E4 dashboard {"confirmed":"5","pending":"0","checkIns":"0","available":"0","revenue":"R$ 50,00","refunded":"0","secondsAfterBurst":4.824}
+2026-12-09T14:08:59.306Z [step15] E5 published "evt_kcrT1Nbe-RbWvDa-"
+2026-12-09T14:08:59.306Z [step15] E5 burst command "seq 30 | xargs -P 30 -I{} curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST \"http://localhost:3000/api/partner/events/evt_kcrT1Nbe-RbWvDa-/purchases\" -H \"X-Api-Key: pk_test_catraca_parceiro\" -H \"Content-Type: application/json\" -d '{\"buyerEmail\":\"carga{}@example.com\",\"cardNumber\":\"4000000000000001\"}' | sort | uniq -c"
+2026-12-09T14:08:59.434Z [step15] E5 burst output "      5 202\n     25 409\n"
+2026-12-09T14:09:05.302Z [step15] E5 dashboard {"confirmed":"5","pending":"0","checkIns":"0","available":"0","revenue":"R$ 50,00","refunded":"0","secondsAfterBurst":5.868}
