@@ -238,10 +238,35 @@ each scenario; on a stack that oversells it would exit non-zero.
   their own purchase.
 - **SC-006**: 0 API tickets appear in any participant's "Meus ingressos".
 
+## Technical Decisions
+
+Summary; reasons and alternatives are in [research.md](research.md), structure, steps and the
+decisions confirmed by the user in [plan.md](plan.md).
+
+- **Routes**: three thin route files under `src/routes/api/partner/`; all behavior in
+  `src/domain/partner.server.ts` as `Request` to `Response` functions, each starting with
+  `authenticatePartner` (research R1).
+- **Key check**: `X-Api-Key` looked up in `partner_keys`; empty, missing or unknown answers
+  `401 {"error":"unauthorized"}` before the body or the path param is read (R2).
+- **Errors**: non-JSON body or non-string `buyerEmail` or `cardNumber` is `422`; card and e-mail
+  format, availability and seats are decided by `purchaseTicket`, mapped to `422`, `404`, `409`,
+  success `202`; no Zod schema, so the rules stay in one place (R3).
+- **Listing**: `listEventsOnSale()` mapped to the five brief fields; `startsAt` with the fixed
+  `-03:00` offset through `toIsoWithOffset` (R4).
+- **Ticket read**: `{ ticketId, code, eventId, status, checkedIn }` for any channel; no row is
+  `404 ticket_not_found` (R5).
+- **Concurrency proof**: the gates fire 30 concurrent `handlePurchase` calls on events of capacity 5
+  (3 rounds); the real-socket proof is `./scripts/load.sh` (R6).
+- **Load script**: `scripts/load.sh` runs `scripts/load.ts` inside the app image on the stack
+  network, creating events through the domain; burst of 200 and spread of 500, each ticket
+  confirmed within 5 s of its own `202` (R7).
+- **Isolation**: new files only, no schema change, no new dependency, so F05 to F07 run in parallel
+  ([plan.md](plan.md), Structure Decision).
+- **Interfaces provided to later features**: [contracts/interfaces.md](contracts/interfaces.md).
+
 ## Assumptions
 
-- Product behavior comes from `ENUNCIADO.md`; feature boundaries come from `docs/prd.md`. Technical
-  decisions will be recorded in `plan.md`.
+- Product behavior comes from `ENUNCIADO.md`; feature boundaries come from `docs/prd.md`.
 - F01 already stores the partner key and F03 already provides the shared purchase operation,
   `availableSeats`, ticket codes, the `partner` channel with buyer e-mail and the gateway worker;
   this feature adds no schema change.

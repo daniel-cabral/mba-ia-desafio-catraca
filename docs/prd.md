@@ -2,7 +2,7 @@
 
 - Source brief: [`ENUNCIADO.md`](../ENUNCIADO.md). On product behavior the brief wins over this document.
 - Governance: [`.specify/memory/constitution.md`](../.specify/memory/constitution.md).
-- Status: draft, 2026-12-06.
+- Status: delivered, 2026-12-09.
 
 ## 1. Product
 

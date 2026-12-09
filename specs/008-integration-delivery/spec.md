@@ -144,6 +144,28 @@ and delivery criteria of the brief (flow step 18).
 - **SC-004**: 100% of evaluation reports appear in exactly one commit.
 - **SC-005**: The README has 5 of 5 required sections and 4 of 4 wave 4 PR links.
 
+## Technical Decisions
+
+Summary; reasons and alternatives are in [research.md](research.md), structure, steps and the
+grilling decisions in [plan.md](plan.md).
+
+- **Evaluated commit**: the head of the `008-integration-delivery` branch, with `main` frozen until
+  the merge; after the merge, an empty tree diff against the evaluated commit and the gates on
+  `main` (research R1).
+- **Flow**: the evaluator follows `ENUNCIADO.md` steps 1 to 17 literally, in the default gateway
+  mode, with Playwright in WSL for the UI steps and SQL checks of the dashboard numbers (R2).
+- **Regressions**: the implementer self-checks the full flow first; each failure gets a failing test
+  when the gates can reach it, then a fix in `src/domain/`, and the self-check restarts (R3).
+- **Load stability**: three consecutive `./scripts/load.sh` runs must exit 0; windows in
+  `scripts/load.ts` are never relaxed (R4).
+- **README**: keep the sections, add the feature folders and the wave 4 PR links to the artifact
+  map, and fill `Decisões` with four short topics (R5).
+- **Contract fixes**: qualify the joined columns in F04 P11 and F07 D09; reports stay untouched (R6).
+- **State file**: one commit adds the F08 report and marks F08 completed; the coordinator checks it
+  after the merge (R7).
+- **Process** ([plan.md](plan.md), grilling decisions): README and contract fixes by the implementer
+  subagent; implementer on Sonnet, evaluator on Opus.
+
 ## Assumptions
 
 - Product behavior comes from `ENUNCIADO.md`; feature boundaries from `docs/prd.md`.

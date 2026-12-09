@@ -116,6 +116,27 @@ a check-in request for A's event with B's session; it is refused and the ticket 
 - **SC-003**: 0 check-ins accepted from a non-owner.
 - **SC-004**: An organizer checks a code in under 10 seconds from typing it to reading the message.
 
+## Technical Decisions
+
+Summary; reasons and alternatives are in [research.md](research.md), structure and steps in
+[plan.md](plan.md).
+
+- **Operation**: `checkIn(eventId, code)` in `src/domain/checkin.server.ts` returns one of five
+  results in the R10 order, inside one transaction (research R1).
+- **Exactly once**: the ticket row is locked with `for update`, so a concurrent attempt waits and
+  then reads `checked_in_at` set; a code of another event is the same as a missing one (R1).
+- **Status untouched**: only `checked_in_at` is written, so F03's transition module stays the only
+  writer of ticket status; no check-ins table (R1).
+- **Ownership (R13)**: `checkInFn` attaches `organizerMiddleware` and calls `requireEventOwner`
+  first; a non-owner gets `notFound()` (R2).
+- **Code input**: trimmed and upper-cased before `checkIn` (R3).
+- **Section**: `CheckInSection` with field `Código do ingresso`, button `Validar` and the message in
+  an element with `data-testid="checkin-result"`; the field is cleared and `router.invalidate()` is
+  called after every answer, so F07 refetches (R4).
+- **Isolation**: new files only, except the empty section F02 reserved; no schema change, no new
+  dependency ([plan.md](plan.md), Structure Decision).
+- **Interfaces provided to later features**: [contracts/interfaces.md](contracts/interfaces.md).
+
 ## Assumptions
 
 - Product behavior comes from `ENUNCIADO.md`; feature boundaries from `docs/prd.md`.

@@ -103,6 +103,24 @@ for A's event; neither shows any number.
 - **SC-002**: The numbers of evaluator flow steps 9, 10, 14 and 15 are all shown as expected.
 - **SC-003**: 0 dashboard numbers returned to a non-owner.
 
+## Technical Decisions
+
+Summary; reasons and alternatives are in [research.md](research.md), structure and steps in
+[plan.md](plan.md).
+
+- **Derived at read time**: `getEventDashboard(eventId)` in `src/domain/dashboard.server.ts` runs one
+  grouped query over the event's tickets; no stored counters (research R1).
+- **Numbers**: confirmed, pending, checked-in (confirmed with `checked_in_at`), refunded and revenue
+  (sum of `price_cents` of confirmed tickets); available seats is `0` for a cancelled event,
+  otherwise `capacity - occupiedSeats` (the F02 helper, so the R05 count stays in one place) (R1).
+- **Ownership (R13)**: `getEventDashboardFn` attaches `organizerMiddleware` and calls
+  `requireEventOwner` first; a non-owner gets `notFound()` (R2).
+- **Section and refresh**: `DashboardSection` fetches in a `useEffect` keyed on the event id and the
+  route match `updatedAt`, so every `router.invalidate()` and reload refetches; the page loader is
+  not changed; values show `…` until the first answer; no polling (R3).
+- **Isolation**: new files only, except the empty section F02 reserved; no schema change, no new
+  dependency ([plan.md](plan.md), Structure Decision).
+
 ## Assumptions
 
 - Product behavior comes from `ENUNCIADO.md`; feature boundaries from `docs/prd.md`.

@@ -127,6 +127,27 @@ and the event stays published.
 - **SC-003**: 0 status changes from gateway answers after a cancellation.
 - **SC-004**: 0 cancellations accepted from a non-owner.
 
+## Technical Decisions
+
+Summary; reasons and alternatives are in [research.md](research.md), structure and steps in
+[plan.md](plan.md).
+
+- **Operation**: `cancelEvent(organizerId, eventId)` in `src/domain/cancellation.server.ts`, one
+  transaction under the event row lock shared with purchases (research R1).
+- **Propagation**: the event becomes `cancelled`, pending tickets become `cancelled` and confirmed
+  tickets become `refunded` through `transitionTickets`, committed with the event state; no
+  background job, no ticket deletion (R1).
+- **Late gateway answers**: no new code; `resolveDueTickets` only updates `pending` rows (R2).
+- **Ownership and states (R13)**: `cancelEventFn` attaches `organizerMiddleware` and calls
+  `requireEventOwner`; the operation also filters by `organizer_id`; a state other than `published`
+  is `not_cancellable` (R3).
+- **Section**: `CancelSection` shows `Cancelar evento` only for published events, no confirmation
+  dialog, and calls `router.invalidate()` on success (R4).
+- **Page change (user decision, 2026-12-07)**: the management page does not render `EventForm` for a
+  cancelled event; the only wave 4 edit to that page (R4, [plan.md](plan.md)).
+- **Isolation**: new files only, except the empty section and that page change; no schema change, no
+  new dependency ([plan.md](plan.md), Structure Decision).
+
 ## Assumptions
 
 - Product behavior comes from `ENUNCIADO.md`; feature boundaries from `docs/prd.md`.
